@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#15342c" />
+    <meta
+      name="description"
+      content="盒序 HÉXÙ：面向小批量电商的折叠纸盒智能设计系统。五个领域智能体协作，从一句需求生成可比较的 RTE 展开方案，逐项校验并交付 DXF、SVG、BOM 与可追溯记录。"
+    />
+    <title>盒序 HÉXÙ｜折叠纸盒智能设计系统</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <link rel="stylesheet" href="./assets/css/print.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#studio">跳到设计工作台</a>
+
+    <header class="site-header" id="top">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="盒序 HÉXÙ 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44" role="presentation">
+              <rect width="44" height="44" rx="11" fill="currentColor" />
+              <g fill="none" stroke="#f8f1df" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M9.5 16.2 22 10l12.5 6.2v12.6L22 34 9.5 28.8z" />
+                <path d="m9.5 16.2 12.5 6 12.5-6M22 22.2V34" stroke="#f0754d" />
+              </g>
+            </svg>
+          </span>
+          <span class="brand-word">
+            <strong>盒序</strong>
+            <span>HÉXÙ · BOXORDER</span>
+          </span>
+        </a>
+        <nav class="main-nav" aria-label="主导航">
+          <a href="#studio">设计工作台</a>
+          <a href="#method">协同方法</a>
+          <a href="#records">签核记录</a>
+        </nav>
+        <div class="header-actions">
+          <span class="local-pill"><i aria-hidden="true"></i>本地计算 · 不上传图纸</span>
+          <button class="btn btn-quiet btn-small" id="new-design-btn" type="button">新建设计</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span>智能设计 · 包装结构 · 可追溯交付</p>
+            <h1 id="hero-title">把一句包装需求，<br /><em>变成可打样的工程文件。</em></h1>
+            <p class="hero-lead">
+              盒序是一套面向小批量电商的折叠纸盒智能设计系统。它读懂尺寸、重量与防护约束，让五个领域智能体协作给出候选、逐项校验，再由人签字放行。
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-large" id="hero-start-btn" type="button">
+                开始一次设计
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" /></svg>
+              </button>
+              <a class="text-link" href="#method">
+                看五个智能体如何协作
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v11m-4.5-4.5L10 15l4.5-4.5" /></svg>
+              </a>
+            </div>
+            <dl class="hero-stats" aria-label="系统关键数据">
+              <div><dt>3<span>套</span></dt><dd>可比较的真实候选</dd></div>
+              <div><dt>11<span>条</span></dt><dd>逐项留痕的校验</dd></div>
+              <div><dt>5<span>类</span></dt><dd>可交接的工程文件</dd></div>
+              <div><dt>0<span>上传</span></dt><dd>全部在浏览器本地计算</dd></div>
+            </dl>
+          </div>
+
+          <div class="hero-visual" aria-label="由盒序引擎实算的香薰蜡烛纸盒展开图">
+            <div class="blueprint-card">
+              <div class="blueprint-grid" aria-hidden="true"></div>
+              <div class="blueprint-head">
+                <span>RTE / 反插管式折叠盒</span>
+                <span class="mono">LIVE SAMPLE · 01</span>
+              </div>
+              <div class="blueprint-art" id="hero-dieline"></div>
+              <div class="blueprint-foot">
+                <div><small>内尺寸</small><strong>81 × 55 × 85 <i>mm</i></strong></div>
+                <div><small>纸板</small><strong>400 <i>g/m²</i> 白卡</strong></div>
+                <div><small>建议方案</small><strong class="accent-text">稳固版 · 通过</strong></div>
+              </div>
+              <div class="floating-note note-a"><span class="note-dot"></span>3 个候选已生成</div>
+              <div class="floating-note note-b"><span class="note-check">✓</span>人工签核后放行</div>
+            </div>
+            <p class="visual-caption"><span class="legend-swatch cut"></span>红色实线：切割 <span class="legend-sep">/</span> <span class="legend-swatch crease"></span>蓝色虚线：压痕 <span class="legend-sep">/</span> 斜纹：上胶</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="studio-section" id="studio" aria-labelledby="studio-title">
+        <div class="section-inner">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-dot"></span>WORKBENCH / 设计工作台</p>
+              <h2 id="studio-title">一张桌子，五个智能体，<br class="desktop-break" />一份可签核的工程包。</h2>
+            </div>
+            <p class="section-note">不拼“一键全自动”。每个智能体只做一件事，每个结论都留下依据，最后由人做选择并签字。</p>
+          </div>
+
+          <div class="studio-window" id="studio-window">
+            <div class="window-bar">
+              <div class="window-id"><span class="window-mark" aria-hidden="true"></span><strong>HX WORKSPACE</strong><span>/</span><span id="workspace-project-label">未命名设计</span></div>
+              <div class="window-status"><span class="status-light" aria-hidden="true"></span><span id="workspace-status-text">等待输入</span><span class="mono" id="workspace-version">v1.0.0</span></div>
+            </div>
+            <ol class="stepper" id="stepper" aria-label="设计流程">
+              <li data-step="1" class="is-current"><span class="step-no">01</span><span class="step-label">需求简报<small>BRIEF</small></span></li>
+              <li data-step="2"><span class="step-no">02</span><span class="step-label">智能体协同<small>ORCHESTRATE</small></span></li>
+              <li data-step="3"><span class="step-no">03</span><span class="step-label">方案决策<small>DECIDE</small></span></li>
+              <li data-step="4"><span class="step-no">04</span><span class="step-label">工程交接<small>HANDOVER</small></span></li>
+            </ol>
+            <div id="app-view" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="method-section" id="method" aria-labelledby="method-title">
+        <div class="section-inner">
+          <div class="method-head">
+            <div>
+              <p class="eyebrow light"><span class="eyebrow-dot"></span>HOW IT WORKS / 协同方法</p>
+              <h2 id="method-title">生成给出选项，<br />校验决定什么能进入下一步。</h2>
+            </div>
+            <div class="method-intro">
+              <p>盒序把参考案例中的“机理约束生成 → 工程校验 → 人工拍板 → 可交接文件”收缩到一个足够小、但每一步都真实运行的纸盒场景。</p>
+              <p>它不是大模型演示包装：没有云端 API，也不假装自己能替代刀模工程师。所有尺寸推导、几何校验与成本计算都有代码依据，可复现、可审阅。</p>
+            </div>
+          </div>
+          <ol class="agent-board" id="agent-board"></ol>
+          <div class="principle-strip">
+            <div><span>约束先行</span><strong>RTE 公式 + 工艺窗口，不生成画不出来的形状。</strong></div>
+            <div><span>独立校验</span><strong>设计智能体与质检智能体分开，允许否决自己的候选。</strong></div>
+            <div><span>责任留痕</span><strong>签核人和设计指纹一起封存，导出文件可回溯到同一版本。</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="records-section" id="records" aria-labelledby="records-title">
+        <div class="section-inner">
+          <div class="records-head">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-dot"></span>SIGN-OFF LOG / 签核记录</p>
+              <h2 id="records-title">谁签了字，<br />版本就停在哪一刻。</h2>
+            </div>
+            <p class="section-note">每次人工签核都会在当前浏览器留下一份不可静默改写的设计快照与 SHA-256 指纹。你可以在“工程交接”下载完整记录。</p>
+          </div>
+          <div class="records-panel">
+            <div class="records-panel-head"><span>本地留痕</span><span class="mono" id="record-count">0 RECORDS</span></div>
+            <div id="records-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44" role="presentation">
+              <rect width="44" height="44" rx="11" fill="currentColor" />
+              <g fill="none" stroke="#f8f1df" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M9.5 16.2 22 10l12.5 6.2v12.6L22 34 9.5 28.8z" />
+                <path d="m9.5 16.2 12.5 6 12.5-6M22 22.2V34" stroke="#f0754d" />
+              </g>
+            </svg>
+          </span>
+          <div><strong>盒序 HÉXÙ</strong><p>小批量电商折叠纸盒智能设计系统</p></div>
+        </div>
+        <div class="footer-meta">
+          <p>《智能设计理论与应用》课程期末大作业</p>
+          <p>24121006 桂盛馨 · 24120985 赵淞</p>
+        </div>
+        <div class="footer-version"><span>HX v1.0.0</span><span>RULESET HX-RULES-1.0</span></div>
+      </div>
+    </footer>
+
+    <div id="toast-region" class="toast-region" aria-live="assertive" aria-atomic="true"></div>
+    <div id="print-root" aria-hidden="true"></div>
+    <script type="module" src="./assets/js/app.js"></script>
+  <a data-deed-badge href="https://deed.page/?ref=badge" target="_blank" rel="noopener nofollow" aria-label="Published with deed.page" style="all:initial;position:fixed;right:10px;bottom:10px;z-index:2147483647;box-sizing:border-box;display:inline-block;padding:4px 8px;border-radius:6px;background:rgba(22,20,15,.78);color:#f6f3ec;font:500 11px/1.3 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.01em;text-decoration:none;cursor:pointer;opacity:.9">Published with deed.page</a><a data-deed-report href="https://deed.page/abuse?site=hexu-boxorder-24121006-24120985" target="_blank" rel="noopener nofollow" aria-label="Report abuse on this site" style="all:initial;position:fixed;right:10px;bottom:38px;z-index:2147483647;box-sizing:border-box;display:inline-block;padding:2px 6px;border-radius:5px;background:rgba(22,20,15,.6);color:#f6f3ec;font:500 10px/1.3 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.01em;text-decoration:none;cursor:pointer;opacity:.75">Report abuse</a></body>
+</html>

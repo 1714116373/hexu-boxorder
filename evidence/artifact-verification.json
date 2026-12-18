@@ -1,0 +1,68 @@
+{
+  "verifiedAt": "2026-12-18T10:37:27.910772+00:00",
+  "artifactDirectory": "evidence\\e2e-downloads\\candle-桂盛馨",
+  "checks": [
+    {
+      "name": "DXF 经 ezdxf 独立解析为 AC1009/R12",
+      "status": "pass",
+      "detail": "48 LINE · CUT 36 / CREASE 12"
+    },
+    {
+      "name": "DXF 图层与颜色：CUT=Aci1(红)，CREASE=Aci5(蓝)",
+      "status": "pass",
+      "detail": "layers CUT, CREASE"
+    },
+    {
+      "name": "DXF 几何范围与设计尺寸一致",
+      "status": "pass",
+      "detail": "bbox 0.00..285.50 × 0.00..222.00; W×H 285.50×222.00 mm"
+    },
+    {
+      "name": "SVG XML 可独立解析，13 个部件 / 36 段切割 / 12 条压痕",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg (7457 bytes)"
+    },
+    {
+      "name": "BOM CSV：UTF-8 BOM、20 张大度全开、主材 ¥55.28 与 JSON 一致",
+      "status": "pass",
+      "detail": "9 rows"
+    },
+    {
+      "name": "JSON 设计记录：结构完整、5 条轨迹、独立重算 SHA-256 指纹吻合",
+      "status": "pass",
+      "detail": "b0fce39bc6df0a1d769bd53d4240280049064a1b7becbc0d2d5553a3a728c2d6"
+    },
+    {
+      "name": "JSON 篡改 1 mm 内尺寸后指纹立即不匹配（完整性验证有效）",
+      "status": "pass",
+      "detail": "tamper detected"
+    },
+    {
+      "name": "警示确认流程 JSON：赵淞/工程复核人、R04、review 决策与有效指纹",
+      "status": "pass",
+      "detail": "HX-20261218-183711-7C5C"
+    },
+    {
+      "name": "ZIP CRC 全部通过；包内 DXF/SVG/CSV/JSON 与逐项下载字节一致；README 含边界说明",
+      "status": "pass",
+      "detail": "5 files"
+    },
+    {
+      "name": "PDF A4/2页，可提取中文关键字段、全部 11 条校验编号与金额",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1360105 bytes)"
+    }
+  ],
+  "recordId": "HX-20261218-183700-B41C",
+  "designSha256": "b0fce39bc6df0a1d769bd53d4240280049064a1b7becbc0d2d5553a3a728c2d6",
+  "warningRecordId": "HX-20261218-183711-7C5C",
+  "fileSha256": {
+    "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.dxf": "c8251db7d6fcb73b3cea79937afd991ea572682d82bb70442b0587e2e061357f",
+    "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg": "0000bdd0622970360805c39eb3120696d36e899b09e73c07776b2b0a7a216b5b",
+    "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv": "7dfad466e39669bf88606d1038e3dac12b94b8a773abda47e2310c0713433de7",
+    "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip": "a38d683380ab7ffff62b7815ce06760619520d0528cc3ce45480b0e0aa47a437",
+    "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf": "d9a0ba2b3b9f6bffaac6e52c856795e4e431b478e815a1315f9bdc0a72ed5cff"
+  },
+  "result": "PASS",
+  "totalChecks": 10
+}

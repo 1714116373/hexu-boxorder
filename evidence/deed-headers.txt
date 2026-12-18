@@ -1,0 +1,22 @@
+HTTP/1.1 200 OK
+Date: Fri, 18 Dec 2026 10:06:05 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 11587
+Connection: keep-alive
+Accept-Ranges: bytes
+access-control-allow-origin: *
+Cache-Control: public, max-age=0, s-maxage=21600, stale-while-revalidate=86400
+Strict-Transport-Security: max-age=63072000
+etag: "36e0869acfde5db5015809cfc4a15926-b2"
+link: <https://deed.page/?ref=hosted-site>; rel="author", </index.md>; rel="alternate"; type="text/markdown"
+origin-agent-cluster: ?1
+referrer-policy: strict-origin-when-cross-origin
+x-abuse-report: https://deed.page/abuse
+x-content-type-options: nosniff
+x-deed-badge: added
+x-deed-content-length: 11587
+x-deed-version: v2
+cf-cache-status: MISS
+Server: cloudflare
+CF-RAY: a6bd5a55aad09fc3-AMS
+

@@ -1,0 +1,29 @@
+{
+  "measuredAt": "2026-12-18T18:14:00+08:00",
+  "environment": "Node.js v24.22.3 on Windows, bundled runtime; headless Microsoft Edge CDP for browser tests",
+  "computation": {
+    "operation": "runPipeline({brief, delayMs:0}) — listener + 3 real geometries + sheet/cost estimates + 3×11 validations + recommendation",
+    "runs": 30,
+    "avgMs": 61.24,
+    "medianMs": 61.9,
+    "p95Ms": 64.54,
+    "minMs": 46.56,
+    "maxMs": 65.73
+  },
+  "interactivePresentation": {
+    "artificialPerAgentDelayMs": 330,
+    "postPipelineBeatMs": 480,
+    "note": "界面刻意保留约 1.8 秒协同过程反馈，方便演示者讲解；纯计算只需约 61 ms。"
+  },
+  "staticSite": {
+    "files": 11,
+    "bytes": 255903,
+    "dependencies": "0 runtime dependencies / 0 external fonts / 0 network APIs"
+  },
+  "automatedVerification": {
+    "unitIntegrationTests": 37,
+    "browserE2EAssertions": 49,
+    "independentArtifactChecks": 10,
+    "onlineBrowserChecks": 11
+  }
+}

@@ -1,0 +1,502 @@
+{
+  "startedAt": "2026-12-18T10:36:50.804Z",
+  "baseUrl": "http://127.0.0.1:4173/",
+  "checks": [
+    {
+      "name": "首页标题与首屏模块加载",
+      "status": "pass",
+      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"hero\":true,\"heroParts\":13,\"agentCards\":5,\"view\":\"view view-brief\",\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"overflow\":0,\"records\":0}"
+    },
+    {
+      "name": "首屏渲染真实几何：13 个部件",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "初始为需求简报视图并载入示例",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "桌面 1440×1020 无横向溢出",
+      "status": "pass",
+      "detail": "overflow=0"
+    },
+    {
+      "name": "全程仅加载本地静态资源，无外部 API 请求",
+      "status": "pass",
+      "detail": "[\"http://127.0.0.1:4173/\",\"http://127.0.0.1:4173/assets/css/styles.css\",\"http://127.0.0.1:4173/assets/css/print.css\",\"http://127.0.0.1:4173/assets/js/app.js\",\"http://127.0.0.1:4173/assets/js/engine.js\",\"http://127.0.0.1:4173/assets/js/brief.js\",\"http://127.0.0.1:4173/assets/js/agents.js\",\"http://127.0.0.1:4173/assets/js/rules.js\",\"http://127.0.0.1:4173/assets/js/exporters.js\",\"http://127.0.0.1:4173/assets/js/zip.js\",\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='7' viewBox='0 0 52 7'%3E%3Cpath d='M1 4.5c8-4 11 2.6 19 .3 7-2.2 9-3 16 .1 5 2.3 8 1.5 15-1.5' fill='none' stroke='%23db5735' stroke-width='1.8' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E\",\"http://127.0.0.1:4173/favicon.svg\"]"
+    },
+    {
+      "name": "听需解析结果写回表单并可继续编辑",
+      "status": "pass",
+      "detail": "{\"brand\":\"测试号\",\"product\":\"云杉香氛\",\"L\":\"66\",\"W\":\"44\",\"H\":\"33\",\"weight\":\"88\",\"qty\":\"200\",\"fragile\":false,\"liner\":false,\"hint\":\"听需预览　已识别 9 个要素：品牌 · 产品 · 正面宽 L · 侧宽/深 W · 高 H · 单件毛重 · 批量 · 易碎 · 内衬\"}"
+    },
+    {
+      "name": "编辑表单后明确提示以右侧表单为准",
+      "status": "pass",
+      "detail": "以右侧表单为准　你正在直接编辑结构化字段；运行时会采用这些值。想从左侧简报重算，可点“识别并填入”。"
+    },
+    {
+      "name": "表单改写为 350 g 后，轻量档按 350 g 被否决（未被旧简报 110 g 覆盖）",
+      "status": "pass",
+      "detail": "300 g/m² 纸板的经验上限为 300 g，装不下 350 g 的单件重量，建议升档或改用瓦楞结构。"
+    },
+    {
+      "name": "350 g 手工皂场景推荐均衡档",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "协同运行中可见运行态与日志",
+      "status": "pass",
+      "detail": "{\"view\":\"view view-processing\",\"done\":2,\"running\":1,\"logs\":2}"
+    },
+    {
+      "name": "香薰蜡烛输出三套候选",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "轻量档被否决：显示 2 项否决并给出重量依据",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "均衡档通过",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "稳固档为系统推荐且默认选中",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "选择被否决方案时签核按钮禁用并解释原因",
+      "status": "pass",
+      "detail": "{\"btn\":true,\"veto\":\"此方案已被规则否决，不能进入签核。\\n\\n300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。\\n\\n请在上方改选状态为“通过”或“需确认”的方案。\",\"checks\":[\"× R03 · 克重—毛重匹配 否决 毛重 320 g / 建议上限 300 g 300 g/m² 纸板的经验上限为 300 g，装不下 3\",\"× R04 · 易碎防护匹配 否决 易碎 · 已配内衬 · 300 g/m² 易碎品不建议使用 300 g/m² 轻量纸板，请升档或改用缓冲\",\"✓ R01 · 适用范围 通过 78×52×82 mm · 320 g 产品尺寸位于本版反插盒生成器的适用范围内。 看判定标准\",\"✓ R02 · 坯料可排版 通过 277.14 × 215.12 mm 可采用大度全开，每张产出 15 只盒坯。 看判定标准\"]}"
+    },
+    {
+      "name": "被否决方案的两条否决项排在最前",
+      "status": "pass",
+      "detail": "[\"× R03 · 克重—毛重匹配 否决 毛重 320 g / 建议上限 300 g 300 g/m² 纸板的经验上限为 300 g，装不下 3\",\"× R04 · 易碎防护匹配 否决 易碎 · 已配内衬 · 300 g/m² 易碎品不建议使用 300 g/m² 轻量纸板，请升档或改用缓冲\",\"✓ R01 · 适用范围 通过 78×52×82 mm · 320 g 产品尺寸位于本版反插盒生成器的适用范围内。 看判定标准\",\"✓ R02 · 坯料可排版 通过 277.14 × 215.12 mm 可采用大度全开，每张产出 15 只盒坯。 看判定标准\"]"
+    },
+    {
+      "name": "改选通过项后恢复签核资格",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "成型示意可切换且标注非尺寸依据",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "未填签核人时被拦截",
+      "status": "pass",
+      "detail": "请先填写真实签核人姓名（至少 2 个字符）。"
+    },
+    {
+      "name": "签核人姓名过短被拦截",
+      "status": "pass",
+      "detail": "请先填写真实签核人姓名（至少 2 个字符）。"
+    },
+    {
+      "name": "签核后进入工程交接并生成封存记录号",
+      "status": "pass",
+      "detail": "{\"recordId\":\"HX-20261218-183700-B41C\",\"heading\":\"文件可以交给下一位了。\"}"
+    },
+    {
+      "name": "封存记录显示签核人桂盛馨",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "五类工程文件全部就绪",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "第五个智能体文控完成轨迹，共 5 条",
+      "status": "pass",
+      "detail": "05 文控 签核与文档智能体 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261218-183700-B41C。 已交付"
+    },
+    {
+      "name": "签核记录同步写入本地列表",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "A4 规格书打印 DOM 已准备",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "交接视图无横向溢出",
+      "status": "pass",
+      "detail": "overflow=0"
+    },
+    {
+      "name": "下载 DXF 文件",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.dxf (5381 bytes)"
+    },
+    {
+      "name": "下载 SVG 文件",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg (7457 bytes)"
+    },
+    {
+      "name": "下载 CSV 文件",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv (766 bytes)"
+    },
+    {
+      "name": "下载 JSON 文件",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json (14822 bytes)"
+    },
+    {
+      "name": "下载 ZIP 文件",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip (31207 bytes)"
+    },
+    {
+      "name": "打印版规格书可生成真实 PDF",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1360105 bytes)"
+    },
+    {
+      "name": "刷新页面后签核记录从 localStorage 恢复",
+      "status": "pass",
+      "detail": "HX-20261218-183700-B41C 山见 · 雪松香薰蜡烛 稳固版 · 400 g/m² 白卡纸 · 内尺寸 81×55×85 mm · 300 只 桂 桂盛馨 设计主理人 · 2026/12/18 18:37 SHA-256 b0fce39bc6df…c2d6"
+    },
+    {
+      "name": "记录列表可回下载历史 JSON",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "取消内衬后按结构化表单值计算",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "易碎未配内衬触发 R04 人工确认提醒",
+      "status": "pass",
+      "detail": "{\"selected\":\"candidate-strong\",\"warningText\":\"需要你确认的事项 R04 · 易碎防护匹配：纸盒本体只提供约束，不提供缓冲；未配置内衬时需人工确认或补充缓冲。 我已知悉以上提醒，并确认由本人对选型判断负责。\",\"hasAck\":true,\"warnRows\":[\"! R04 · 易碎防护匹配 需确认 易碎 · 未配内衬 · 400 g/m² 纸盒本体只提供约束，不提供缓冲；未配置内衬时需人工确认或补充缓冲。 看判定标准\"]}"
+    },
+    {
+      "name": "有警示但未勾选确认时不能签核",
+      "status": "pass",
+      "detail": "存在需确认的提醒项，请勾选确认后再签核。"
+    },
+    {
+      "name": "勾选确认后由赵淞以工程复核人签核",
+      "status": "pass",
+      "detail": "签核记录 HX-20261218-183711-7C5C 签核人 赵淞 工程复核人 封存时间 2026/12/18 18:37 SHA-256 设计指纹 c41736e6e8c2048e77…e111c6"
+    },
+    {
+      "name": "警示确认后文控完成封存",
+      "status": "pass",
+      "detail": "05 文控 签核与文档智能体 已由 赵淞（工程复核人）签核，封存版本 HX-20261218-183711-7C5C。 已交付"
+    },
+    {
+      "name": "打印规格书使用表单作为依据，不展示过期旧简报",
+      "status": "pass",
+      "detail": "原始简报 / ORIGINAL BRIEF（以结构化表单为计算依据，未以自然语言简报作为输入）"
+    },
+    {
+      "name": "JSON 记录含警示确认与角色信息",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "两名成员的两条签核记录均保留",
+      "status": "pass",
+      "detail": "rows=2"
+    },
+    {
+      "name": "680 g 粗陶杯：轻量档与均衡档均被否决",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "680 g 粗陶杯：仅稳固档通过并推荐",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "空表单直接运行时给出字段级错误而不是崩溃",
+      "status": "pass",
+      "detail": "设计输入还需要修正 请填写有效的正面宽 L（mm） 请填写有效的侧宽 W（mm） 请填写有效的高 H（mm） 请填写有效的单件毛重（g） 请填写有效的预计批量（只）"
+    },
+    {
+      "name": "移动端 390×844 需求页无横向溢出",
+      "status": "pass",
+      "detail": "{\"overflow\":0,\"width\":390,\"btn\":true}"
+    },
+    {
+      "name": "移动端方案页三候选与工作区可用且无横向溢出",
+      "status": "pass",
+      "detail": "{\"overflow\":0,\"cards\":3,\"workspace\":true}"
+    },
+    {
+      "name": "全流程浏览器零未捕获异常、零 console.error",
+      "status": "pass",
+      "detail": "[]"
+    }
+  ],
+  "downloads": {
+    "candle": {
+      "dxf": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.dxf",
+        "size": 5381,
+        "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.dxf"
+      },
+      "svg": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg",
+        "size": 7457,
+        "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg"
+      },
+      "csv": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv",
+        "size": 766,
+        "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv"
+      },
+      "json": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json",
+        "size": 14822,
+        "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json"
+      },
+      "zip": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip",
+        "size": 31207,
+        "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip"
+      },
+      "pdf": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf",
+        "size": 1360105,
+        "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf"
+      }
+    },
+    "historyJson": {
+      "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\history\\HEXU_HX-20261218-183700-B41C_雪松香薰蜡烛.json",
+      "size": 14822,
+      "name": "HEXU_HX-20261218-183700-B41C_雪松香薰蜡烛.json"
+    }
+  },
+  "flows": {
+    "home": {
+      "title": "盒序 HÉXÙ｜折叠纸盒智能设计系统",
+      "hero": true,
+      "heroParts": 13,
+      "agentCards": 5,
+      "view": "view view-brief",
+      "brand": "山见",
+      "product": "雪松香薰蜡烛",
+      "overflow": 0,
+      "records": 0
+    },
+    "briefParser": {
+      "brand": "测试号",
+      "product": "云杉香氛",
+      "L": "66",
+      "W": "44",
+      "H": "33",
+      "weight": "88",
+      "qty": "200",
+      "fragile": false,
+      "liner": false,
+      "hint": "听需预览　已识别 9 个要素：品牌 · 产品 · 正面宽 L · 侧宽/深 W · 高 H · 单件毛重 · 批量 · 易碎 · 内衬"
+    },
+    "formOwnership": {
+      "hint": "以右侧表单为准　你正在直接编辑结构化字段；运行时会采用这些值。想从左侧简报重算，可点“识别并填入”。",
+      "candidates": [
+        {
+          "id": "candidate-lite",
+          "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 77 × 49 × 29 mm 装配余量 +1 mm 总余量 主材估算 ¥44.94 约 ¥0.090 / 只 10 通过 1 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 350 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
+          "classes": "candidate-card tier-lite  ",
+          "selected": false,
+          "recommended": false,
+          "notes": "300 g/m² 纸板的经验上限为 300 g，装不下 350 g 的单件重量，建议升档或改用瓦楞结构。"
+        },
+        {
+          "id": "candidate-balanced",
+          "text": "02 / 均衡版 系统推荐 通过 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 78 × 50 × 30 mm 装配余量 +2 mm 总余量 主材估算 ¥55.24 约 ¥0.110 / 只 11 通过 共 11 项 毛重超过轻量档上限，均衡档在保护与用纸之间更稳妥。 当前查看",
+          "classes": "candidate-card tier-balanced is-selected is-recommended",
+          "selected": true,
+          "recommended": true,
+          "notes": "毛重超过轻量档上限，均衡档在保护与用纸之间更稳妥。"
+        },
+        {
+          "id": "candidate-strong",
+          "text": "03 / 稳固版 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 79 × 51 × 31 mm 装配余量 +3 mm 总余量 主材估算 ¥66.34 约 ¥0.133 / 只 11 通过 共 11 项 易碎、较重或需要更从容装配的产品 查看并比较此方案",
+          "classes": "candidate-card tier-strong  ",
+          "selected": false,
+          "recommended": false,
+          "notes": "易碎、较重或需要更从容装配的产品"
+        }
+      ]
+    },
+    "candle": {
+      "cards": [
+        {
+          "id": "candidate-lite",
+          "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 79 × 53 × 83 mm 装配余量 +1 mm 总余量 主材估算 ¥37.45 约 ¥0.125 / 只 9 通过 2 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
+          "classes": "candidate-card tier-lite  ",
+          "selected": false,
+          "recommended": false,
+          "notes": "300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。"
+        },
+        {
+          "id": "candidate-balanced",
+          "text": "02 / 均衡版 通过 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 80 × 54 × 84 mm 装配余量 +2 mm 总余量 主材估算 ¥46.03 约 ¥0.153 / 只 11 通过 共 11 项 多数日用品的默认选择 查看并比较此方案",
+          "classes": "candidate-card tier-balanced  ",
+          "selected": false,
+          "recommended": false,
+          "notes": "多数日用品的默认选择"
+        },
+        {
+          "id": "candidate-strong",
+          "text": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 主材估算 ¥55.28 约 ¥0.184 / 只 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
+          "classes": "candidate-card tier-strong is-selected is-recommended",
+          "selected": true,
+          "recommended": true,
+          "notes": "易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。"
+        }
+      ],
+      "visibleChecks": [
+        "✓ R01 · 适用范围 通过 78×52×82 mm · 320 g 产品尺寸位于本版反插盒生成器的适用范围内。 看判定标准",
+        "✓ R02 · 坯料可排版 通过 285.5 × 222 mm 可采用大度全开，每张产出 15 只盒坯。 看判定标准",
+        "✓ R03 · 克重—毛重匹配 通过 毛重 320 g / 建议上限 1000 g 400 g/m² 纸板适用于本重量档；上限为经验值，须以实物测试为准。 看判定标准",
+        "✓ R04 · 易碎防护匹配 通过 易碎 · 已配内衬 · 400 g/m² 易碎品已采用不低于 350 g/m² 的纸板，并声明已配置内衬。 看判定标准",
+        "✓ R05 · 装配余量 通过 三维合计 +3.0 mm，约每侧 +1.5 mm 内尺寸 81×55×85 mm = 产品尺寸 + 余量。 看判定标准",
+        "✓ R06 · 插舌让位 通过 插舌宽 79.5 mm；单侧让位 0.75 mm 插舌比正面内宽 81 mm 窄，预留了防卡间隙。 看判定标准",
+        "✓ R07 · 防尘翼避让 通过 翼高 35.2 mm，两翼间净距 10.6 mm 左右防尘翼折入后仍留有中央间隙。 看判定标准",
+        "✓ R08 · 粘口宽度 通过 12.00 mm，端部导入倒角 3.36 mm 粘口宽度与倒角均在设计规则内。 看判定标准",
+        "✓ R09 · 插舌啮合深度 通过 13.75 mm 顶、底插舌深度均在设定工艺窗口内。 看判定标准",
+        "✓ R10 · 细高比例提醒 通过 高 / 最大底边 = 1.05 盒型比例处于常见反插盒范围。 看判定标准",
+        "✓ G00 · 几何自检 通过 13 个部件 / 12 条压痕线 部件两两无内部重叠，所有压痕线均在有效范围内。 看判定标准"
+      ]
+    },
+    "vetoInspection": {
+      "btn": true,
+      "veto": "此方案已被规则否决，不能进入签核。\n\n300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。\n\n请在上方改选状态为“通过”或“需确认”的方案。",
+      "checks": [
+        "× R03 · 克重—毛重匹配 否决 毛重 320 g / 建议上限 300 g 300 g/m² 纸板的经验上限为 300 g，装不下 3",
+        "× R04 · 易碎防护匹配 否决 易碎 · 已配内衬 · 300 g/m² 易碎品不建议使用 300 g/m² 轻量纸板，请升档或改用缓冲",
+        "✓ R01 · 适用范围 通过 78×52×82 mm · 320 g 产品尺寸位于本版反插盒生成器的适用范围内。 看判定标准",
+        "✓ R02 · 坯料可排版 通过 277.14 × 215.12 mm 可采用大度全开，每张产出 15 只盒坯。 看判定标准"
+      ]
+    },
+    "handover": {
+      "title": "雪松香薰蜡烛 · 盒序 HÉXÙ",
+      "heading": "文件可以交给下一位了。",
+      "signer": "桂盛馨 设计主理人",
+      "recordId": "HX-20261218-183700-B41C",
+      "files": [
+        {
+          "kind": "dxf",
+          "text": "DXF 切割 / 压痕刀模 AutoCAD R12 ASCII，一刀一线；CUT 红、CREASE 蓝分层。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.dxf 下载",
+          "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.dxf"
+        },
+        {
+          "kind": "svg",
+          "text": "SVG 可编辑矢量展开图 1:1 毫米坐标；打开、标注或交给印前继续处理。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg 下载",
+          "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg"
+        },
+        {
+          "kind": "csv",
+          "text": "CSV 主材 BOM 与成本估算 20 张 大度全开；仅白卡纸主材，含演示假设。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv 下载",
+          "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv"
+        },
+        {
+          "kind": "pdf",
+          "text": "PDF 工程规格书与校验单 含刀模图、尺寸、11 条校验、BOM 与签核指纹。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf 打印 / 存PDF",
+          "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf"
+        },
+        {
+          "kind": "json",
+          "text": "JSON 完整签核与设计记录 设计快照、规则结论、智能体轨迹、审批人和 SHA-256。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json 下载",
+          "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json"
+        }
+      ],
+      "traceCount": 5,
+      "lastTrace": "05 文控 签核与文档智能体 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261218-183700-B41C。 已交付",
+      "historyRows": 1,
+      "printReady": true,
+      "overflow": 0
+    },
+    "warningReview": {
+      "selected": "candidate-strong",
+      "warningText": "需要你确认的事项 R04 · 易碎防护匹配：纸盒本体只提供约束，不提供缓冲；未配置内衬时需人工确认或补充缓冲。 我已知悉以上提醒，并确认由本人对选型判断负责。",
+      "hasAck": true,
+      "warnRows": [
+        "! R04 · 易碎防护匹配 需确认 易碎 · 未配内衬 · 400 g/m² 纸盒本体只提供约束，不提供缓冲；未配置内衬时需人工确认或补充缓冲。 看判定标准"
+      ]
+    },
+    "warningHandover": {
+      "recordId": "HX-20261218-183711-7C5C",
+      "ribbon": "签核记录 HX-20261218-183711-7C5C 签核人 赵淞 工程复核人 封存时间 2026/12/18 18:37 SHA-256 设计指纹 c41736e6e8c2048e77…e111c6",
+      "traceLast": "05 文控 签核与文档智能体 已由 赵淞（工程复核人）签核，封存版本 HX-20261218-183711-7C5C。 已交付",
+      "historyRows": 2,
+      "printBrief": "原始简报 / ORIGINAL BRIEF（以结构化表单为计算依据，未以自然语言简报作为输入）"
+    },
+    "warningRecord": {
+      "approver": "赵淞",
+      "role": "工程复核人",
+      "ack": [
+        "R04"
+      ],
+      "schema": "hexu.approval.v1"
+    },
+    "mug": {
+      "cards": [
+        {
+          "id": "candidate-lite",
+          "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 119 × 93 × 103 mm 装配余量 +1 mm 总余量 主材估算 ¥45.48 约 ¥0.379 / 只 9 通过 2 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 680 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
+          "classes": "candidate-card tier-lite  ",
+          "selected": false,
+          "recommended": false,
+          "notes": "300 g/m² 纸板的经验上限为 300 g，装不下 680 g 的单件重量，建议升档或改用瓦楞结构。"
+        },
+        {
+          "id": "candidate-balanced",
+          "text": "02 / 均衡版 否决 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 120 × 94 × 104 mm 装配余量 +2 mm 总余量 主材估算 ¥55.90 约 ¥0.466 / 只 10 通过 1 否决 共 11 项 350 g/m² 纸板的经验上限为 600 g，装不下 680 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
+          "classes": "candidate-card tier-balanced  ",
+          "selected": false,
+          "recommended": false,
+          "notes": "350 g/m² 纸板的经验上限为 600 g，装不下 680 g 的单件重量，建议升档或改用瓦楞结构。"
+        },
+        {
+          "id": "candidate-strong",
+          "text": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 121 × 95 × 105 mm 装配余量 +3 mm 总余量 主材估算 ¥67.14 约 ¥0.560 / 只 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
+          "classes": "candidate-card tier-strong is-selected is-recommended",
+          "selected": true,
+          "recommended": true,
+          "notes": "易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。"
+        }
+      ]
+    },
+    "invalidInput": "设计输入还需要修正 请填写有效的正面宽 L（mm） 请填写有效的侧宽 W（mm） 请填写有效的高 H（mm） 请填写有效的单件毛重（g） 请填写有效的预计批量（只）",
+    "mobile": {
+      "home": {
+        "overflow": 0,
+        "width": 390,
+        "btn": true
+      },
+      "decision": {
+        "overflow": 0,
+        "cards": 3,
+        "workspace": true
+      }
+    }
+  },
+  "externalRequests": [],
+  "runtimeErrors": [],
+  "finishedAt": "2026-12-18T10:37:25.942Z",
+  "result": "PASS",
+  "totalChecks": 49
+}

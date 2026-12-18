@@ -1,0 +1,465 @@
+{
+  "schema": "hexu.approval.v1",
+  "recordId": "HX-20261218-183700-B41C",
+  "runId": "RUN-20261218-183656-ZCYI",
+  "approvedAt": "2026-12-18T10:37:00.233Z",
+  "approver": "桂盛馨",
+  "role": "设计主理人",
+  "acknowledgedWarningIds": [],
+  "designSha256": "b0fce39bc6df0a1d769bd53d4240280049064a1b7becbc0d2d5553a3a728c2d6",
+  "app": {
+    "name": "盒序 HÉXÙ",
+    "version": "1.0.0",
+    "engineVersion": "1.0.0",
+    "rulesetVersion": "HX-RULES-1.0"
+  },
+  "designSnapshot": {
+    "input": {
+      "brand": "山见",
+      "productName": "雪松香薰蜡烛",
+      "L": 78,
+      "W": 52,
+      "H": 82,
+      "weightG": 320,
+      "quantity": 300,
+      "fragile": true,
+      "hasLiner": true
+    },
+    "candidate": {
+      "id": "candidate-strong",
+      "tierId": "strong",
+      "tierName": "稳固版",
+      "code": "S",
+      "materialId": "400",
+      "materialName": "400 g/m² 白卡纸",
+      "gsm": 400,
+      "caliperMm": 0.5,
+      "allowanceMm": 3,
+      "inside": {
+        "L": 81,
+        "W": 55,
+        "H": 85
+      }
+    },
+    "geometry": {
+      "style": "RTE",
+      "styleName": "反插管式折叠盒（RTE）",
+      "bounds": {
+        "minX": 0,
+        "minY": 0,
+        "maxX": 285.5,
+        "maxY": 222,
+        "width": 285.5,
+        "height": 222
+      },
+      "metrics": {
+        "blankAreaMm2": 41397.23,
+        "blankAreaM2": 0.041397,
+        "cutLengthMm": 1199.36,
+        "creaseLengthMm": 885,
+        "partCount": 13,
+        "creaseCount": 12,
+        "cutSegmentCount": 36
+      },
+      "derived": {
+        "caliper": 0.5,
+        "glueWidth": 12,
+        "glueBevel": 3.36,
+        "panelHeight": 85.5,
+        "lidDepth": 54.5,
+        "tuckDepth": 13.75,
+        "tuckWidth": 79.5,
+        "tuckClearance": 1,
+        "tuckChamfer": 3,
+        "topTuckLeft": 138,
+        "topTuckRight": 217.5,
+        "bottomTuckLeft": 1,
+        "bottomTuckRight": 80.5,
+        "dustHeight": 35.2,
+        "dustTaper": 12.81,
+        "dustGap": 10.6,
+        "dustTipWidth": 29.88,
+        "panels": {
+          "front": 81.5,
+          "sideLeft": 55.5,
+          "back": 81.5,
+          "sideRight": 55,
+          "glue": 12
+        }
+      },
+      "selfCheck": {
+        "ok": true,
+        "issues": []
+      }
+    },
+    "validation": {
+      "rulesetVersion": "HX-RULES-1.0",
+      "decision": "ready",
+      "statusLabel": "通过",
+      "checks": [
+        {
+          "id": "R01",
+          "title": "适用范围",
+          "status": "pass",
+          "measured": "78×52×82 mm · 320 g",
+          "criterion": "长宽高在支持范围，毛重 1–1000 g",
+          "message": "产品尺寸位于本版反插盒生成器的适用范围内。"
+        },
+        {
+          "id": "R02",
+          "title": "坯料可排版",
+          "status": "pass",
+          "measured": "285.5 × 222 mm",
+          "criterion": "至少一种全开纸可容纳完整盒坯",
+          "message": "可采用大度全开，每张产出 15 只盒坯。"
+        },
+        {
+          "id": "R03",
+          "title": "克重—毛重匹配",
+          "status": "pass",
+          "measured": "毛重 320 g / 建议上限 1000 g",
+          "criterion": "单件毛重不超过所选材质的经验上限",
+          "message": "400 g/m² 纸板适用于本重量档；上限为经验值，须以实物测试为准。"
+        },
+        {
+          "id": "R04",
+          "title": "易碎防护匹配",
+          "status": "pass",
+          "measured": "易碎 · 已配内衬 · 400 g/m²",
+          "criterion": "易碎品：纸板 ≥350 g/m²，且应配置缓冲内衬",
+          "message": "易碎品已采用不低于 350 g/m² 的纸板，并声明已配置内衬。"
+        },
+        {
+          "id": "R05",
+          "title": "装配余量",
+          "status": "pass",
+          "measured": "三维合计 +3.0 mm，约每侧 +1.5 mm",
+          "criterion": "单档总余量 0.8–4.0 mm",
+          "message": "内尺寸 81×55×85 mm = 产品尺寸 + 余量。"
+        },
+        {
+          "id": "R06",
+          "title": "插舌让位",
+          "status": "pass",
+          "measured": "插舌宽 79.5 mm；单侧让位 0.75 mm",
+          "criterion": "单侧让位 ≥0.50 mm",
+          "message": "插舌比正面内宽 81 mm 窄，预留了防卡间隙。"
+        },
+        {
+          "id": "R07",
+          "title": "防尘翼避让",
+          "status": "pass",
+          "measured": "翼高 35.2 mm，两翼间净距 10.6 mm",
+          "criterion": "两片对折防尘翼不相互顶撞（净距 ≥0.50 mm）",
+          "message": "左右防尘翼折入后仍留有中央间隙。"
+        },
+        {
+          "id": "R08",
+          "title": "粘口宽度",
+          "status": "pass",
+          "measured": "12.00 mm，端部导入倒角 3.36 mm",
+          "criterion": "粘口宽度处于 12–18 mm 常用区间",
+          "message": "粘口宽度与倒角均在设计规则内。"
+        },
+        {
+          "id": "R09",
+          "title": "插舌啮合深度",
+          "status": "pass",
+          "measured": "13.75 mm",
+          "criterion": "插舌深度处于 10–16 mm 工艺窗口",
+          "message": "顶、底插舌深度均在设定工艺窗口内。"
+        },
+        {
+          "id": "R10",
+          "title": "细高比例提醒",
+          "status": "pass",
+          "measured": "高 / 最大底边 = 1.05",
+          "criterion": "高不超过最大底边的 2.2 倍（经验提醒）",
+          "message": "盒型比例处于常见反插盒范围。"
+        },
+        {
+          "id": "G00",
+          "title": "几何自检",
+          "status": "pass",
+          "measured": "13 个部件 / 12 条压痕线",
+          "criterion": "部件无内部重叠、压痕线位于包围盒内",
+          "message": "部件两两无内部重叠，所有压痕线均在有效范围内。"
+        }
+      ]
+    },
+    "cost": {
+      "plan": {
+        "sheetId": "big",
+        "sheetName": "大度全开",
+        "sheetWidth": 889,
+        "sheetHeight": 1194,
+        "rotated": false,
+        "blankOnSheetWidth": 285.5,
+        "blankOnSheetHeight": 222,
+        "cols": 3,
+        "rows": 5,
+        "yieldPerSheet": 15,
+        "sheetAreaM2": 1.061466,
+        "utilizationPct": 58.5,
+        "sheetsNeeded": 20,
+        "sheetWeightKg": 0.4246,
+        "totalSheetMassKg": 8.492,
+        "materialCostCny": 55.28,
+        "unitCostCny": 0.184,
+        "wasteRatePct": 5,
+        "pricePerKg": 6.2,
+        "assumptionsNote": "仅估算白卡纸主材成本；印刷、模切、糊盒、打样、税运费与内衬均未计入。"
+      },
+      "assumptions": {
+        "priceKind": "演示假设，仅供相对比较"
+      }
+    },
+    "recommended": true
+  },
+  "workflow": {
+    "trace": [
+      {
+        "seq": 1,
+        "agentId": "listener",
+        "status": "done",
+        "summary": "从简报中提取 9 个设计要素并完成字段校验；含待确认说明。",
+        "detail": {
+          "parsed": {
+            "fields": {
+              "brand": "山见",
+              "productName": "雪松香薰蜡烛",
+              "L": 78,
+              "W": 52,
+              "H": 82,
+              "weightG": 320,
+              "quantity": 300,
+              "fragile": true,
+              "hasLiner": true
+            },
+            "recognized": [
+              {
+                "key": "brand",
+                "label": "品牌",
+                "value": "「山见」"
+              },
+              {
+                "key": "productName",
+                "label": "产品",
+                "value": "「雪松香薰蜡烛」"
+              },
+              {
+                "key": "L",
+                "label": "正面宽 L",
+                "value": "78 mm"
+              },
+              {
+                "key": "W",
+                "label": "侧宽/深 W",
+                "value": "52 mm"
+              },
+              {
+                "key": "H",
+                "label": "高 H",
+                "value": "82 mm"
+              },
+              {
+                "key": "weightG",
+                "label": "单件毛重",
+                "value": "320 g"
+              },
+              {
+                "key": "quantity",
+                "label": "批量",
+                "value": "300 只"
+              },
+              {
+                "key": "fragile",
+                "label": "易碎",
+                "value": "是"
+              },
+              {
+                "key": "hasLiner",
+                "label": "内衬",
+                "value": "已配置"
+              }
+            ],
+            "notes": [
+              "已根据“易碎/玻璃/陶瓷”等描述推断为易碎品，请核对。"
+            ]
+          },
+          "normalizedInput": {
+            "brand": "山见",
+            "productName": "雪松香薰蜡烛",
+            "L": 78,
+            "W": 52,
+            "H": 82,
+            "weightG": 320,
+            "quantity": 300,
+            "fragile": true,
+            "hasLiner": true
+          }
+        },
+        "at": "2026-12-18T10:36:56.987Z",
+        "durationMs": 338
+      },
+      {
+        "seq": 2,
+        "agentId": "designer",
+        "status": "done",
+        "summary": "固定 RTE 盒型，生成轻量、均衡、稳固 3 套真实几何；展开外廓 277.14×215.12 / 281.32×218.56 / 285.5×222 mm。",
+        "detail": {
+          "candidateIds": [
+            "candidate-lite",
+            "candidate-balanced",
+            "candidate-strong"
+          ]
+        },
+        "at": "2026-12-18T10:36:57.322Z",
+        "durationMs": 673
+      },
+      {
+        "seq": 3,
+        "agentId": "cost",
+        "status": "done",
+        "summary": "完成三种候选的主材排版与成本估算；3/3 可排版。",
+        "detail": {
+          "plans": [
+            {
+              "id": "candidate-lite",
+              "feasible": true,
+              "plan": {
+                "sheetId": "big",
+                "sheetName": "大度全开",
+                "sheetWidth": 889,
+                "sheetHeight": 1194,
+                "rotated": false,
+                "blankOnSheetWidth": 277.14,
+                "blankOnSheetHeight": 215.12,
+                "cols": 3,
+                "rows": 5,
+                "yieldPerSheet": 15,
+                "sheetAreaM2": 1.061466,
+                "utilizationPct": 55.1,
+                "sheetsNeeded": 20,
+                "sheetWeightKg": 0.3184,
+                "totalSheetMassKg": 6.369,
+                "materialCostCny": 37.45,
+                "unitCostCny": 0.125,
+                "wasteRatePct": 5,
+                "pricePerKg": 5.6,
+                "assumptionsNote": "仅估算白卡纸主材成本；印刷、模切、糊盒、打样、税运费与内衬均未计入。"
+              }
+            },
+            {
+              "id": "candidate-balanced",
+              "feasible": true,
+              "plan": {
+                "sheetId": "big",
+                "sheetName": "大度全开",
+                "sheetWidth": 889,
+                "sheetHeight": 1194,
+                "rotated": false,
+                "blankOnSheetWidth": 281.32,
+                "blankOnSheetHeight": 218.56,
+                "cols": 3,
+                "rows": 5,
+                "yieldPerSheet": 15,
+                "sheetAreaM2": 1.061466,
+                "utilizationPct": 56.8,
+                "sheetsNeeded": 20,
+                "sheetWeightKg": 0.3715,
+                "totalSheetMassKg": 7.43,
+                "materialCostCny": 46.03,
+                "unitCostCny": 0.153,
+                "wasteRatePct": 5,
+                "pricePerKg": 5.9,
+                "assumptionsNote": "仅估算白卡纸主材成本；印刷、模切、糊盒、打样、税运费与内衬均未计入。"
+              }
+            },
+            {
+              "id": "candidate-strong",
+              "feasible": true,
+              "plan": {
+                "sheetId": "big",
+                "sheetName": "大度全开",
+                "sheetWidth": 889,
+                "sheetHeight": 1194,
+                "rotated": false,
+                "blankOnSheetWidth": 285.5,
+                "blankOnSheetHeight": 222,
+                "cols": 3,
+                "rows": 5,
+                "yieldPerSheet": 15,
+                "sheetAreaM2": 1.061466,
+                "utilizationPct": 58.5,
+                "sheetsNeeded": 20,
+                "sheetWeightKg": 0.4246,
+                "totalSheetMassKg": 8.492,
+                "materialCostCny": 55.28,
+                "unitCostCny": 0.184,
+                "wasteRatePct": 5,
+                "pricePerKg": 6.2,
+                "assumptionsNote": "仅估算白卡纸主材成本；印刷、模切、糊盒、打样、税运费与内衬均未计入。"
+              }
+            }
+          ]
+        },
+        "at": "2026-12-18T10:36:57.654Z",
+        "durationMs": 1005
+      },
+      {
+        "seq": 4,
+        "agentId": "gatekeeper",
+        "status": "done",
+        "summary": "完成 3 套 × 11 条规则校验：2 套可进入选择，1 套被否决；推荐「稳固版」。",
+        "detail": {
+          "summary": [
+            {
+              "id": "candidate-lite",
+              "decision": "veto",
+              "statusLabel": "不通过",
+              "vetoCount": 2,
+              "warnCount": 0
+            },
+            {
+              "id": "candidate-balanced",
+              "decision": "ready",
+              "statusLabel": "通过",
+              "vetoCount": 0,
+              "warnCount": 0
+            },
+            {
+              "id": "candidate-strong",
+              "decision": "ready",
+              "statusLabel": "通过",
+              "vetoCount": 0,
+              "warnCount": 0
+            }
+          ]
+        },
+        "at": "2026-12-18T10:36:57.987Z",
+        "durationMs": 1338
+      },
+      {
+        "seq": 5,
+        "agentId": "controller",
+        "status": "done",
+        "summary": "已由 桂盛馨（设计主理人）签核，封存版本 HX-20261218-183700-B41C。",
+        "detail": {
+          "recordId": "HX-20261218-183700-B41C",
+          "designSha256": "b0fce39bc6df0a1d769bd53d4240280049064a1b7becbc0d2d5553a3a728c2d6"
+        },
+        "at": "2026-12-18T10:37:00.233Z",
+        "durationMs": 1340
+      }
+    ],
+    "parsedNotes": [
+      "已根据“易碎/玻璃/陶瓷”等描述推断为易碎品，请核对。"
+    ],
+    "sourceText": "为品牌「山见」设计一款「雪松香薰蜡烛」的小批量纸盒。成品尺寸 78×52×82 mm，单件毛重 320 g，首批 300 盒；玻璃杯身易碎，已配 EVA 内托。",
+    "evidence": {
+      "engineVersion": "1.0.0",
+      "rulesetVersion": "HX-RULES-1.0"
+    }
+  }
+}

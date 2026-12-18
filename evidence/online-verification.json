@@ -1,0 +1,123 @@
+{
+  "startedAt": "2026-12-18T10:37:31.867Z",
+  "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
+  "checks": [
+    {
+      "name": "在线 URL 返回并完成浏览器渲染",
+      "status": "pass",
+      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"view\":\"view view-brief\",\"hero\":13,\"agents\":5,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+    },
+    {
+      "name": "在线页面已加载 2 个样式表与 ES 模块逻辑",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "在线初始示例与宿主徽标可识别",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "在线桌面 1440 宽无横向溢出",
+      "status": "pass",
+      "detail": "overflow=0"
+    },
+    {
+      "name": "在线实际运行五智能体编排并进入方案决策",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "在线推荐稳固版并展示 1 否决 / 2 通过状态",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "在线完成签核并进入工程交接",
+      "status": "pass",
+      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261218-183739-566F\",\"files\":5,\"trace\":5}"
+    },
+    {
+      "name": "在线下载的 DXF 可打开且与本地验收版本字节级哈希一致",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.dxf sha256=c8251db7d6fcb73b3cea79937afd991ea572682d82bb70442b0587e2e061357f"
+    },
+    {
+      "name": "在线流程的应用资源全部来自本静态站点；任何额外请求仅来自托管平台注入的 Cloudflare 信标（本地 E2E 已验证应用源码零外部请求）",
+      "status": "pass",
+      "detail": "[\"hexu-boxorder-24121006-24120985.deed.page\",\"static.cloudflareinsights.com\",\"\"]"
+    },
+    {
+      "name": "在线流程零浏览器异常/console.error",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "name": "在线发布地址 HTTP 200 且为已签名版本",
+      "status": "pass",
+      "detail": "{\"status\":200,\"version\":\"v3\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
+    }
+  ],
+  "home": {
+    "title": "盒序 HÉXÙ｜折叠纸盒智能设计系统",
+    "view": "view view-brief",
+    "hero": 13,
+    "agents": 5,
+    "brand": "山见",
+    "product": "雪松香薰蜡烛",
+    "overflow": 0,
+    "badge": true,
+    "cssLoaded": true,
+    "moduleLoaded": true,
+    "h1Font": "\"Noto Serif SC\", \"Songti SC\", STZhongsong, SimSun, serif"
+  },
+  "cards": [
+    {
+      "id": "candidate-lite",
+      "selected": false,
+      "recommended": false,
+      "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 79 × 53 × 83 mm 装配余量 +1 mm 总余量 主材估算 ¥37.45 约 ¥0.125 / 只 9 通过 2 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因"
+    },
+    {
+      "id": "candidate-balanced",
+      "selected": false,
+      "recommended": false,
+      "text": "02 / 均衡版 通过 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 80 × 54 × 84 mm 装配余量 +2 mm 总余量 主材估算 ¥46.03 约 ¥0.153 / 只 11 通过 共 11 项 多数日用品的默认选择 查看并比较此方案"
+    },
+    {
+      "id": "candidate-strong",
+      "selected": true,
+      "recommended": true,
+      "text": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 主材估算 ¥55.28 约 ¥0.184 / 只 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看"
+    }
+  ],
+  "handover": {
+    "view": "view view-handover",
+    "recordId": "HX-20261218-183739-566F",
+    "files": 5,
+    "trace": 5
+  },
+  "onlineDxf": {
+    "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.dxf",
+    "bytes": 5381,
+    "sha256": "c8251db7d6fcb73b3cea79937afd991ea572682d82bb70442b0587e2e061357f",
+    "localHash": "c8251db7d6fcb73b3cea79937afd991ea572682d82bb70442b0587e2e061357f"
+  },
+  "requestHosts": [
+    "hexu-boxorder-24121006-24120985.deed.page",
+    "static.cloudflareinsights.com",
+    ""
+  ],
+  "hostInjectedAnalytics": true,
+  "runtimeErrors": [],
+  "http": {
+    "status": 200,
+    "version": "v3",
+    "cache": "MISS",
+    "server": "cloudflare",
+    "hsts": "max-age=63072000"
+  },
+  "finishedAt": "2026-12-18T10:37:44.874Z",
+  "result": "PASS",
+  "totalChecks": 11
+}
