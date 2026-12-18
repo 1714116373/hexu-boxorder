@@ -109,6 +109,9 @@ python scripts/verify-artifacts.py
 
 # 4) 对已发布在线地址做真实浏览器验收
 node scripts/verify-online.mjs
+
+# 5) 最终交付审计（核对证据、页数、备注、哈希并生成清单）
+python scripts/final_audit.py
 ```
 
 | 层级 | 结果 | 证据 |
@@ -117,6 +120,7 @@ node scripts/verify-online.mjs
 | 浏览器 E2E（Microsoft Edge / CDP） | **49 / 49 断言通过**，零 console.error | [evidence/e2e-report.json](evidence/e2e-report.json) |
 | 独立格式校验（ezdxf、pypdf、zipfile、独立 SHA-256） | **10 / 10 通过** | [evidence/artifact-verification.json](evidence/artifact-verification.json) |
 | 在线真实浏览器验收 | **11 / 11 通过** | [evidence/online-verification.json](evidence/online-verification.json) |
+| 最终交付审计 | **21 / 21 通过** | [evidence/final-delivery-manifest.json](evidence/final-delivery-manifest.json) |
 
 真实交付样例（由在线同一版本在浏览器中生成）在 [evidence/e2e-downloads](evidence/e2e-downloads) 与 [evidence/online-downloads](evidence/online-downloads)，可直接打开查看。
 
@@ -203,6 +207,7 @@ hexu-boxorder/
 - [工程模型与规则说明](docs/工程模型与规则说明.md)
 - [架构与多智能体协同](docs/架构与多智能体协同.md)
 - [测试与验收报告](docs/测试与验收报告.md)
+- [协作与提交规约](CONTRIBUTING.md)
 - [答辩 PPT](docs/盒序_答辩汇报.pptx) / [答辩讲稿与演示流程](docs/答辩讲稿与演示流程.md)
 - [桂盛馨个人独立设计报告](docs/24121006_桂盛馨_盒序_个人独立设计报告.pdf)
 - [赵淞个人独立设计报告](docs/24120985_赵淞_盒序_个人独立设计报告.pdf)

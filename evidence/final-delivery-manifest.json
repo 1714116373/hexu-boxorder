@@ -1,0 +1,180 @@
+{
+  "schema": "hexu.final-delivery-manifest.v1",
+  "generatedAt": "2026-12-18T10:54:52.667300+00:00",
+  "project": "盒序 HÉXÙ——小批量电商折叠纸盒智能设计系统",
+  "course": "智能设计理论与应用 · 期末大作业",
+  "team": [
+    {
+      "name": "桂盛馨",
+      "id": "24121006",
+      "role": "结构工程与文档表达负责人"
+    },
+    {
+      "name": "赵淞",
+      "id": "24120985",
+      "role": "多智能体协同与可信交付负责人"
+    }
+  ],
+  "online": {
+    "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
+    "provider": "deed.page",
+    "version": "v3",
+    "permanent": true,
+    "expiresAt": null
+  },
+  "verification": {
+    "unitIntegration": "37/37",
+    "browserE2E": "49/49",
+    "independentArtifacts": "10/10",
+    "onlineBrowser": "11/11"
+  },
+  "reports": {
+    "24121006_桂盛馨_盒序_个人独立设计报告": {
+      "docxBytes": 1368737,
+      "pdfBytes": 1609291,
+      "pages": 25,
+      "sha256Pdf": "a266d1adfc2a9a9b6263e5de6a083bb33b5d20ffea16779e0d9565ab1df57513"
+    },
+    "24120985_赵淞_盒序_个人独立设计报告": {
+      "docxBytes": 1988490,
+      "pdfBytes": 1781303,
+      "pages": 29,
+      "sha256Pdf": "16b9797afa3dbea2ef105611e60a02a6eadb05401588dc8b58a56fae5ac90104"
+    }
+  },
+  "presentation": {
+    "pptxBytes": 3001078,
+    "pdfBytes": 2429374,
+    "slides": 14,
+    "speakerNotes": 14,
+    "sha256Pptx": "a1175b0cb82be36e01f8697eff5586414902402fdde059e48d10db63d740e09b"
+  },
+  "site": {
+    "files": 11,
+    "bytes": 255903,
+    "runtimeDependencies": 0
+  },
+  "importantFilesSha256": {
+    "docs\\24121006_桂盛馨_盒序_个人独立设计报告.pdf": "a266d1adfc2a9a9b6263e5de6a083bb33b5d20ffea16779e0d9565ab1df57513",
+    "docs\\24120985_赵淞_盒序_个人独立设计报告.pdf": "16b9797afa3dbea2ef105611e60a02a6eadb05401588dc8b58a56fae5ac90104",
+    "docs\\24121006_桂盛馨_盒序_个人独立设计报告.docx": "77e67fd8b1e988daaecc00cda9e178dae3fdfdeab9094a53b2ec52e56af2218e",
+    "docs\\24120985_赵淞_盒序_个人独立设计报告.docx": "70b4e79a520768e1062f9cd0f80046abb90a453025c0dcaf53f65f1b4848abcf",
+    "docs\\盒序_答辩汇报.pptx": "a1175b0cb82be36e01f8697eff5586414902402fdde059e48d10db63d740e09b",
+    "docs\\盒序_答辩汇报.pdf": "a35e33ea673b685703cbb15b6d3486b374725b765cdbfebfe53b3fab9ca886b3",
+    "docs\\答辩讲稿与演示流程.md": "ebf8dc1fd2b7eb1a1781461521677c1a70b6bd5ed97ce7ea3beced52c463a30b",
+    "docs\\工程模型与规则说明.md": "0819beb604ad91c3d21d0b25583e16afd8a130a8708248c6d4f2a64748c06fb1",
+    "docs\\架构与多智能体协同.md": "294100e0267c914be876fc1c37791ca087206756e6bef30492d5b78a5055e34d",
+    "docs\\测试与验收报告.md": "336321f3aa1c6b3942f892c53d0f494e7be6fe021843cec4bbe046e71c4d699e",
+    "README.md": "f0cb0ef44bf2e38585596c3c0bf6391984e0e749d69b7dd2f83adf3e9e80d39d",
+    "deployment.json": "6b257d1779692a8a2e5a87faacabe4e04453994b9e75fc171d6c1bfcf79daa98"
+  },
+  "checks": [
+    {
+      "name": "E2E 最终验收 49/49",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "第三方格式/指纹校验 10/10",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "在线浏览器验收 11/11",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "在线版本与公开部署元数据一致",
+      "status": "pass",
+      "detail": "v3 · https://hexu-boxorder-24121006-24120985.deed.page/"
+    },
+    {
+      "name": "在线下载 DXF 与本地 E2E 产物字节一致",
+      "status": "pass",
+      "detail": "c8251db7d6fcb73b3cea79937afd991ea572682d82bb70442b0587e2e061357f"
+    },
+    {
+      "name": "本地 E2E 应用源码零外部请求",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "name": "报告存在：24121006_桂盛馨_盒序_个人独立设计报告",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "报告 DOCX 可读且覆盖个人/全局内容：24121006_桂",
+      "status": "pass",
+      "detail": "paragraphs=180 tables=15"
+    },
+    {
+      "name": "报告 PDF 页数与书签目录：24121006_桂",
+      "status": "pass",
+      "detail": "25 pages · 17 bookmarks"
+    },
+    {
+      "name": "报告存在：24120985_赵淞_盒序_个人独立设计报告",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "报告 DOCX 可读且覆盖个人/全局内容：24120985_赵",
+      "status": "pass",
+      "detail": "paragraphs=193 tables=15"
+    },
+    {
+      "name": "报告 PDF 页数与书签目录：24120985_赵",
+      "status": "pass",
+      "detail": "29 pages · 19 bookmarks"
+    },
+    {
+      "name": "两份报告的独立彩色主题可区分",
+      "status": "pass",
+      "detail": "桂盛馨：朱砂橙 HX-RPT-2026-G-01；赵淞：松石青 HX-RPT-2026-Z-01"
+    },
+    {
+      "name": "两份报告内容与证据匹配：v3、37/49/10/11、R04、SHA-256",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "答辩 PPT 14 页且每页含讲稿备注",
+      "status": "pass",
+      "detail": "slides=14 notes=14"
+    },
+    {
+      "name": "答辩 PDF 14 页",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "答辩 PPT/PDF/DOCX 均存在",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "PPT 含交付物原图与二维码",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "在线系统源码完整：11 文件",
+      "status": "pass",
+      "detail": "255903 bytes"
+    },
+    {
+      "name": "真实下载样例工程包存在",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip"
+    },
+    {
+      "name": "最终性能证据可读",
+      "status": "pass",
+      "detail": ""
+    }
+  ],
+  "result": "PASS",
+  "totalChecks": 21
+}
