@@ -1,0 +1,78 @@
+{
+    "verifiedAt":  "2026-12-18T11:03:52.0548416Z",
+    "provider":  "GitHub",
+    "repository":  "1714116373/hexu-boxorder",
+    "url":  "https://github.com/1714116373/hexu-boxorder",
+    "cloneUrl":  "https://github.com/1714116373/hexu-boxorder.git",
+    "visibility":  "public",
+    "defaultBranch":  "main",
+    "accountLogin":  "1714116373",
+    "commits":  [
+                    {
+                        "sha":  "a7e9c46998e3fd5dbb93cfd2f471345fe64d9403",
+                        "short":  "a7e9c46998",
+                        "message":  "docs: 添加已发布的 GitHub 仓库地址",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-18T11:03:31Z"
+                    },
+                    {
+                        "sha":  "a643b3de2a3d43396c523ecdcf31f30fb982b0b1",
+                        "short":  "a643b3de2a",
+                        "message":  "chore: 刷新最终交付清单哈希",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-18T10:58:48Z"
+                    },
+                    {
+                        "sha":  "6e5f41258aecc6d3a1e39b9b23c73f8c2ea5103b",
+                        "short":  "6e5f41258a",
+                        "message":  "chore: 完成最终交付审计并记录清单",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-18T10:54:52Z"
+                    },
+                    {
+                        "sha":  "755e87a73eccb123ba62c39d149b1b6401c104d4",
+                        "short":  "755e87a73e",
+                        "message":  "chore: 记录在线发布与最终验收证据",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-18T10:39:25Z"
+                    },
+                    {
+                        "sha":  "6d36e162f5210213b7bcd196d061711f88eb6070",
+                        "short":  "6d36e162f5",
+                        "message":  "docs: 完成个人报告、答辩课件与技术文档",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-18T10:39:24Z"
+                    },
+                    {
+                        "sha":  "aaf652a66652e95875d14853f0edd196946ba9ce",
+                        "short":  "aaf652a666",
+                        "message":  "test: 建立四层验证与真实工程文件证据",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-18T10:39:24Z"
+                    },
+                    {
+                        "sha":  "badf34702f9c6ef1f07a1f05706f7ac766e05be7",
+                        "short":  "badf34702f",
+                        "message":  "feat: 初始化盒序 RTE 参数化几何与五智能体本地系统",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-18T10:39:23Z"
+                    }
+                ],
+    "commitCount":  7,
+    "rootEntries":  [
+                        ".gitignore",
+                        "CHANGELOG.md",
+                        "CONTRIBUTING.md",
+                        "LICENSE",
+                        "README.md",
+                        "deployment.json",
+                        "docs",
+                        "evidence",
+                        "package.json",
+                        "scripts",
+                        "site",
+                        "tests"
+                    ],
+    "readmeHasGitHubLink":  true,
+    "note":  "Verified through GitHub REST API after pushing from the local repository. Token is stored only outside the repository."
+}
