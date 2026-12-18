@@ -1,0 +1,17 @@
+{
+  "name": "hexu-boxorder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "盒序 HÉXÙ — 小批量电商折叠纸盒智能设计系统",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "verify:artifacts": "python scripts/verify-artifacts.py",
+    "verify:online": "node scripts/verify-online.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

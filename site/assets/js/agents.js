@@ -1,0 +1,316 @@
+/**
+ * 盒序 HÉXÙ · 多智能体协同编排
+ *
+ * 5 个角色共享同一份结构化“设计黑板”：
+ *   听需 → 构形 → 算本 → 质检 →（等待人工拍板）→ 文控封存
+ * 编排器只负责传递数据与记录轨迹；每个智能体的业务计算在各自模块中完成。
+ */
+
+import { ENGINE_VERSION } from "./engine.js";
+import { parseBrief } from "./brief.js";
+import {
+  RULESET_VERSION,
+  estimateCost,
+  generateCandidates,
+  markRecommendation,
+  normalizeInput,
+  validateCandidate,
+  validateInput,
+} from "./rules.js";
+
+export const APP_VERSION = "1.0.0";
+
+export const AGENTS = Object.freeze([
+  {
+    id: "listener",
+    order: "01",
+    name: "听需",
+    title: "需求解析智能体",
+    en: "BRIEF ANALYST",
+    description: "读自然语言简报，把意图翻译成可计算的设计字段；保留推断与缺失说明。",
+    tools: ["领域词法", "字段校验"],
+  },
+  {
+    id: "designer",
+    order: "02",
+    name: "构形",
+    title: "参数化结构智能体",
+    en: "STRUCTURE DESIGNER",
+    description: "固定反插管式盒家族，重新推导三档材质与余量组合的完整展开几何。",
+    tools: ["RTE 公式", "多边形引擎"],
+  },
+  {
+    id: "cost",
+    order: "03",
+    name: "算本",
+    title: "主材与排版智能体",
+    en: "COST ANALYST",
+    description: "以真实盒坯外形计算排版产出、用纸张数与白卡纸主材成本。",
+    tools: ["栅格排版", "BOM"],
+  },
+  {
+    id: "gatekeeper",
+    order: "04",
+    name: "质检",
+    title: "独立规则校验智能体",
+    en: "RULE GATEKEEPER",
+    description: "不替设计辩护：逐条测量并判定 pass / warn / veto，给出可否进入签核的结论。",
+    tools: ["10+1 条规则", "几何自检"],
+  },
+  {
+    id: "controller",
+    order: "05",
+    name: "文控",
+    title: "签核与文档智能体",
+    en: "DOCUMENT CONTROLLER",
+    description: "只接受人工选择；封存设计快照、校验结论与审批人，再开放工程包导出。",
+    tools: ["SHA-256", "版本留痕"],
+  },
+]);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export class PipelineError extends Error {
+  constructor(code, title, messages) {
+    super(title);
+    this.name = "PipelineError";
+    this.code = code;
+    this.title = title;
+    this.messages = Array.isArray(messages) ? messages : [String(messages)];
+  }
+}
+
+function stamp(date) {
+  const pad = (n, len = 2) => String(n).padStart(len, "0");
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+}
+
+function newRunId(date) {
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `RUN-${stamp(date)}-${rand}`;
+}
+
+/**
+ * 运行 4 个计算智能体，返回可比较候选与可追溯轨迹。
+ * 第 5 个智能体（文控）随后只对已签核的方案执行 sealApproval。
+ */
+export async function runPipeline({ text = "", form = {}, onEvent = () => {}, delayMs = 0, now = () => new Date() } = {}) {
+  const started = now();
+  const startedMs = Date.now();
+  const runId = newRunId(started);
+  const trace = [];
+  const emit = (event) => {
+    try {
+      onEvent(event);
+    } catch {
+      /* 界面回调失败不影响计算 */
+    }
+  };
+  const finishStage = async (agentId, summary, detail = {}) => {
+    const end = now();
+    trace.push({
+      seq: trace.length + 1,
+      agentId,
+      status: "done",
+      summary,
+      detail,
+      at: end.toISOString(),
+      durationMs: Math.max(0, Date.now() - startedMs),
+    });
+    emit({ type: "agent:done", agentId, summary, detail });
+  };
+
+  // 01 听需
+  emit({ type: "agent:start", agentId: "listener" });
+  await sleep(delayMs);
+  const parsed = parseBrief(text);
+  const mergedRaw = { ...form, ...parsed.fields };
+  const input = normalizeInput(mergedRaw);
+  const errors = validateInput(input);
+  if (errors.length > 0) {
+    emit({ type: "agent:error", agentId: "listener", messages: errors });
+    throw new PipelineError("INPUT_INVALID", "听需未能通过，请先修正输入", errors);
+  }
+  const fieldCount = parsed.recognized.length;
+  const listenerSummary =
+    fieldCount > 0
+      ? `从简报中提取 ${fieldCount} 个设计要素并完成字段校验；${parsed.notes.length ? "含待确认说明" : "无推断项"}。`
+      : "采用结构化表单作为设计输入，字段校验通过。";
+  await finishStage("listener", listenerSummary, { parsed, normalizedInput: input });
+
+  // 02 构形
+  emit({ type: "agent:start", agentId: "designer" });
+  await sleep(delayMs);
+  let candidates;
+  try {
+    candidates = generateCandidates(input);
+  } catch (error) {
+    emit({ type: "agent:error", agentId: "designer", messages: [error.message] });
+    throw new PipelineError("GENERATION_FAILED", "构形阶段失败", [error.message]);
+  }
+  await finishStage(
+    "designer",
+    `固定 RTE 盒型，生成轻量、均衡、稳固 3 套真实几何；展开外廓 ${candidates.map((c) => `${c.geometry.bounds.width}×${c.geometry.bounds.height}`).join(" / ")} mm。`,
+    { candidateIds: candidates.map((c) => c.id) }
+  );
+
+  // 03 算本
+  emit({ type: "agent:start", agentId: "cost" });
+  await sleep(delayMs);
+  for (const candidate of candidates) candidate.cost = estimateCost(input, candidate);
+  await finishStage(
+    "cost",
+    `完成三种候选的主材排版与成本估算；${candidates.filter((c) => c.cost.feasible).length}/3 可排版。`,
+    { plans: candidates.map((c) => ({ id: c.id, feasible: c.cost.feasible, plan: c.cost.plan })) }
+  );
+
+  // 04 质检
+  emit({ type: "agent:start", agentId: "gatekeeper" });
+  await sleep(delayMs);
+  for (const candidate of candidates) candidate.validation = validateCandidate(input, candidate, candidate.cost);
+  const recommended = markRecommendation(input, candidates);
+  const passed = candidates.filter((c) => c.validation.decision !== "veto").length;
+  await finishStage(
+    "gatekeeper",
+    `完成 ${candidates.length} 套 × ${candidates[0].validation.checks.length} 条规则校验：${passed} 套可进入选择，${candidates.length - passed} 套被否决；推荐「${recommended ? recommended.tierName : "无"}」。`,
+    {
+      summary: candidates.map((c) => ({
+        id: c.id,
+        decision: c.validation.decision,
+        statusLabel: c.validation.statusLabel,
+        vetoCount: c.validation.vetoCount,
+        warnCount: c.validation.warnCount,
+      })),
+    }
+  );
+
+  emit({ type: "agent:waiting", agentId: "controller" });
+  const completed = now();
+  return {
+    runId,
+    startedAt: started.toISOString(),
+    completedAt: completed.toISOString(),
+    durationMs: Math.max(0, Date.now() - startedMs),
+    input,
+    parsed,
+    candidates,
+    recommendedId: recommended?.id || null,
+    trace,
+    engineVersion: ENGINE_VERSION,
+    rulesetVersion: RULESET_VERSION,
+    appVersion: APP_VERSION,
+  };
+}
+
+/** 生成用于签核、留痕的最小设计快照（不保存绘图坐标，便于审计与哈希）。 */
+export function designSnapshot(run, candidateId) {
+  const candidate = run.candidates.find((c) => c.id === candidateId);
+  if (!candidate) throw new Error("找不到所选候选方案");
+  const { geometry, material } = candidate;
+  return {
+    input: { ...run.input },
+    candidate: {
+      id: candidate.id,
+      tierId: candidate.tierId,
+      tierName: candidate.tierName,
+      code: candidate.code,
+      materialId: material.id,
+      materialName: material.name,
+      gsm: material.gsm,
+      caliperMm: material.caliperMm,
+      allowanceMm: candidate.allowanceMm,
+      inside: { ...candidate.inside },
+    },
+    geometry: {
+      style: geometry.style,
+      styleName: geometry.styleName,
+      bounds: { ...geometry.bounds },
+      metrics: { ...geometry.metrics },
+      derived: JSON.parse(JSON.stringify(geometry.derived)),
+      selfCheck: { ok: geometry.selfCheck.ok, issues: [...geometry.selfCheck.issues] },
+    },
+    validation: {
+      rulesetVersion: candidate.validation.rulesetVersion,
+      decision: candidate.validation.decision,
+      statusLabel: candidate.validation.statusLabel,
+      checks: candidate.validation.checks.map((check) => ({ ...check })),
+    },
+    cost: candidate.cost.feasible
+      ? {
+          plan: JSON.parse(JSON.stringify(candidate.cost.plan)),
+          assumptions: { priceKind: "演示假设，仅供相对比较" },
+        }
+      : { feasible: false, reason: candidate.cost.reason },
+    recommended: candidate.recommended,
+  };
+}
+
+export async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const buffer = await globalThis.crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+export async function designFingerprint(snapshot) {
+  return sha256Hex(canonicalJson(snapshot));
+}
+
+/**
+ * 文控智能体：人工签核后封存记录。只有非 veto 方案可被选择；
+ * 有 warn 时，acknowledgedWarnings 必须为 true。
+ */
+export async function sealApproval({
+  run,
+  candidateId,
+  approver,
+  role = "项目签核人",
+  acknowledgedWarnings = false,
+  now = () => new Date(),
+} = {}) {
+  const candidate = run.candidates.find((c) => c.id === candidateId);
+  if (!candidate) throw new Error("请选择一个候选方案");
+  if (candidate.validation.decision === "veto") throw new Error("被否决的方案不能进入人工签核");
+  const warnings = candidate.validation.checks.filter((check) => check.status === "warn");
+  if (warnings.length > 0 && !acknowledgedWarnings) throw new Error("存在警示项，须确认已知悉后才能签核");
+  const cleanApprover = String(approver ?? "").trim();
+  if (cleanApprover.length < 2) throw new Error("请填写真实签核人姓名（至少 2 个字符）");
+
+  const snapshot = designSnapshot(run, candidateId);
+  const fingerprint = await designFingerprint(snapshot);
+  const approvedAt = now();
+  const compact = stamp(approvedAt);
+  const safeRole = String(role ?? "项目签核人").trim() || "项目签核人";
+  // 记录号混入审批人、角色与时间，既让同一设计的不同签核可区分，又不影响设计指纹本身。
+  const recordCode = await sha256Hex(`${fingerprint}|${cleanApprover}|${safeRole}|${approvedAt.toISOString()}`);
+  const recordId = `HX-${compact}-${recordCode.slice(0, 4).toUpperCase()}`;
+  const record = {
+    schema: "hexu.approval.v1",
+    recordId,
+    runId: run.runId,
+    approvedAt: approvedAt.toISOString(),
+    approver: cleanApprover,
+    role: String(role ?? "项目签核人").trim().slice(0, 30) || "项目签核人",
+    acknowledgedWarningIds: warnings.map((w) => w.id),
+    designSha256: fingerprint,
+    app: { name: "盒序 HÉXÙ", version: APP_VERSION, engineVersion: ENGINE_VERSION, rulesetVersion: RULESET_VERSION },
+    designSnapshot: snapshot,
+  };
+  return record;
+}
+
+export async function verifyApprovalRecord(record) {
+  if (!record || record.schema !== "hexu.approval.v1" || !record.designSnapshot) return false;
+  const fingerprint = await designFingerprint(record.designSnapshot);
+  return fingerprint === record.designSha256;
+}

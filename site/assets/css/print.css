@@ -1,0 +1,559 @@
+/* 盒序 HÉXÙ · 工程规格书 A4 打印样式 */
+
+@page {
+  size: A4;
+  margin: 13mm 12mm 13mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body > *:not(#print-root) {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block !important;
+    width: 100% !important;
+    color: #172f27;
+    font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 8.4pt;
+    line-height: 1.55;
+  }
+
+  #print-root * {
+    box-sizing: border-box;
+  }
+
+  #print-root h1,
+  #print-root h2,
+  #print-root p,
+  #print-root ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  #print-root ul {
+    list-style: none;
+  }
+
+  .print-cover {
+    padding-top: 2mm;
+    border-top: 2.2mm solid #173a31;
+  }
+
+  .print-brandline {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4mm;
+    color: #657467;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 6.6pt;
+    letter-spacing: 0.06em;
+  }
+
+  .print-brandline .print-mark {
+    font-family: "Noto Serif SC", "SimSun", serif;
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #173a31;
+    letter-spacing: 0.08em;
+  }
+
+  .print-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6mm;
+    margin-top: 6mm;
+  }
+
+  .print-kicker {
+    color: #b84627;
+    font-size: 8.8pt;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+  }
+
+  .print-title-row h1 {
+    margin-top: 1.2mm;
+    font-family: "Noto Serif SC", "STZhongsong", "SimSun", serif;
+    font-size: 25pt;
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: 0.01em;
+    color: #172f27;
+  }
+
+  .print-sub {
+    margin-top: 1.7mm !important;
+    color: #5b6b5e;
+    font-size: 9pt;
+  }
+
+  .print-stamp {
+    flex: none;
+    min-width: 31mm;
+    padding: 2.4mm 3mm;
+    border: 0.5mm solid #d75a37;
+    border-radius: 1.6mm;
+    color: #a63e24;
+    text-align: center;
+    transform: rotate(-3deg);
+  }
+
+  .print-stamp span {
+    display: block;
+    font-family: "Noto Serif SC", "SimSun", serif;
+    font-size: 15pt;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.35;
+    padding-left: 0.14em;
+  }
+
+  .print-stamp small {
+    display: block;
+    margin-top: 0.5mm;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 6pt;
+    letter-spacing: 0.02em;
+    color: #914b34;
+  }
+
+  .print-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1.55fr;
+    gap: 3mm;
+    margin-top: 5mm;
+    padding: 2.5mm 3mm;
+    border: 0.25pt solid #d8d0bf;
+    border-radius: 1.8mm;
+    background: #f8f4e9;
+  }
+
+  .print-meta-grid > div {
+    min-width: 0;
+  }
+
+  .print-meta-grid small {
+    display: block;
+    color: #788477;
+    font-size: 6.6pt;
+    line-height: 1.4;
+  }
+
+  .print-meta-grid strong {
+    display: block;
+    margin-top: 0.3mm;
+    font-size: 9.2pt;
+    line-height: 1.45;
+    font-weight: 650;
+    color: #203b31;
+  }
+
+  .print-meta-grid span {
+    display: block;
+    margin-top: 0.1mm;
+    color: #6d7b6e;
+    font-size: 6.8pt;
+    line-height: 1.45;
+  }
+
+  .print-meta-grid code {
+    display: block;
+    margin-top: 0.4mm;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 6.2pt;
+    line-height: 1.6;
+    color: #9f442a;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+
+  .print-section {
+    margin-top: 6.2mm;
+  }
+
+  .print-sec-head {
+    display: flex;
+    align-items: center;
+    gap: 2.4mm;
+    padding-bottom: 1.5mm;
+    margin-bottom: 2.6mm;
+    border-bottom: 0.6mm solid #173a31;
+  }
+
+  .print-sec-head > span {
+    color: #c94c2c;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .print-sec-head h2 {
+    font-size: 11pt;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #172f27;
+  }
+
+  .print-two-col {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 4mm;
+    align-items: stretch;
+  }
+
+  .print-kv {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .print-kv th,
+  .print-kv td {
+    padding: 1.45mm 1.8mm;
+    border: 0.25pt solid #d8d0bf;
+    text-align: left;
+    vertical-align: middle;
+    font-size: 7.7pt;
+    line-height: 1.5;
+  }
+
+  .print-kv th {
+    width: 19%;
+    background: #f8f4e9;
+    color: #657467;
+    font-weight: 500;
+  }
+
+  .print-kv td {
+    color: #203b31;
+    font-weight: 550;
+  }
+
+  .print-kv.narrow th {
+    width: 34%;
+  }
+
+  .print-kv.narrow td {
+    font-weight: 500;
+  }
+
+  .print-brief-quote {
+    padding: 2.6mm 3mm;
+    border-left: 0.8mm solid #db5735;
+    border-radius: 0 1.2mm 1.2mm 0;
+    background: #faf5e9;
+  }
+
+  .print-brief-quote small {
+    display: block;
+    margin-bottom: 1mm;
+    color: #a64a2d;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 6.2pt;
+    letter-spacing: 0.04em;
+  }
+
+  .print-brief-quote p {
+    color: #344a3f;
+    font-family: "Noto Serif SC", "SimSun", serif;
+    font-size: 8.3pt;
+    line-height: 1.8;
+  }
+
+  .print-design-grid {
+    display: grid;
+    grid-template-columns: 1.22fr 0.78fr;
+    gap: 3.5mm;
+    align-items: start;
+  }
+
+  .print-figure {
+    padding: 2mm 2mm 1.4mm;
+    border: 0.25pt solid #d8d0bf;
+    border-radius: 1.4mm;
+    background: #fffefa;
+    text-align: center;
+  }
+
+  .print-figure > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 110mm;
+  }
+
+  .print-figure > p {
+    margin-top: 1mm;
+    color: #7d887b;
+    font-size: 6.1pt;
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  .print-specs .print-kv th,
+  .print-specs .print-kv td {
+    padding: 1.7mm 1.6mm;
+    font-size: 7.2pt;
+  }
+
+  .print-checks,
+  .print-bom {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .print-checks {
+    font-size: 7.05pt;
+  }
+
+  .print-checks th,
+  .print-bom th {
+    padding: 1.4mm 1.4mm;
+    background: #173a31;
+    color: #f7f1e0;
+    font-weight: 600;
+    text-align: left;
+    font-size: 6.9pt;
+    line-height: 1.4;
+  }
+
+  .print-checks td,
+  .print-bom td {
+    padding: 1.35mm 1.4mm;
+    border-bottom: 0.25pt solid #ddd6c7;
+    vertical-align: top;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .print-checks tbody tr:nth-child(even) td {
+    background: #fbf8f0;
+  }
+
+  .print-checks tr,
+  .print-bom tr {
+    break-inside: avoid;
+  }
+
+  .print-checks th:nth-child(1),
+  .print-checks td:nth-child(1) {
+    width: 7%;
+  }
+
+  .print-checks th:nth-child(2),
+  .print-checks td:nth-child(2) {
+    width: 15%;
+  }
+
+  .print-checks th:nth-child(3),
+  .print-checks td:nth-child(3) {
+    width: 25%;
+  }
+
+  .print-checks th:nth-child(4),
+  .print-checks td:nth-child(4) {
+    width: 9%;
+  }
+
+  .print-checks th:nth-child(5),
+  .print-checks td:nth-child(5) {
+    width: 44%;
+  }
+
+  .print-checks td strong {
+    font-weight: 650;
+    color: #274238;
+  }
+
+  .pc-id {
+    font-family: "Cascadia Code", "Consolas", monospace;
+    color: #5a6e60;
+    font-weight: 600;
+  }
+
+  .pc-status {
+    display: inline-block;
+    padding: 0.2mm 1.3mm;
+    border-radius: 5mm;
+    font-size: 6.4pt;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .pc-status.pass {
+    background: #dfeee3;
+    color: #246d4e;
+  }
+
+  .pc-status.warn {
+    background: #faedcf;
+    color: #8e5b19;
+  }
+
+  .pc-status.veto {
+    background: #f8ddd6;
+    color: #9e3426;
+  }
+
+  .print-small {
+    margin-top: 1.6mm !important;
+    color: #6d7b6e;
+    font-size: 6.5pt;
+    line-height: 1.65;
+  }
+
+  .print-bom {
+    font-size: 7.1pt;
+  }
+
+  .print-bom th:nth-child(1) {
+    width: 15%;
+  }
+
+  .print-bom th:nth-child(2) {
+    width: 15%;
+  }
+
+  .print-bom th:nth-child(3) {
+    width: 35%;
+  }
+
+  .print-bom th:nth-child(4) {
+    width: 10%;
+  }
+
+  .print-bom th:nth-child(5),
+  .print-bom th:nth-child(6) {
+    width: 12.5%;
+    text-align: right;
+  }
+
+  .print-bom td:nth-child(5),
+  .print-bom td:nth-child(6) {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .print-total td {
+    background: #f5efdf;
+    color: #173a31;
+    font-weight: 700;
+    border-bottom: 0.4mm solid #173a31;
+  }
+
+  .print-cost-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    margin-top: 2.5mm;
+  }
+
+  .print-cost-grid > div {
+    padding: 2.3mm 2.7mm;
+    border: 0.25pt solid #d8d0bf;
+    border-radius: 1.3mm;
+    background: #fbf8ee;
+  }
+
+  .print-cost-grid small {
+    display: block;
+    margin-bottom: 0.8mm;
+    color: #a64a2d;
+    font-size: 6.5pt;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+  }
+
+  .print-cost-grid strong {
+    display: block;
+    font-size: 7.8pt;
+    font-weight: 650;
+    color: #203b31;
+  }
+
+  .print-cost-grid p,
+  .print-cost-grid li {
+    margin-top: 0.8mm;
+    color: #5e7064;
+    font-size: 7pt;
+    line-height: 1.68;
+  }
+
+  .print-cost-grid li + li {
+    margin-top: 0.4mm;
+  }
+
+  .print-keep {
+    break-inside: avoid;
+  }
+
+  .print-signoff {
+    break-inside: avoid;
+    margin-top: 7mm;
+  }
+
+  .print-signoff-grid {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: 5mm;
+    align-items: start;
+  }
+
+  .print-signature {
+    padding-bottom: 1.2mm;
+    border-bottom: 0.35pt solid #315043;
+    font-family: "Noto Serif SC", "STZhongsong", "SimSun", serif;
+    font-size: 19pt;
+    line-height: 1.3;
+    color: #1c3b31;
+    letter-spacing: 0.06em;
+  }
+
+  .print-signoff-grid small {
+    display: block;
+    margin-top: 1.4mm;
+    color: #6f7e70;
+    font-size: 6.9pt;
+    line-height: 1.55;
+  }
+
+  .print-disclaimer {
+    color: #4e6255;
+    font-size: 7.1pt;
+    line-height: 1.8;
+  }
+
+  .print-disclaimer strong {
+    color: #223e33;
+    font-weight: 650;
+  }
+
+  .print-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+    margin-top: 5.5mm;
+    padding-top: 1.8mm;
+    border-top: 0.25pt solid #cfc7b4;
+    color: #7c897c;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 6.1pt;
+    line-height: 1.5;
+  }
+}

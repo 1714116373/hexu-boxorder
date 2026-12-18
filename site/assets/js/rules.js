@@ -1,0 +1,478 @@
+/**
+ * 盒序 HÉXÙ · 材料库、候选方案生成、独立规则校验与主材成本估算
+ * 所有规则均在前端本地运行，输入相同则输出完全一致。
+ */
+
+import { buildGeometry, round, r2 } from "./engine.js";
+
+export const RULESET_VERSION = "HX-RULES-1.0";
+
+export const SYSTEM_SCOPE = Object.freeze({
+  L: { min: 30, max: 240, label: "正面宽 L" },
+  W: { min: 20, max: 160, label: "侧宽/深 W" },
+  H: { min: 25, max: 300, label: "高 H" },
+  weightG: { min: 1, max: 1000, label: "单件毛重" },
+  quantity: { min: 1, max: 50000, label: "批量" },
+});
+
+/**
+ * 材质参数为课程原型的示例取值：克重、常用卡尺与演示用参考价。
+ * 实际采购须以供应商纸张规格、纹向、耐破/挺度测试与工厂打样为准。
+ */
+export const MATERIALS = Object.freeze({
+  "300": {
+    id: "300",
+    gsm: 300,
+    name: "300 g/m² 白卡纸",
+    shortName: "300g 白卡",
+    caliperMm: 0.38,
+    pricePerKg: 5.6,
+    maxLoadG: 300,
+    tone: "#dfe8d8",
+  },
+  "350": {
+    id: "350",
+    gsm: 350,
+    name: "350 g/m² 白卡纸",
+    shortName: "350g 白卡",
+    caliperMm: 0.44,
+    pricePerKg: 5.9,
+    maxLoadG: 600,
+    tone: "#f0dfb8",
+  },
+  "400": {
+    id: "400",
+    gsm: 400,
+    name: "400 g/m² 白卡纸",
+    shortName: "400g 白卡",
+    caliperMm: 0.5,
+    pricePerKg: 6.2,
+    maxLoadG: 1000,
+    tone: "#f2c8a8",
+  },
+});
+
+export const TIERS = Object.freeze([
+  {
+    id: "lite",
+    name: "轻量版",
+    code: "L",
+    materialId: "300",
+    allowanceMm: 1.0,
+    tagline: "够用就好，成本优先",
+    fit: "适合轻量、耐压、不易碎的小件",
+  },
+  {
+    id: "balanced",
+    name: "均衡版",
+    code: "B",
+    materialId: "350",
+    allowanceMm: 2.0,
+    tagline: "保护与成本，取中间值",
+    fit: "多数日用品的默认选择",
+  },
+  {
+    id: "strong",
+    name: "稳固版",
+    code: "S",
+    materialId: "400",
+    allowanceMm: 3.0,
+    tagline: "更厚的纸，更宽的余量",
+    fit: "易碎、较重或需要更从容装配的产品",
+  },
+]);
+
+export const SHEETS = Object.freeze([
+  { id: "big", name: "大度全开", width: 889, height: 1194 },
+  { id: "standard", name: "正度全开", width: 787, height: 1092 },
+]);
+
+export const COST_ASSUMPTIONS = Object.freeze({
+  trimMarginMm: 10,
+  gutterMm: 4,
+  wasteRate: 0.05,
+  note: "仅估算白卡纸主材成本；印刷、模切、糊盒、打样、税运费与内衬均未计入。",
+});
+
+const isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
+
+/** 将表单的字符串值整理为可计算的输入对象。 */
+export function normalizeInput(raw = {}) {
+  const toNumber = (value) => (String(value ?? "").trim() === "" ? Number.NaN : Number(value));
+  return {
+    brand: String(raw.brand ?? "").trim().slice(0, 24),
+    productName: String(raw.productName ?? "").trim().slice(0, 40) || "未命名产品",
+    L: toNumber(raw.L),
+    W: toNumber(raw.W),
+    H: toNumber(raw.H),
+    weightG: toNumber(raw.weightG),
+    quantity: toNumber(raw.quantity),
+    fragile: Boolean(raw.fragile),
+    hasLiner: Boolean(raw.hasLiner),
+  };
+}
+
+/** 返回字段级错误信息；空数组表示通过。 */
+export function validateInput(input) {
+  const errors = [];
+  const labels = { L: "正面宽 L", W: "侧宽 W", H: "高 H" };
+  for (const key of ["L", "W", "H"]) {
+    const rule = SYSTEM_SCOPE[key];
+    if (!isFiniteNumber(input[key])) {
+      errors.push(`请填写有效的${labels[key]}（mm）`);
+    } else if (input[key] < rule.min || input[key] > rule.max) {
+      errors.push(`${labels[key]}需在 ${rule.min}–${rule.max} mm 之间，当前为 ${input[key]} mm`);
+    }
+  }
+  if (!isFiniteNumber(input.weightG)) {
+    errors.push("请填写有效的单件毛重（g）");
+  } else if (input.weightG < SYSTEM_SCOPE.weightG.min || input.weightG > SYSTEM_SCOPE.weightG.max) {
+    errors.push(`当前版本只支持单件毛重 ${SYSTEM_SCOPE.weightG.min}–${SYSTEM_SCOPE.weightG.max} g；超重产品请改用瓦楞箱结构`);
+  }
+  if (!isFiniteNumber(input.quantity)) {
+    errors.push("请填写有效的预计批量（只）");
+  } else if (
+    !Number.isInteger(input.quantity) ||
+    input.quantity < SYSTEM_SCOPE.quantity.min ||
+    input.quantity > SYSTEM_SCOPE.quantity.max
+  ) {
+    errors.push(`批量需为 ${SYSTEM_SCOPE.quantity.min}–${SYSTEM_SCOPE.quantity.max} 的整数`);
+  }
+  return errors;
+}
+
+/**
+ * 结构设计师：固定一个 RTE 品类，生成三档“材质 × 余量”候选。
+ * 这是真正的参数化生成：每档都会重新推导整套几何，不是换文案。
+ */
+export function generateCandidates(input) {
+  return TIERS.map((tier) => {
+    const material = MATERIALS[tier.materialId];
+    const inside = {
+      L: r2(input.L + tier.allowanceMm),
+      W: r2(input.W + tier.allowanceMm),
+      H: r2(input.H + tier.allowanceMm),
+    };
+    const geometry = buildGeometry({ inner: inside, caliper: material.caliperMm });
+    return {
+      id: `candidate-${tier.id}`,
+      tierId: tier.id,
+      tierName: tier.name,
+      code: tier.code,
+      tagline: tier.tagline,
+      fit: tier.fit,
+      material,
+      allowanceMm: tier.allowanceMm,
+      perSideAllowanceMm: r2(tier.allowanceMm / 2),
+      inside,
+      geometry,
+      recommended: false,
+      recommendationReason: "",
+    };
+  });
+}
+
+function gridFit(sheet, blank, rotated) {
+  const bw = rotated ? blank.height : blank.width;
+  const bh = rotated ? blank.width : blank.height;
+  const usableW = sheet.width - 2 * COST_ASSUMPTIONS.trimMarginMm;
+  const usableH = sheet.height - 2 * COST_ASSUMPTIONS.trimMarginMm;
+  const gap = COST_ASSUMPTIONS.gutterMm;
+  const cols = Math.floor((usableW + gap) / (bw + gap));
+  const rows = Math.floor((usableH + gap) / (bh + gap));
+  if (cols < 1 || rows < 1) return null;
+  const yieldPerSheet = cols * rows;
+  const sheetAreaM2 = (sheet.width * sheet.height) / 1_000_000;
+  return {
+    sheetId: sheet.id,
+    sheetName: sheet.name,
+    sheetWidth: sheet.width,
+    sheetHeight: sheet.height,
+    rotated,
+    blankOnSheetWidth: r2(bw),
+    blankOnSheetHeight: r2(bh),
+    cols,
+    rows,
+    yieldPerSheet,
+    sheetAreaM2: round(sheetAreaM2, 6),
+    utilizationPct: round(((yieldPerSheet * blank.areaM2) / sheetAreaM2) * 100, 1),
+  };
+}
+
+/**
+ * 算本智能体：用矩形栅格估算两种常用全开纸的排版产出，
+ * 在可行排版中选择“批次总用纸质量最小”的幅面与方向。
+ */
+export function estimateCost(input, candidate) {
+  const { geometry, material } = candidate;
+  const blank = {
+    width: geometry.bounds.width,
+    height: geometry.bounds.height,
+    areaM2: geometry.metrics.blankAreaM2,
+  };
+  const layouts = [];
+  for (const sheet of SHEETS) {
+    for (const rotated of [false, true]) {
+      const layout = gridFit(sheet, blank, rotated);
+      if (layout) layouts.push(layout);
+    }
+  }
+  if (layouts.length === 0) {
+    return { feasible: false, reason: "盒坯超出当前两种全开纸的可排版范围", layouts: [], plan: null };
+  }
+  const scored = layouts.map((layout) => {
+    const sheetsNeeded = Math.ceil(input.quantity / layout.yieldPerSheet);
+    const sheetWeightKg = layout.sheetAreaM2 * (material.gsm / 1000);
+    const totalSheetMassKg = sheetsNeeded * sheetWeightKg;
+    return {
+      ...layout,
+      sheetsNeeded,
+      sheetWeightKg: round(sheetWeightKg, 4),
+      totalSheetMassKg: round(totalSheetMassKg, 3),
+      materialCostCny: round(totalSheetMassKg * material.pricePerKg * (1 + COST_ASSUMPTIONS.wasteRate), 2),
+    };
+  });
+  scored.sort(
+    (a, b) =>
+      a.totalSheetMassKg - b.totalSheetMassKg ||
+      b.yieldPerSheet - a.yieldPerSheet ||
+      a.sheetWidth - b.sheetWidth
+  );
+  const best = scored[0];
+  const totalCost = round(best.materialCostCny, 2);
+  return {
+    feasible: true,
+    plan: {
+      ...best,
+      unitCostCny: round(totalCost / input.quantity, 3),
+      wasteRatePct: COST_ASSUMPTIONS.wasteRate * 100,
+      pricePerKg: material.pricePerKg,
+      assumptionsNote: COST_ASSUMPTIONS.note,
+    },
+    layouts: scored,
+  };
+}
+
+function makeCheck(id, title, status, measured, criterion, message) {
+  return { id, title, status, measured, criterion, message };
+}
+
+/**
+ * 校验官：独立读取候选的实际几何/材质/成本，对 10 条规则逐条留痕。
+ * status 取值：pass | warn | veto。
+ */
+export function validateCandidate(input, candidate, cost) {
+  const g = candidate.geometry;
+  const d = g.derived;
+  const mat = candidate.material;
+  const checks = [];
+
+  const dimsInScope = ["L", "W", "H"].every(
+    (key) => input[key] >= SYSTEM_SCOPE[key].min && input[key] <= SYSTEM_SCOPE[key].max
+  );
+  checks.push(
+    makeCheck(
+      "R01",
+      "适用范围",
+      dimsInScope ? "pass" : "veto",
+      `${input.L}×${input.W}×${input.H} mm · ${input.weightG} g`,
+      `长宽高在支持范围，毛重 1–1000 g`,
+      dimsInScope ? "产品尺寸位于本版反插盒生成器的适用范围内。" : "产品尺寸超出本版生成器的适用范围。"
+    )
+  );
+
+  checks.push(
+    makeCheck(
+      "R02",
+      "坯料可排版",
+      cost.feasible ? "pass" : "veto",
+      `${g.bounds.width} × ${g.bounds.height} mm`,
+      "至少一种全开纸可容纳完整盒坯",
+      cost.feasible
+        ? `可采用${cost.plan.sheetName}，每张产出 ${cost.plan.yieldPerSheet} 只盒坯。`
+        : "盒坯尺寸超出当前纸幅，无法给出可靠排版与成本。"
+    )
+  );
+
+  const weightPass = input.weightG <= mat.maxLoadG;
+  checks.push(
+    makeCheck(
+      "R03",
+      "克重—毛重匹配",
+      weightPass ? "pass" : "veto",
+      `毛重 ${input.weightG} g / 建议上限 ${mat.maxLoadG} g`,
+      "单件毛重不超过所选材质的经验上限",
+      weightPass
+        ? `${mat.gsm} g/m² 纸板适用于本重量档；上限为经验值，须以实物测试为准。`
+        : `${mat.gsm} g/m² 纸板的经验上限为 ${mat.maxLoadG} g，装不下 ${input.weightG} g 的单件重量，建议升档或改用瓦楞结构。`
+    )
+  );
+
+  let fragileStatus = "pass";
+  let fragileMessage = "产品按非易碎常规防护处理。";
+  if (input.fragile) {
+    if (mat.gsm < 350) {
+      fragileStatus = "veto";
+      fragileMessage = "易碎品不建议使用 300 g/m² 轻量纸板，请升档或改用缓冲结构。";
+    } else if (!input.hasLiner) {
+      fragileStatus = "warn";
+      fragileMessage = "纸盒本体只提供约束，不提供缓冲；未配置内衬时需人工确认或补充缓冲。";
+    } else {
+      fragileMessage = "易碎品已采用不低于 350 g/m² 的纸板，并声明已配置内衬。";
+    }
+  }
+  checks.push(
+    makeCheck(
+      "R04",
+      "易碎防护匹配",
+      fragileStatus,
+      input.fragile ? `易碎 · ${input.hasLiner ? "已配内衬" : "未配内衬"} · ${mat.gsm} g/m²` : "非易碎",
+      "易碎品：纸板 ≥350 g/m²，且应配置缓冲内衬",
+      fragileMessage
+    )
+  );
+
+  const allowancePass = candidate.allowanceMm >= 0.8 && candidate.allowanceMm <= 4.0;
+  checks.push(
+    makeCheck(
+      "R05",
+      "装配余量",
+      allowancePass ? "pass" : "veto",
+      `三维合计 +${candidate.allowanceMm.toFixed(1)} mm，约每侧 +${candidate.perSideAllowanceMm.toFixed(1)} mm`,
+      "单档总余量 0.8–4.0 mm",
+      `内尺寸 ${candidate.inside.L}×${candidate.inside.W}×${candidate.inside.H} mm = 产品尺寸 + 余量。`
+    )
+  );
+
+  const sideClearance = r2((candidate.inside.L - d.tuckWidth) / 2);
+  const tuckPass = sideClearance >= 0.5;
+  checks.push(
+    makeCheck(
+      "R06",
+      "插舌让位",
+      tuckPass ? "pass" : "veto",
+      `插舌宽 ${d.tuckWidth} mm；单侧让位 ${sideClearance.toFixed(2)} mm`,
+      "单侧让位 ≥0.50 mm",
+      tuckPass
+        ? `插舌比正面内宽 ${candidate.inside.L} mm 窄，预留了防卡间隙。`
+        : "插舌相对正面内宽过宽，闭盒时可能顶纸或鼓包。"
+    )
+  );
+
+  const gapPass = d.dustGap >= 0.5;
+  checks.push(
+    makeCheck(
+      "R07",
+      "防尘翼避让",
+      gapPass ? "pass" : "veto",
+      `翼高 ${d.dustHeight} mm，两翼间净距 ${d.dustGap} mm`,
+      "两片对折防尘翼不相互顶撞（净距 ≥0.50 mm）",
+      gapPass ? "左右防尘翼折入后仍留有中央间隙。" : "左右防尘翼折入后会互相碰撞。"
+    )
+  );
+
+  const gluePass = d.glueWidth >= 12 && d.glueWidth <= 18;
+  checks.push(
+    makeCheck(
+      "R08",
+      "粘口宽度",
+      gluePass ? "pass" : "veto",
+      `${d.glueWidth.toFixed(2)} mm，端部导入倒角 ${d.glueBevel} mm`,
+      "粘口宽度处于 12–18 mm 常用区间",
+      gluePass ? "粘口宽度与倒角均在设计规则内。" : "粘口宽度超出常用范围。"
+    )
+  );
+
+  const tuckDepthPass = d.tuckDepth >= 10 && d.tuckDepth <= 16;
+  checks.push(
+    makeCheck(
+      "R09",
+      "插舌啮合深度",
+      tuckDepthPass ? "pass" : "veto",
+      `${d.tuckDepth.toFixed(2)} mm`,
+      "插舌深度处于 10–16 mm 工艺窗口",
+      tuckDepthPass ? "顶、底插舌深度均在设定工艺窗口内。" : "插舌过短或过长，需要重新设计。"
+    )
+  );
+
+  const slender = candidate.inside.H > 2.2 * Math.max(candidate.inside.L, candidate.inside.W);
+  checks.push(
+    makeCheck(
+      "R10",
+      "细高比例提醒",
+      slender ? "warn" : "pass",
+      `高 / 最大底边 = ${(candidate.inside.H / Math.max(candidate.inside.L, candidate.inside.W)).toFixed(2)}`,
+      "高不超过最大底边的 2.2 倍（经验提醒）",
+      slender
+        ? "盒型偏细高；纸板挺度与堆码稳定性有限，建议加内支撑并做实物试装。"
+        : "盒型比例处于常见反插盒范围。"
+    )
+  );
+
+  checks.push(
+    makeCheck(
+      "G00",
+      "几何自检",
+      g.selfCheck.ok ? "pass" : "veto",
+      `${g.metrics.partCount} 个部件 / ${g.metrics.creaseCount} 条压痕线`,
+      "部件无内部重叠、压痕线位于包围盒内",
+      g.selfCheck.ok ? "部件两两无内部重叠，所有压痕线均在有效范围内。" : g.selfCheck.issues.join("；")
+    )
+  );
+
+  const vetoCount = checks.filter((c) => c.status === "veto").length;
+  const warnCount = checks.filter((c) => c.status === "warn").length;
+  const decision = vetoCount > 0 ? "veto" : warnCount > 0 ? "review" : "ready";
+  const statusLabel = vetoCount > 0 ? "不通过" : warnCount > 0 ? "需人工确认" : "通过";
+  return { rulesetVersion: RULESET_VERSION, checks, vetoCount, warnCount, passCount: checks.filter((c) => c.status === "pass").length, decision, statusLabel };
+}
+
+/**
+ * 给出可解释的推荐：在未否决的方案里，按防护诉求选择最合适的档位。
+ */
+export function markRecommendation(input, candidates) {
+  let preferred;
+  if (input.fragile || input.weightG > 600) preferred = "strong";
+  else if (input.weightG > 300) preferred = "balanced";
+  else preferred = "balanced";
+
+  const feasible = candidates.filter((c) => c.validation.decision !== "veto");
+  let chosen = feasible.find((c) => c.tierId === preferred);
+  if (!chosen && feasible.length > 0) {
+    // 备选顺序：稳固 > 均衡 > 轻量（更保守的防护优先）。
+    for (const tierId of ["strong", "balanced", "lite"]) {
+      chosen = feasible.find((c) => c.tierId === tierId);
+      if (chosen) break;
+    }
+  }
+  for (const candidate of candidates) {
+    candidate.recommended = Boolean(chosen && candidate.id === chosen.id);
+    if (!candidate.recommended) {
+      candidate.recommendationReason = "";
+      continue;
+    }
+    if (candidate.validation.decision === "review") {
+      candidate.recommendationReason = "满足硬约束但存在警示；仅作候选，须人工确认警示项后才能签核。";
+    } else if (input.fragile) {
+      candidate.recommendationReason = "易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。";
+    } else if (input.weightG > 600) {
+      candidate.recommendationReason = "毛重超过 350 g/m² 的经验上限，仅 400 g/m² 档可进入推荐。";
+    } else if (input.weightG > 300) {
+      candidate.recommendationReason = "毛重超过轻量档上限，均衡档在保护与用纸之间更稳妥。";
+    } else {
+      candidate.recommendationReason = "日常轻量产品在保护、装配余量与主材成本之间更均衡。";
+    }
+  }
+  return chosen || null;
+}
+
+/** 一键跑完生成→算本→校验→推荐（供测试与后续智能体调用）。 */
+export function evaluateAll(input) {
+  const candidates = generateCandidates(input);
+  for (const candidate of candidates) {
+    candidate.cost = estimateCost(input, candidate);
+    candidate.validation = validateCandidate(input, candidate, candidate.cost);
+  }
+  const recommended = markRecommendation(input, candidates);
+  return { candidates, recommendedId: recommended?.id || null };
+}

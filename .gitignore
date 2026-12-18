@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local runtime and browser test profiles
+node_modules/
+work/
+*.log.tmp
+
+# Local-only secrets and owner tokens (never commit)
+.env
+.env.*
+*.token
+.config/
