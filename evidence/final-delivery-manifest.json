@@ -1,6 +1,6 @@
 {
   "schema": "hexu.final-delivery-manifest.v1",
-  "generatedAt": "2026-12-18T10:58:44.633323+00:00",
+  "generatedAt": "2026-12-18T11:03:31.714780+00:00",
   "project": "盒序 HÉXÙ——小批量电商折叠纸盒智能设计系统",
   "course": "智能设计理论与应用 · 期末大作业",
   "team": [
@@ -65,7 +65,7 @@
     "docs\\工程模型与规则说明.md": "0819beb604ad91c3d21d0b25583e16afd8a130a8708248c6d4f2a64748c06fb1",
     "docs\\架构与多智能体协同.md": "294100e0267c914be876fc1c37791ca087206756e6bef30492d5b78a5055e34d",
     "docs\\测试与验收报告.md": "336321f3aa1c6b3942f892c53d0f494e7be6fe021843cec4bbe046e71c4d699e",
-    "README.md": "f0cb0ef44bf2e38585596c3c0bf6391984e0e749d69b7dd2f83adf3e9e80d39d",
+    "README.md": "035691a8e0b6647d25d204523c8f3a0ad3dfa8e8f526f16ed7638816b1200a29",
     "deployment.json": "6b257d1779692a8a2e5a87faacabe4e04453994b9e75fc171d6c1bfcf79daa98"
   },
   "checks": [
