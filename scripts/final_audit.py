@@ -36,7 +36,7 @@ def main():
     ok("v2.2 真实 Edge E2E 90/90", e2e["result"] == "PASS" and e2e["totalChecks"] == 90 and len(e2e["checks"]) == 90)
     ok("v2 独立格式/指纹校验 18/18（RTE + 抽屉双链）", art["result"] == "PASS" and art["totalChecks"] == 18 and len(art["checks"]) == 18)
     ok("v2.2 在线浏览器验收 16/16", online["result"] == "PASS" and online["totalChecks"] == 16 and online["http"]["status"] == 200, online["http"]["version"])
-    ok("在线发布版本与部署元数据一致", online["http"]["version"] == deploy["version"] and deploy["version"] in {"v9"}, f"{online['http']['version']} · {deploy['url']}")
+    ok("在线发布版本与部署元数据一致", online["http"]["version"] == deploy["version"] and deploy["version"] in {"v10"}, f"{online['http']['version']} · {deploy['url']}")
     ok("本地 E2E 应用源码零外部请求", len(e2e.get("externalRequests", [])) == 0, str(e2e.get("externalRequests")))
     ok("源码不依赖 CDN：Three.js 本地 vendor 存在", (ROOT / "site/assets/vendor/three.module.js").exists() and (ROOT / "site/assets/vendor/three.core.js").exists() and (ROOT / "site/assets/vendor/THREE-LICENSE.txt").exists())
     ok("在线下载 DXF 与本地 E2E 产物字节一致", online["onlineDxf"]["sha256"] == online["onlineDxf"]["localHash"], online["onlineDxf"]["sha256"])

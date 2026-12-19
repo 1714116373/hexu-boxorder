@@ -297,7 +297,7 @@ try {
   await browser.click("#fold3d-mount .fold-play");
   await waitFor("document.querySelector('#fold3d-mount')?.dataset.foldPercent === '100' && document.querySelector('#fold3d-mount')?.dataset.foldPlaying === 'false'", 9000);
   const foldDone = await evaluate("({pct:document.querySelector('#fold3d-mount')?.dataset.foldPercent,playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,button:document.querySelector('#fold3d-mount .fold-play')?.innerText})");
-  check("折叠演示播到100%自动停止在「顶插舌折入 · 成型完成」，不循环；按钮变「重播折叠」", foldDone.pct === "100" && foldDone.playing === "false" && foldDone.stage === "顶插舌折入 · 成型完成" && foldDone.button.includes("重播"), JSON.stringify(foldDone));
+  check("折叠演示播到100%自动停止在「先折插舌再合盖 · 成型完成」，不循环；按钮变「重播折叠」", foldDone.pct === "100" && foldDone.playing === "false" && foldDone.stage === "先折插舌再合盖 · 成型完成" && foldDone.button.includes("重播"), JSON.stringify(foldDone));
   await browser.screenshot(path.join(SHOTS, "e2e-v22-fold-final.png"));
 
   // —— v2.2：流程可回退。Step02→Step01 保留设计，返回入口可回到同一份方案。

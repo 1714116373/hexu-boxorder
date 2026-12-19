@@ -13,13 +13,12 @@ const smooth = (v) => { const x = clamp01(v); return x * x * (3 - 2 * x); };
 const fmtStage = (style, p) => {
   if (style === "DRW") return p < 0.04 ? "双件分离" : p < 0.98 ? "内托推入外袖" : "套合完成";
   if (p < 0.05) return "展开平面 · 13部件";
-  if (p < 0.38) return "四壁折起 · 粘口内折";
-  if (p < 0.52) return "底部防尘翼内折";
-  if (p < 0.70) return "底盖合拢 · 底插舌上折";
-  if (p < 0.80) return "顶部防尘翼内折";
-  if (p < 0.94) return "顶盖合拢";
-  if (p < 0.995) return "顶插舌折入";
-  return "顶插舌折入 · 成型完成";
+  if (p < 0.36) return "四壁折起 · 粘口内折";
+  if (p < 0.48) return "底防尘翼内折 · 底插舌预折";
+  if (p < 0.66) return "底盖带着插舌合拢";
+  if (p < 0.82) return "顶防尘翼内折 · 顶插舌预折";
+  if (p < 0.97) return "顶盖带着插舌合拢";
+  return "先折插舌再合盖 · 成型完成";
 };
 
 export function createFold3D(container, candidate, input, options = {}) {
@@ -137,12 +136,13 @@ export function createFold3D(container, candidate, input, options = {}) {
     function applyMotion(p) {
       const wallP = smooth(p / 0.34);
       const glueP = smooth((p - 0.20) / 0.22);
-      const bottomWingP = smooth((p - 0.30) / 0.17);
-      const bottomLidP = smooth((p - 0.42) / 0.18);
-      const bottomTuckP = smooth((p - 0.60) / 0.09);
-      const topWingP = smooth((p - 0.62) / 0.16);
-      const lidP = smooth((p - 0.76) / 0.16);
-      const topTuckP = smooth((p - 0.92) / 0.075);
+      // 先折插舌（相对盖板预折 90°），再合拢盖板；插舌随后全程随盖板一起运动。
+      const bottomWingP = smooth((p - 0.28) / 0.14);
+      const bottomTuckP = smooth((p - 0.34) / 0.14);
+      const bottomLidP = smooth((p - 0.48) / 0.18);
+      const topWingP = smooth((p - 0.64) / 0.16);
+      const topTuckP = smooth((p - 0.68) / 0.14);
+      const lidP = smooth((p - 0.82) / 0.15);
       leftPivot.rotation.y = Math.PI / 2 * wallP;
       backPivot.rotation.y = Math.PI / 2 * wallP;
       rightPivot.rotation.y = Math.PI / 2 * wallP;
@@ -162,7 +162,8 @@ export function createFold3D(container, candidate, input, options = {}) {
     // 把整张展开纸带平移到桌面上方；折叠完成时根回到 y=0，盒底正好落桌。
     const lift = Math.max(0, -flatBox.min.y + 0.025);
     root.position.y = lift;
-    apply = (p) => { applyMotion(p); root.position.y = lift * (1 - smooth(p)); };
+    // 底盖带着预折插舌合拢时盒子仍略抬起；底盖水平后再整体落桌，避免底部件穿过桌面。
+    apply = (p) => { applyMotion(p); root.position.y = lift * (1 - smooth((p - 0.66) / 0.34)); };
   } else {
     // 抽屉礼盒：先看到外袖与浅色内托是两个分离部件，再把内托沿 Z 轴推入外袖。
     const d = candidate.geometry.derived;
