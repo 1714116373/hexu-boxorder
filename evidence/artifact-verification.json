@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-12-19T09:32:08.114495+00:00",
+  "verifiedAt": "2026-12-19T09:38:55.122706+00:00",
   "checks": [
     {
       "name": "RTE 反插盒 DXF：ezdxf 独立解析 AC1009/R12，图层/颜色/度量全吻合",
@@ -24,7 +24,7 @@
     {
       "name": "RTE 反插盒 JSON：v2 快照含盒型/核价/外观；5 条轨迹、SHA-256 独立重算吻合",
       "status": "pass",
-      "detail": "HX-20261219-173120-81BC · b34e323bad0a8813fe8f…"
+      "detail": "HX-20261219-173807-33BE · b34e323bad0a8813fe8f…"
     },
     {
       "name": "RTE 反插盒 JSON 抗篡改：改 1 mm 内尺寸或改 ¥1 综合成本，都会立即验签失败",
@@ -39,7 +39,7 @@
     {
       "name": "RTE 反插盒 PDF：A4/3 页真实工程规格书，含 CMF 图、核价单、全部 11 条校验与指纹",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1641791 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1640648 bytes)"
     },
     {
       "name": "抽屉礼盒 DXF：ezdxf 独立解析 AC1009/R12，图层/颜色/度量全吻合",
@@ -64,7 +64,7 @@
     {
       "name": "抽屉礼盒 JSON：v2 快照含盒型/核价/外观；5 条轨迹、SHA-256 独立重算吻合",
       "status": "pass",
-      "detail": "HX-20261219-173152-6EE6 · 6c124980f8201013ddd9…"
+      "detail": "HX-20261219-173839-3006 · 6c124980f8201013ddd9…"
     },
     {
       "name": "抽屉礼盒 JSON 抗篡改：改 1 mm 内尺寸或改 ¥1 综合成本，都会立即验签失败",
@@ -79,12 +79,12 @@
     {
       "name": "抽屉礼盒 PDF：A4/3 页真实工程规格书，含 CMF 图、核价单、全部 11 条校验与指纹",
       "status": "pass",
-      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf (1621444 bytes)"
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf (1622746 bytes)"
     },
     {
       "name": "警示确认流程 JSON：赵淞/工程复核人、R04、review、v2 核价快照与有效指纹",
       "status": "pass",
-      "detail": "HX-20261219-173134-1365"
+      "detail": "HX-20261219-173821-D739"
     },
     {
       "name": "跨链路：RTE 单件 13 部件 / 抽屉双件 14 部件同源不同几何，核价与指纹各自独立",
@@ -94,7 +94,7 @@
   ],
   "flows": {
     "rte": {
-      "recordId": "HX-20261219-173120-81BC",
+      "recordId": "HX-20261219-173807-33BE",
       "styleId": "rte",
       "styleName": "反插管式折叠盒",
       "materialId": "400",
@@ -109,12 +109,12 @@
         "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg": "cf8c1ee84904666d99237c77ff03b15d17920e53e3d9afb7434a09419b477179",
         "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv": "1f24e3517e93bb57936a7be9d5e455d5314c3c69dbb1b1c7e6f3a90c5f7580d1",
         "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_印刷外观稿.svg": "7cc4c79236fef7b19c66b0ba28a12014365ceb112f7d72780adee875674dfae9",
-        "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip": "ab8b9b06a2acbf2b4b06fe798d9b0f5ca33f5217cf119347012e7a4afeea166d",
-        "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf": "014914fcd02c098fa98ff58dfc302301fea565295bb01b6c68e32fb67475665a"
+        "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip": "a6c82504e93aded04b97fc904b4cfdd30e77787bc8fc82700cd8f2865e0037dc",
+        "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf": "46003a990783e286f0b0f3246c72a2b47d9a5e977db815b9d6f0c63ec15015f3"
       }
     },
     "drawer": {
-      "recordId": "HX-20261219-173152-6EE6",
+      "recordId": "HX-20261219-173839-3006",
       "styleId": "drawer",
       "styleName": "折叠抽屉礼盒",
       "materialId": "kraft-400",
@@ -129,14 +129,14 @@
         "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg": "a6ff9096a36df2160810745eabdf1e149823c537e207274f5a54962a86440a99",
         "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv": "1b508e21761623ce7e5ecc541e505efb90d39efecae6c5b51df3e6b218175465",
         "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg": "855d3fc1dc047f7ca8204475a1b36a44020b565dc969e45dda33f0026a891339",
-        "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip": "2bc65916b943eb96a6051cac733f1f3db464351c287a21acd6fecb9dbee8ba19",
-        "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf": "9818689444467e8965eb20fadb1dc8282626dc5584d777080b9d720a70abba1c"
+        "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip": "eedbe586b935bf0fd3a91dc003aa486e96bfc29dda4f8e0354b91484197164b0",
+        "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf": "559e970b01c09f61c5533b544ee81b6ba17301b8ea66474b3f71e5402712e28f"
       }
     }
   },
-  "recordId": "HX-20261219-173120-81BC",
+  "recordId": "HX-20261219-173807-33BE",
   "designSha256": "b34e323bad0a8813fe8f404b5118cbfc5bae8651f3a47bc82cba7479958a1bb8",
-  "warningRecordId": "HX-20261219-173134-1365",
+  "warningRecordId": "HX-20261219-173821-D739",
   "result": "PASS",
   "totalChecks": 18
 }

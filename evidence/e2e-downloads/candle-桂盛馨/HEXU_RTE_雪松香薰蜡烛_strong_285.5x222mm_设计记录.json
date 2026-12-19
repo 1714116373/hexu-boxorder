@@ -1,8 +1,8 @@
 {
   "schema": "hexu.approval.v1",
-  "recordId": "HX-20261219-173120-81BC",
-  "runId": "RUN-20261219-173104-IP5D",
-  "approvedAt": "2026-12-19T09:31:20.802Z",
+  "recordId": "HX-20261219-173807-33BE",
+  "runId": "RUN-20261219-173751-59A2",
+  "approvedAt": "2026-12-19T09:38:07.779Z",
   "approver": "桂盛馨",
   "role": "设计主理人",
   "acknowledgedWarningIds": [],
@@ -541,8 +541,8 @@
             "artworkTheme": "songyan"
           }
         },
-        "at": "2026-12-19T09:31:05.234Z",
-        "durationMs": 334
+        "at": "2026-12-19T09:37:52.246Z",
+        "durationMs": 342
       },
       {
         "seq": 2,
@@ -558,8 +558,8 @@
           "styleId": "rte",
           "componentCount": 1
         },
-        "at": "2026-12-19T09:31:05.572Z",
-        "durationMs": 672
+        "at": "2026-12-19T09:37:52.584Z",
+        "durationMs": 680
       },
       {
         "seq": 3,
@@ -1311,8 +1311,8 @@
             }
           ]
         },
-        "at": "2026-12-19T09:31:05.905Z",
-        "durationMs": 1005
+        "at": "2026-12-19T09:37:52.922Z",
+        "durationMs": 1018
       },
       {
         "seq": 4,
@@ -1344,20 +1344,20 @@
             }
           ]
         },
-        "at": "2026-12-19T09:31:06.238Z",
-        "durationMs": 1338
+        "at": "2026-12-19T09:37:53.255Z",
+        "durationMs": 1351
       },
       {
         "seq": 5,
         "agentId": "controller",
         "status": "done",
-        "summary": "已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-173120-81BC。",
+        "summary": "已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-173807-33BE。",
         "detail": {
-          "recordId": "HX-20261219-173120-81BC",
+          "recordId": "HX-20261219-173807-33BE",
           "designSha256": "b34e323bad0a8813fe8f404b5118cbfc5bae8651f3a47bc82cba7479958a1bb8"
         },
-        "at": "2026-12-19T09:31:20.802Z",
-        "durationMs": 1340
+        "at": "2026-12-19T09:38:07.779Z",
+        "durationMs": 1354
       }
     ],
     "parsedNotes": [

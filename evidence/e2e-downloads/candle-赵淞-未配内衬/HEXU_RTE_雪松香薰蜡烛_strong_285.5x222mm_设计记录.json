@@ -1,8 +1,8 @@
 {
   "schema": "hexu.approval.v1",
-  "recordId": "HX-20261219-173134-1365",
-  "runId": "RUN-20261219-173131-L7UW",
-  "approvedAt": "2026-12-19T09:31:34.330Z",
+  "recordId": "HX-20261219-173821-D739",
+  "runId": "RUN-20261219-173818-E4WN",
+  "approvedAt": "2026-12-19T09:38:21.318Z",
   "approver": "赵淞",
   "role": "工程复核人",
   "acknowledgedWarningIds": [
@@ -487,8 +487,8 @@
             "artworkTheme": "songyan"
           }
         },
-        "at": "2026-12-19T09:31:31.648Z",
-        "durationMs": 331
+        "at": "2026-12-19T09:38:18.641Z",
+        "durationMs": 336
       },
       {
         "seq": 2,
@@ -504,8 +504,8 @@
           "styleId": "rte",
           "componentCount": 1
         },
-        "at": "2026-12-19T09:31:31.987Z",
-        "durationMs": 670
+        "at": "2026-12-19T09:38:18.976Z",
+        "durationMs": 671
       },
       {
         "seq": 3,
@@ -1257,8 +1257,8 @@
             }
           ]
         },
-        "at": "2026-12-19T09:31:32.327Z",
-        "durationMs": 1010
+        "at": "2026-12-19T09:38:19.317Z",
+        "durationMs": 1012
       },
       {
         "seq": 4,
@@ -1290,20 +1290,20 @@
             }
           ]
         },
-        "at": "2026-12-19T09:31:32.670Z",
-        "durationMs": 1353
+        "at": "2026-12-19T09:38:19.653Z",
+        "durationMs": 1348
       },
       {
         "seq": 5,
         "agentId": "controller",
         "status": "done",
-        "summary": "已由 赵淞（工程复核人）签核，封存版本 HX-20261219-173134-1365。",
+        "summary": "已由 赵淞（工程复核人）签核，封存版本 HX-20261219-173821-D739。",
         "detail": {
-          "recordId": "HX-20261219-173134-1365",
+          "recordId": "HX-20261219-173821-D739",
           "designSha256": "baa0fc9882dc8535484ff0f59905dcda7b2b5e911601cc7cfdf15bdf51fa5987"
         },
-        "at": "2026-12-19T09:31:34.330Z",
-        "durationMs": 1357
+        "at": "2026-12-19T09:38:21.318Z",
+        "durationMs": 1352
       }
     ],
     "parsedNotes": [

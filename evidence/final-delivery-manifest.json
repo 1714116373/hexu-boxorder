@@ -1,6 +1,6 @@
 {
   "schema": "hexu.system-upgrade-manifest.v22.3",
-  "generatedAt": "2026-12-19T09:32:59.620215+00:00",
+  "generatedAt": "2026-12-19T09:39:53.370884+00:00",
   "project": "盒序 HÉXÙ v2.2.3——包装设计助手 / 连续纸带13部件细折 / 纸厚净空防穿插 / 防尘翼与插舌3D预览 / 单次演示 / 可回退看方案",
   "course": "智能设计理论与应用 · 期末大作业 · 按两轮教师反馈的系统升级",
   "team": [
@@ -16,7 +16,7 @@
   "online": {
     "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
     "provider": "deed.page",
-    "version": "v9",
+    "version": "v10",
     "permanent": true
   },
   "verification": {
@@ -102,13 +102,13 @@
   "deferredNote": "按用户本轮要求，先只把系统做好；docs 中上述材料仍为 v1.0，未作为 v2 验收对象。",
   "importantFilesSha256": {
     "site\\index.html": "ed4ad505fde4882e6f3c18e4d4da455a5511d77500cc37203a1b625a6be31666",
-    "site\\help.html": "3dea67c8d62967eb5f300468973911633a6c7fdcebfb6c5d3626562bc459d62e",
+    "site\\help.html": "70c4f482651f3bb5619caf424952624e5b5a6412f8853ce7f42c3af8f6c15ab9",
     "site\\assets\\css\\v21.css": "ade9d454f41a2d62ca2872dbf3d442464c57077dad2efca96accba0685c2df69",
     "site\\assets\\css\\v22.css": "ed06f1c8fa8c801ae4211b77d65a15f50ab8b495016e0c9726209e215ebb7516",
     "site\\assets\\js\\help.js": "75a529b5c87068cb95f1f42d92164581d7b4c72a2ae795a5d890eca59ee030ee",
     "site\\assets\\js\\live3d.js": "1cf20791fa744c154f27b69022465055e5246ca1dd26fc58853f5f12fb7434b8",
-    "site\\assets\\js\\fold3d.js": "b208f1889ed948ff4ef9fd7de95a8a875b3d5edac1a40a7aa0a9e80f0b78b67b",
-    "site\\assets\\js\\app.js": "c063bdfee813401c3b2b74bf7aefa5765d0ad1ee764bf00a1b155a4afe2ca990",
+    "site\\assets\\js\\fold3d.js": "9903c67e8dc054d072679b2c23094b1aff4cd22f276af9163811101e092435f2",
+    "site\\assets\\js\\app.js": "1f7c08487025790628e38910f19dbe103d1b77f520c5c849a1d45bd8a5003ae0",
     "site\\assets\\css\\v2.css": "5b51d4d77d5dc8018dd8096a212bc5b317629a9fe32d8d3d34c0ff72c8b201c3",
     "site\\assets\\js\\drawer.js": "49ca1194d9c2bc314d3a36d79555446e65f53618689b88cc5a4f886d8c8e04b1",
     "site\\assets\\js\\costing.js": "ad8bea6f2f2a46a19b5b68ba5ab81a06a4e0337e50698c54a18b68f0b5e56a05",
@@ -116,21 +116,21 @@
     "site\\assets\\js\\box3d.js": "4945187276c3f4afb8de9a2971decceb148d5ada85e0b65dc8b4733576ef209d",
     "site\\assets\\js\\rules.js": "dcc3993ec253083a3e293e3d48d799262dd061b89d1b5e68e9a4086939afbcf3",
     "site\\assets\\js\\exporters.js": "f86edc96b05dc46d6f334bb71597ccbc307c0a57fe489da953ac0e0398b68390",
-    "README.md": "70e9aec101b935264df6442cab4b604c22dc87c53b8a082cb0230d42d8ff474f",
-    "CHANGELOG.md": "d072d035c194ecd09b3785a062a289dfa02fa9e7b0afb240f11cd977738f195d",
-    "deployment.json": "38fe0e40468629b1ea6f25afa24d7cd5bd7ca50b6e7e92018b353d06c578ddba",
-    "evidence\\e2e-report.json": "ccfa60e38de9ec8a5a82e287afe8e27b4e5b8709ec9fe97f1cc977e013d101bd",
-    "evidence\\artifact-verification.json": "e0f2dfb377aebc72a820caea611e93bc7e616142d2d3995216732ceb3bb8d977",
-    "evidence\\online-verification.json": "165d66265d5d95c1874ebfb115a983b63047905b94b1116527cb3d7b033ba0e1",
-    "evidence\\screenshots\\e2e-v21-hero.png": "e3127ef459a3c13caa73bc1de28ce4b469ba721682e26ba8961678aec508d856",
+    "README.md": "e991747cf3b38df54d2982a80f7d36cb8f56fb3bcdcf81839c8e8928d34c9c72",
+    "CHANGELOG.md": "8b37f5577e8945b7bcc9004e622e6ef33a8edb77444526a8cf56ad614d79a44e",
+    "deployment.json": "28ea7c83f76fcaa2a57a469dc0ad4de2750dbd7ee8623c88fd088bdbb9d37c90",
+    "evidence\\e2e-report.json": "066809a431edc430a601d401607c54b737753b2d22c446892600510d15a3fc92",
+    "evidence\\artifact-verification.json": "248fad25a5462f6dafd5b2549579e291568b208dcd81afc4c0d5be696d8080e6",
+    "evidence\\online-verification.json": "745ba25cc6ee78ee995d549289d20e605b1184e6fa069d5105f5addb0c275a29",
+    "evidence\\screenshots\\e2e-v21-hero.png": "c17d8ba2349535e14a1654c5f4e666c170aa8e4a836b7f8cd41f9cb32c9772cb",
     "evidence\\screenshots\\e2e-v21-help.png": "e50ccd2e314a54f418dab13d083c4b1369f71683ef267aadecf424980eb886c2",
-    "evidence\\screenshots\\e2e-v22-hero.png": "ecbbd815d6bc04ad5e859e44280b42fc383d51ae48d55fa183acd9360e2d0ba0",
-    "evidence\\screenshots\\e2e-v22-brief-live.png": "3b8e0e72ec74fdf642c5f06984aaea588b9b59257d4126843cd21a554046fab8",
-    "evidence\\screenshots\\e2e-v22-fold-mid.png": "61a4ce7f4562d7a5581005172197d9540c7e9d8674ad04f46d695149af6319f4",
-    "evidence\\screenshots\\e2e-v22-fold-final.png": "c5cae2c5ea4174e126be60cb29dc7fcafe488dbb25aa180fa00fb6eb887320b1",
-    "evidence\\screenshots\\e2e-v2-3d-rte.png": "d81bc7d28e4ac25b645ff1aea3b5c52036861ddede23a6053bf76d7fa3770b9a",
-    "evidence\\screenshots\\e2e-v2-3d-drawer.png": "089d4ecf15e7409a5388b893d3d97acf158b3bda17f3cce3a76dcf002475daf4",
-    "evidence\\screenshots\\online-live-drawer.png": "ed37281d9946a78333f3c8768f1b157839b2874273eb325c01044cd4f8271bb0"
+    "evidence\\screenshots\\e2e-v22-hero.png": "a5c1990b49199d2fe4d5dc17e0e999509c838fcadaa36c612bfe53439e880399",
+    "evidence\\screenshots\\e2e-v22-brief-live.png": "feea3d447c4c25163e3be054751a78d7f74ccaa44080dfef4e58dbde87dc332e",
+    "evidence\\screenshots\\e2e-v22-fold-mid.png": "cefeb00e8bbc18bb112362d44c3bbd433b814fad6381b8e365cb56008680e740",
+    "evidence\\screenshots\\e2e-v22-fold-final.png": "a4aee0c4dccaf8f8c8e8f76142b71f019f7049779d93a79979b0b175d90e9deb",
+    "evidence\\screenshots\\e2e-v2-3d-rte.png": "fbcb6b481499d780a5c2aa3eb78c756d9de52fe6951008c50d90af149648e056",
+    "evidence\\screenshots\\e2e-v2-3d-drawer.png": "b945492db4c42fbbfdc5a4f0edc62a6f8510ee4d697734ef4f67babb8949327e",
+    "evidence\\screenshots\\online-live-drawer.png": "4a5ec07cff2f935476122acaa903f46406bca16064040b4b73aace38d412299c"
   },
   "checks": [
     {
@@ -151,12 +151,12 @@
     {
       "name": "v2.2 在线浏览器验收 16/16",
       "status": "pass",
-      "detail": "v9"
+      "detail": "v10"
     },
     {
       "name": "在线发布版本与部署元数据一致",
       "status": "pass",
-      "detail": "v9 · https://hexu-boxorder-24121006-24120985.deed.page/"
+      "detail": "v10 · https://hexu-boxorder-24121006-24120985.deed.page/"
     },
     {
       "name": "本地 E2E 应用源码零外部请求",
@@ -266,7 +266,7 @@
     {
       "name": "在线系统静态文件齐备（含帮助页、v2.2 CSS、实时3D/折叠模块与本地 Three.js）",
       "status": "pass",
-      "detail": "25 files · 2632093 bytes"
+      "detail": "25 files · 2632535 bytes"
     },
     {
       "name": "两条链路真实下载文件包含 6 类交接文件",

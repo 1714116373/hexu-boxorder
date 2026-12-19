@@ -1,8 +1,8 @@
 {
   "schema": "hexu.approval.v1",
-  "recordId": "HX-20261219-173152-6EE6",
-  "runId": "RUN-20261219-173145-BEH3",
-  "approvedAt": "2026-12-19T09:31:52.757Z",
+  "recordId": "HX-20261219-173839-3006",
+  "runId": "RUN-20261219-173832-85DU",
+  "approvedAt": "2026-12-19T09:38:39.744Z",
   "approver": "桂盛馨",
   "role": "设计主理人",
   "acknowledgedWarningIds": [],
@@ -528,8 +528,8 @@
             "artworkTheme": "maisui"
           }
         },
-        "at": "2026-12-19T09:31:46.044Z",
-        "durationMs": 337
+        "at": "2026-12-19T09:38:33.053Z",
+        "durationMs": 335
       },
       {
         "seq": 2,
@@ -545,8 +545,8 @@
           "styleId": "drawer",
           "componentCount": 2
         },
-        "at": "2026-12-19T09:31:46.385Z",
-        "durationMs": 678
+        "at": "2026-12-19T09:38:33.387Z",
+        "durationMs": 669
       },
       {
         "seq": 3,
@@ -1412,8 +1412,8 @@
             }
           ]
         },
-        "at": "2026-12-19T09:31:46.720Z",
-        "durationMs": 1013
+        "at": "2026-12-19T09:38:33.721Z",
+        "durationMs": 1003
       },
       {
         "seq": 4,
@@ -1445,20 +1445,20 @@
             }
           ]
         },
-        "at": "2026-12-19T09:31:47.053Z",
-        "durationMs": 1346
+        "at": "2026-12-19T09:38:34.053Z",
+        "durationMs": 1335
       },
       {
         "seq": 5,
         "agentId": "controller",
         "status": "done",
-        "summary": "已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-173152-6EE6。",
+        "summary": "已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-173839-3006。",
         "detail": {
-          "recordId": "HX-20261219-173152-6EE6",
+          "recordId": "HX-20261219-173839-3006",
           "designSha256": "6c124980f8201013ddd9a22276c9dee844e7d5919c49e733f895f876904fbf08"
         },
-        "at": "2026-12-19T09:31:52.757Z",
-        "durationMs": 1347
+        "at": "2026-12-19T09:38:39.744Z",
+        "durationMs": 1337
       }
     ],
     "parsedNotes": [

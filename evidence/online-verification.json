@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-19T09:32:24.685Z",
+  "startedAt": "2026-12-19T09:39:17.792Z",
   "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
   "checks": [
     {
@@ -50,7 +50,7 @@
     {
       "name": "在线完成签核并进入工程交接：6 类文件与 5 条文控轨迹",
       "status": "pass",
-      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-173240-A257\",\"files\":6,\"trace\":5}"
+      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-173932-5C59\",\"files\":6,\"trace\":5}"
     },
     {
       "name": "在线下载的 DXF 可打开且与本地验收版本字节级哈希一致",
@@ -80,7 +80,7 @@
     {
       "name": "在线发布地址 HTTP 200 且为已签名版本",
       "status": "pass",
-      "detail": "{\"status\":200,\"version\":\"v9\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
+      "detail": "{\"status\":200,\"version\":\"v10\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
     }
   ],
   "home": {
@@ -160,7 +160,7 @@
   },
   "handover": {
     "view": "view view-handover",
-    "recordId": "HX-20261219-173240-A257",
+    "recordId": "HX-20261219-173932-5C59",
     "files": 6,
     "trace": 5
   },
@@ -197,12 +197,12 @@
   "runtimeErrors": [],
   "http": {
     "status": 200,
-    "version": "v9",
+    "version": "v10",
     "cache": "MISS",
     "server": "cloudflare",
     "hsts": "max-age=63072000"
   },
-  "finishedAt": "2026-12-19T09:32:56.311Z",
+  "finishedAt": "2026-12-19T09:39:49.991Z",
   "result": "PASS",
   "totalChecks": 16
 }
