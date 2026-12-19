@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EXAMPLES } from "../site/assets/js/brief.js";
 import { evaluateAll, normalizeInput } from "../site/assets/js/rules.js";
+import { estimateProduction } from "../site/assets/js/costing.js";
 import {
   bomCsv,
   buildBom,
@@ -15,6 +16,7 @@ const setup = () => {
   const input = normalizeInput({ ...EXAMPLES[0].fields, productName: "雪松香薰蜡烛<测试>&\"x\"" });
   const result = evaluateAll(input);
   const candidate = result.candidates.find((c) => c.id === result.recommendedId);
+  candidate.production = estimateProduction(input, candidate);
   return { input, candidate };
 };
 
@@ -80,7 +82,7 @@ test("DXF 是完整的 R12 ASCII 结构，CUT / CREASE 实体数量与引擎一�
   assert.ok(!/NaN|undefined|Infinity/.test(dxf));
 });
 
-test("BOM/CSV 含真实数量、主材金额、损耗口径与未计入项", () => {
+test("BOM/CSV 含真实数量、主材金额、完整核价、印刷比选与费率声明", () => {
   const { input, candidate } = setup();
   const bom = buildBom(input, candidate);
   assert.equal(bom.rows.length, 1);
@@ -90,8 +92,11 @@ test("BOM/CSV 含真实数量、主材金额、损耗口径与未计入项", () 
   const csv = bomCsv(input, candidate);
   assert.ok(csv.startsWith("\uFEFF"));
   assert.ok(csv.includes("物料编码,物料名称,规格,单位,数量"));
-  assert.ok(csv.includes("合计,仅白卡纸主材"));
-  assert.ok(csv.includes("印刷、模切/压痕制版、糊盒"));
+  assert.ok(csv.includes("小计,纸张主材"));
+  assert.ok(csv.includes("合计（综合核价）,数码印刷"));
+  assert.ok(csv.includes("成本估算,印刷（推荐数码印刷）"));
+  assert.ok(csv.includes("印刷路线比选"));
+  assert.ok(csv.includes("示例工厂费率"));
   assert.ok(csv.includes("含 5% 损耗"));
   const lines = csv.split("\r\n").filter(Boolean);
   assert.ok(lines.length >= 8);
@@ -123,4 +128,3 @@ test("文件名清洗危险字符且 ZIP 为有效 STORE 结构并含全部文�
   assert.equal(view.getUint32(18, true), new TextEncoder().encode("hello 盒序").length);
   assert.equal(firstNameLen, 5);
 });
-

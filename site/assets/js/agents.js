@@ -17,8 +17,9 @@ import {
   validateCandidate,
   validateInput,
 } from "./rules.js";
+import { estimateProduction, QUOTE_VERSION } from "./costing.js";
 
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "2.0.0";
 
 export const AGENTS = Object.freeze([
   {
@@ -36,17 +37,17 @@ export const AGENTS = Object.freeze([
     name: "构形",
     title: "参数化结构智能体",
     en: "STRUCTURE DESIGNER",
-    description: "固定反插管式盒家族，重新推导三档材质与余量组合的完整展开几何。",
-    tools: ["RTE 公式", "多边形引擎"],
+    description: "按模板库（反插盒 / 抽屉礼盒）重新推导三档材质、纸种、余量组合的完整展开几何。",
+    tools: ["盒型模板库", "参数化几何"],
   },
   {
     id: "cost",
     order: "03",
     name: "算本",
-    title: "主材与排版智能体",
+    title: "工艺与核价智能体",
     en: "COST ANALYST",
-    description: "以真实盒坯外形计算排版产出、用纸张数与白卡纸主材成本。",
-    tools: ["栅格排版", "BOM"],
+    description: "按真实盒坯排版算纸张主材，并拆解印刷、表面处理、模切、糊盒与打样；比较数码与胶印路线。",
+    tools: ["栅格排版", "数码/胶印", "BOM"],
   },
   {
     id: "gatekeeper",
@@ -150,18 +151,24 @@ export async function runPipeline({ text = "", form = {}, onEvent = () => {}, de
   }
   await finishStage(
     "designer",
-    `固定 RTE 盒型，生成轻量、均衡、稳固 3 套真实几何；展开外廓 ${candidates.map((c) => `${c.geometry.bounds.width}×${c.geometry.bounds.height}`).join(" / ")} mm。`,
-    { candidateIds: candidates.map((c) => c.id) }
+    `按「${candidates[0].styleName}」模板重新推导轻量、均衡、稳固 3 套真实几何；${candidates[0].geometry.metrics.componentCount || 1} 件结构、${candidates[0].geometry.metrics.partCount} 个部件；展开外廓 ${candidates.map((c) => `${c.geometry.bounds.width}×${c.geometry.bounds.height}`).join(" / ")} mm。`,
+    { candidateIds: candidates.map((c) => c.id), styleId: candidates[0].styleId, componentCount: candidates[0].geometry.metrics.componentCount || 1 }
   );
 
   // 03 算本
   emit({ type: "agent:start", agentId: "cost" });
   await sleep(delayMs);
-  for (const candidate of candidates) candidate.cost = estimateCost(input, candidate);
+  for (const candidate of candidates) {
+    candidate.cost = estimateCost(input, candidate);
+    candidate.production = estimateProduction(input, candidate);
+  }
+  const quoteFeasible = candidates.filter((c) => c.production.feasible);
+  const quoteUnits = quoteFeasible.map((c) => c.production.unitTotalCny);
+  const quoteRange = quoteUnits.length ? `综合约 ¥${Math.min(...quoteUnits).toFixed(2)}–${Math.max(...quoteUnits).toFixed(2)}/只` : "核价不可用";
   await finishStage(
     "cost",
-    `完成三种候选的主材排版与成本估算；${candidates.filter((c) => c.cost.feasible).length}/3 可排版。`,
-    { plans: candidates.map((c) => ({ id: c.id, feasible: c.cost.feasible, plan: c.cost.plan })) }
+    `按 ${input.stockTone === "kraft" ? "牛皮卡" : "白卡"}与 ${input.printColors} 色/${input.printSides} 面/${input.surfaceFinish === "matte" ? "覆哑膜" : input.surfaceFinish === "varnish" ? "过哑油" : "无表面处理"}核价：${candidates.filter((c) => c.cost.feasible).length}/3 可排版；三档${quoteRange}（含主材、印工、表面、模切、糊盒、打样，推荐${quoteFeasible[0]?.production?.recommendedPrintLabel || "—"}）。`,
+    { plans: candidates.map((c) => ({ id: c.id, feasible: c.cost.feasible, plan: c.cost.plan, production: c.production })) }
   );
 
   // 04 质检
@@ -198,6 +205,7 @@ export async function runPipeline({ text = "", form = {}, onEvent = () => {}, de
     trace,
     engineVersion: ENGINE_VERSION,
     rulesetVersion: RULESET_VERSION,
+    quoteVersion: QUOTE_VERSION,
     appVersion: APP_VERSION,
   };
 }
@@ -219,6 +227,9 @@ export function designSnapshot(run, candidateId) {
       gsm: material.gsm,
       caliperMm: material.caliperMm,
       allowanceMm: candidate.allowanceMm,
+      styleId: candidate.styleId,
+      styleName: candidate.styleName,
+      stockTone: run.input.stockTone,
       inside: { ...candidate.inside },
     },
     geometry: {
@@ -238,9 +249,11 @@ export function designSnapshot(run, candidateId) {
     cost: candidate.cost.feasible
       ? {
           plan: JSON.parse(JSON.stringify(candidate.cost.plan)),
-          assumptions: { priceKind: "演示假设，仅供相对比较" },
+          production: JSON.parse(JSON.stringify(candidate.production)),
+          assumptions: { priceKind: "透明示例工厂费率，仅供方案比选与预算量级" },
         }
       : { feasible: false, reason: candidate.cost.reason },
+    artwork: { themeId: run.input.artworkTheme, printColors: run.input.printColors, printSides: run.input.printSides, surfaceFinish: run.input.surfaceFinish },
     recommended: candidate.recommended,
   };
 }

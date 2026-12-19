@@ -6,11 +6,12 @@
     <meta name="theme-color" content="#15342c" />
     <meta
       name="description"
-      content="盒序 HÉXÙ：面向小批量电商的折叠纸盒智能设计系统。五个领域智能体协作，从一句需求生成可比较的 RTE 展开方案，逐项校验并交付 DXF、SVG、BOM 与可追溯记录。"
+      content="盒序 HÉXÙ v2：面向小批量电商的实用折叠纸盒设计系统。反插盒 / 抽屉礼盒两大类模板，白卡 / 牛皮卡与 CMF 主题，真实纸厚补偿与套合配隙，交互 3D、数码/胶印完整核价、印刷外观稿与 DXF/SVG/PDF/BOM 工程文件。"
     />
     <title>盒序 HÉXÙ｜折叠纸盒智能设计系统</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/css/styles.css" />
+    <link rel="stylesheet" href="./assets/css/v2.css" />
     <link rel="stylesheet" href="./assets/css/print.css" />
   </head>
   <body>
@@ -49,10 +50,10 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-inner">
           <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-dot"></span>智能设计 · 包装结构 · 可追溯交付</p>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>多盒型 · 完整核价 · 3D 外观 · 可追溯交付</p>
             <h1 id="hero-title">把一句包装需求，<br /><em>变成可打样的工程文件。</em></h1>
             <p class="hero-lead">
-              盒序是一套面向小批量电商的折叠纸盒智能设计系统。它读懂尺寸、重量与防护约束，让五个领域智能体协作给出候选、逐项校验，再由人签字放行。
+              盒序 v2 是一套更接近真实打样的折叠纸盒设计系统：在反插盒与抽屉礼盒之间选型，按真实纸厚重算展开与套合配隙，做可拖动的 3D 外观，算清主材、印刷、表面、模切、糊盒和打样，再由人签字放行。
             </p>
             <div class="hero-actions">
               <button class="btn btn-primary btn-large" id="hero-start-btn" type="button">
@@ -65,9 +66,9 @@
               </a>
             </div>
             <dl class="hero-stats" aria-label="系统关键数据">
-              <div><dt>3<span>套</span></dt><dd>可比较的真实候选</dd></div>
-              <div><dt>11<span>条</span></dt><dd>逐项留痕的校验</dd></div>
-              <div><dt>5<span>类</span></dt><dd>可交接的工程文件</dd></div>
+              <div><dt>2<span>族</span></dt><dd>可切换的盒型模板</dd></div>
+              <div><dt>3<span>档</span></dt><dd>逐档重算的真实候选</dd></div>
+              <div><dt>6<span>类</span></dt><dd>可交接的工程文件</dd></div>
               <div><dt>0<span>上传</span></dt><dd>全部在浏览器本地计算</dd></div>
             </dl>
           </div>
@@ -85,7 +86,7 @@
                 <div><small>纸板</small><strong>400 <i>g/m²</i> 白卡</strong></div>
                 <div><small>建议方案</small><strong class="accent-text">稳固版 · 通过</strong></div>
               </div>
-              <div class="floating-note note-a"><span class="note-dot"></span>3 个候选已生成</div>
+              <div class="floating-note note-a"><span class="note-dot"></span>3D · 核价 · 印刷稿已接入</div>
               <div class="floating-note note-b"><span class="note-check">✓</span>人工签核后放行</div>
             </div>
             <p class="visual-caption"><span class="legend-swatch cut"></span>红色实线：切割 <span class="legend-sep">/</span> <span class="legend-swatch crease"></span>蓝色虚线：压痕 <span class="legend-sep">/</span> 斜纹：上胶</p>
@@ -100,13 +101,13 @@
               <p class="eyebrow"><span class="eyebrow-dot"></span>WORKBENCH / 设计工作台</p>
               <h2 id="studio-title">一张桌子，五个智能体，<br class="desktop-break" />一份可签核的工程包。</h2>
             </div>
-            <p class="section-note">不拼“一键全自动”。每个智能体只做一件事，每个结论都留下依据，最后由人做选择并签字。</p>
+              <p class="section-note">这版把“能看”推进到“能比、能算、能交接”：先选盒型与工艺，再比较候选的几何、外观与完整成本，最后由人选择并签字。</p>
           </div>
 
           <div class="studio-window" id="studio-window">
             <div class="window-bar">
               <div class="window-id"><span class="window-mark" aria-hidden="true"></span><strong>HX WORKSPACE</strong><span>/</span><span id="workspace-project-label">未命名设计</span></div>
-              <div class="window-status"><span class="status-light" aria-hidden="true"></span><span id="workspace-status-text">等待输入</span><span class="mono" id="workspace-version">v1.0.0</span></div>
+              <div class="window-status"><span class="status-light" aria-hidden="true"></span><span id="workspace-status-text">等待输入</span><span class="mono" id="workspace-version">v2.0.0</span></div>
             </div>
             <ol class="stepper" id="stepper" aria-label="设计流程">
               <li data-step="1" class="is-current"><span class="step-no">01</span><span class="step-label">需求简报<small>BRIEF</small></span></li>
@@ -127,15 +128,15 @@
               <h2 id="method-title">生成给出选项，<br />校验决定什么能进入下一步。</h2>
             </div>
             <div class="method-intro">
-              <p>盒序把参考案例中的“机理约束生成 → 工程校验 → 人工拍板 → 可交接文件”收缩到一个足够小、但每一步都真实运行的纸盒场景。</p>
-              <p>它不是大模型演示包装：没有云端 API，也不假装自己能替代刀模工程师。所有尺寸推导、几何校验与成本计算都有代码依据，可复现、可审阅。</p>
+              <p>v2 对照真实包装设计系统的实用层级：模板化的多盒型结构、随卡尺变化的纸厚补偿与配合、3D 外观、工艺费率显式化、数码/胶印路线比选，以及可交给下一环的工程文件。</p>
+              <p>它不是大模型演示包装：没有云端 API，也不假装自己能替代刀模工程师。所有尺寸、几何、成本与外观映射都有代码依据，可复现、可审阅；但仍是打样讨论稿，须由工厂复核与实物试装。</p>
             </div>
           </div>
           <ol class="agent-board" id="agent-board"></ol>
           <div class="principle-strip">
-            <div><span>约束先行</span><strong>RTE 公式 + 工艺窗口，不生成画不出来的形状。</strong></div>
+            <div><span>约束先行</span><strong>反插盒 / 抽屉礼盒两套参数化结构；纸厚、余量、配隙和刀模逐档重算。</strong></div>
             <div><span>独立校验</span><strong>设计智能体与质检智能体分开，允许否决自己的候选。</strong></div>
-            <div><span>责任留痕</span><strong>签核人和设计指纹一起封存，导出文件可回溯到同一版本。</strong></div>
+            <div><span>责任留痕</span><strong>3D 外观、印刷稿、完整核价与刀模同源；签核后以 SHA-256 指纹回溯版本。</strong></div>
           </div>
         </div>
       </section>
@@ -175,7 +176,7 @@
           <p>《智能设计理论与应用》课程期末大作业</p>
           <p>24121006 桂盛馨 · 24120985 赵淞</p>
         </div>
-        <div class="footer-version"><span>HX v1.0.0</span><span>RULESET HX-RULES-1.0</span></div>
+        <div class="footer-version"><span>HX v2.0.0</span><span>RULESET HX-RULES-2.0</span><span>QUOTE HX-QUOTE-2.0</span></div>
       </div>
     </footer>
 

@@ -4,7 +4,7 @@
  */
 
 import { ENGINE_VERSION } from "./engine.js";
-import { COST_ASSUMPTIONS, RULESET_VERSION } from "./rules.js";
+import { COST_ASSUMPTIONS, RULESET_VERSION, STRUCTURE_LIBRARY } from "./rules.js";
 
 export const FILE_PREFIX = "HEXU_RTE";
 
@@ -23,7 +23,9 @@ function safeFilePart(value) {
 }
 
 export function fileStem(input, candidate) {
-  return `${FILE_PREFIX}_${safeFilePart(input.productName)}_${candidate.tierId}_${candidate.geometry.bounds.width}x${candidate.geometry.bounds.height}mm`;
+  const family = candidate.styleCode || candidate.geometry.styleCode || "RTE";
+  const prefix = family === "RTE" ? FILE_PREFIX : `HEXU_${family}`;
+  return `${prefix}_${safeFilePart(input.productName)}_${candidate.tierId}_${candidate.geometry.bounds.width}x${candidate.geometry.bounds.height}mm`;
 }
 
 export const SVG_PALETTE = Object.freeze({
@@ -38,7 +40,7 @@ export const SVG_PALETTE = Object.freeze({
   background: "transparent",
 });
 
-const LABEL_SIZE = { panel: 4.0, lid: 3.6, tuck: 3.1, dust: 2.7, glue: 2.55 };
+const LABEL_SIZE = { panel: 4.0, lid: 3.6, tuck: 3.1, dust: 2.7, glue: 2.55, sleeve: 3.5, base: 3.4, wall: 3.0, tab: 2.35 };
 
 function pointsAttr(points) {
   return points.map(([x, y]) => `${x},${y}`).join(" ");
@@ -63,7 +65,7 @@ export function svgMarkup(geometry, options = {}) {
   const viewW = Math.round((bounds.width + pad * 2) * 100) / 100;
   const viewH = Math.round((bounds.height + pad * 2) * 100) / 100;
   const title = `${input.brand ? `${input.brand} · ` : ""}${input.productName || "折叠纸盒"} · ${candidate.tierName || "纸盒方案"}展开刀模`;
-  const desc = `反插管式折叠盒，内尺寸 ${geometry.inner.L}×${geometry.inner.W}×${geometry.inner.H} mm，纸板厚度 ${geometry.derived.caliper} mm，展开外廓 ${bounds.width}×${bounds.height} mm。红线为切割线，蓝虚线为压痕线。`;
+  const desc = `${geometry.styleName || "折叠纸盒"}${geometry.metrics.componentCount > 1 ? `（${geometry.metrics.componentCount} 件：${geometry.components.map((c) => c.name).join(" + ")}）` : ""}，内尺寸 ${geometry.inner.L}×${geometry.inner.W}×${geometry.inner.H} mm，纸板厚度 ${geometry.derived.caliper} mm，展开外廓 ${bounds.width}×${bounds.height} mm。红线为切割线，蓝虚线为压痕线。${geometry.components ? `多件分图：${geometry.components.map((c) => c.name).join(" / ")}。` : ""}`;
   const hatchId = `glueHatch${idSuffix}`;
 
   const partShapes = geometry.parts
@@ -84,10 +86,14 @@ export function svgMarkup(geometry, options = {}) {
           const x = cx;
           const y = bounds.height - cy;
           const size = LABEL_SIZE[part.group] || 3;
-          const muted = part.group === "dust" || part.group === "tuck" || part.group === "glue";
-          const dy = part.group === "dust" || part.group === "tuck" ? 0.9 : 1.25;
+          const muted = part.group === "dust" || part.group === "tuck" || part.group === "glue" || part.group === "tab";
+          const dy = part.group === "dust" || part.group === "tuck" || part.group === "tab" ? 0.9 : 1.25;
           const rotate = part.id === "right" ? -90 : 0;
           const transform = rotate ? ` transform="rotate(${rotate} ${x} ${y})"` : "";
+          if (part.group === "glue" || part.group === "tab") {
+            const short = part.group === "glue" ? "粘口" : "粘舌";
+            return `<text data-label="${part.id}" x="${x}" y="${(y + dy).toFixed(2)}"${transform} text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="${size}" font-weight="400" fill="${palette.labelMuted}">${short}</text>`;
+          }
           return `<text data-label="${part.id}" x="${x}" y="${(y + dy).toFixed(2)}"${transform} text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="${size}" font-weight="${muted ? "400" : "600"}" fill="${muted ? palette.labelMuted : palette.label}">${escapeXml(part.label)}</text>`;
         })
         .join("\n      ")
@@ -220,32 +226,36 @@ export function dxfMarkup(geometry) {
   return `${lines.join("\r\n")}\r\n`;
 }
 
-/** 生成主材 BOM 行（金额均为演示假设）。 */
+/** 生成主材 BOM 行（金额均为演示假设）；多件盒型按外袖/内托分别列料。 */
 export function buildBom(input, candidate) {
   const { plan } = candidate.cost;
   if (!plan) return { rows: [], totalCny: 0, exclusions: [] };
-  const sheetPriceWithWaste = plan.sheetWeightKg * plan.pricePerKg * (1 + plan.wasteRatePct / 100);
-  const rows = [
-    {
-      code: `HX-RTE-${candidate.material.id}-${candidate.code}`,
-      item: "外盒坯（主材）",
-      spec: `${candidate.material.name}，厚度 ${candidate.material.caliperMm} mm；${plan.sheetName} ${plan.sheetWidth}×${plan.sheetHeight} mm`,
+  const family = candidate.styleCode || candidate.geometry.styleCode || "RTE";
+  const piecePlans = plan.multi ? plan.pieces : [plan];
+  const rows = piecePlans.map((p, index) => {
+    const sheetPriceWithWaste = p.sheetWeightKg * p.pricePerKg * (1 + p.wasteRatePct / 100);
+    const pieceName = plan.multi ? (p.pieceName || (index === 0 ? "外袖" : "内托")) : "外盒坯";
+    return {
+      code: `HX-${family}-${candidate.material.id}-${candidate.code}${plan.multi ? `-${String(index + 1).padStart(2, "0")}` : ""}`,
+      item: `${pieceName}（主材）`,
+      spec: `${candidate.material.name}，厚度 ${candidate.material.caliperMm} mm；${p.sheetName} ${p.sheetWidth}×${p.sheetHeight} mm`,
       unit: "张",
-      quantity: plan.sheetsNeeded,
+      quantity: p.sheetsNeeded,
       unitPriceCny: round2(sheetPriceWithWaste),
-      amountCny: round2(plan.sheetsNeeded * sheetPriceWithWaste),
-      note: `每张 ${plan.yieldPerSheet} 只（${plan.cols}×${plan.rows}${plan.rotated ? "，旋转 90°" : ""}）；已含 ${plan.wasteRatePct}% 损耗预备`,
-    },
-  ];
+      amountCny: round2(p.sheetsNeeded * sheetPriceWithWaste),
+      note: `${p.pieceName || "盒坯"}每张 ${p.yieldPerSheet} 件（${p.cols}×${p.rows}${p.rotated ? "，旋转 90°" : ""}）；已含 ${p.wasteRatePct}% 损耗预备`,
+      pieceId: p.pieceId || "main",
+    };
+  });
   return {
     rows,
     totalCny: round2(rows.reduce((sum, row) => sum + row.amountCny, 0)),
-    exclusions: ["印刷", "模切/压痕制版", "糊盒", "打样", "税费/运费", "内衬/缓冲材料"],
+    exclusions: ["税费/运费", "内衬/缓冲材料", "加急费/专色/专版/局部UV等特殊工艺", "刀模改版与往返打样"],
     assumptions: [
       `材质参考价：${candidate.material.name} ${plan.pricePerKg} 元/kg（演示假设）`,
       `排版：纸边留 ${COST_ASSUMPTIONS.trimMarginMm} mm、坯间留 ${COST_ASSUMPTIONS.gutterMm} mm，按矩形栅格估算，未做交错套裁。`,
       `损耗预备：${plan.wasteRatePct}%。`,
-      COST_ASSUMPTIONS.note,
+      plan.multi ? "外袖与内托为两件独立开料后配套装配；批量按“套”计，两件损耗不可互抵。" : COST_ASSUMPTIONS.note,
     ],
   };
 }
@@ -261,7 +271,9 @@ function csvCell(value) {
 
 export function bomCsv(input, candidate) {
   const bom = buildBom(input, candidate);
+  const production = candidate.production;
   const rows = [
+    ["盒序 HÉXÙ v2 成本与物料估算", `${candidate.styleName || ""} / ${candidate.tierName || ""} / ${candidate.material?.name || ""}`, "", "", "", "", "", ""],
     ["物料编码", "物料名称", "规格", "单位", "数量", "单价（元）", "金额估算（元）", "说明"],
     ...bom.rows.map((row) => [
       row.code,
@@ -273,9 +285,26 @@ export function bomCsv(input, candidate) {
       row.amountCny.toFixed(2),
       row.note,
     ]),
-    ["合计", "仅白卡纸主材", "", "", "", "", bom.totalCny.toFixed(2), "未计入项目见下方"],
+    ["小计", "纸张主材", "", "", "", "", bom.totalCny.toFixed(2), "已按各件实际张数汇总；不含印刷等后续工序"],
     [],
-    ["未计入费用", bom.exclusions.join("、")],
+    production?.feasible ? ["成本项目", "口径说明", "", "", "", "", "金额（元）", "占总额"] : ["核价不可用", production?.reason || "", "", "", "", "", "", ""],
+    ...(production?.feasible ? production.lines.map((line) => [
+      "成本估算", line.label, line.note, "", "", "", line.amountCny.toFixed(2), `${production.sharesPct[line.key]}%`,
+    ]) : []),
+    ...(production?.feasible ? [
+      ["合计（综合核价）", production.recommendedPrintLabel, "含主材、印刷、表面、模切/刀模、糊盒/粘角、首件白样", "", "", "", production.totalCny.toFixed(2), "100%"],
+      ["单只综合成本", `${production.quantity} 只`, `含一次性费用摊销；其中经常性成本约 ¥${production.unitRecurringCny.toFixed(2)}/只`, "", "", "", production.unitTotalCny.toFixed(3), ""],
+      ["一次性费用合计", "刀模/开机/打样等", "须以实际工厂报价单替换", "", "", "", production.oneTimeCny.toFixed(2), ""],
+      [],
+      ["印刷路线比选", "印刷色数", "面数", "用纸张数", "总印刷费（元）", "", "单只印刷费（元）", "结论"],
+      ...production.printRoutes.filter((r) => r.totalCny > 0 || production.colors === 0).map((r) => [
+        r.name, production.colors, production.sides, production.sheets, r.totalCny.toFixed(2), "", r.perUnitPrintCny.toFixed(3), r.route === production.recommendedPrintRoute ? "推荐" : "备选",
+      ]),
+      ...(production.breakEven ? [["胶印起量参考", "近似", "", "", "", "", production.breakEven.unitsApprox, production.breakEven.note]] : []),
+    ] : []),
+    [],
+    ["未计入费用", bom.exclusions.join("、"), "", "", "", "", "", ""],
+    ...(production?.feasible ? [["核价声明", production.assumptionsNote]] : []),
     ...bom.assumptions.map((line) => ["假设说明", line]),
   ];
   return `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;

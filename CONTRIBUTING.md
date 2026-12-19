@@ -6,7 +6,7 @@
 
 | 领域 | 主责 | 代码 / 产物 |
 |---|---|---|
-| 结构引擎、工程文件、视觉表达 | 桂盛馨 24121006 | `site/assets/js/engine.js`、`exporters.js`、`styles.css` / `print.css`、结构/导出测试与文档统稿 |
+| 结构引擎、工程文件、视觉表达 | 桂盛馨 24121006 | `engine.js`、`drawer.js`、`exporters.js`、`styles.css` / `v2.css` / `print.css`、结构/导出测试与文档统稿 |
 | 听需编排、规则成本、交互验收 | 赵淞 24120985 | `brief.js`、`agents.js`、`rules.js`、`app.js`、`zip.js`、E2E / 在线验收与部署 |
 | 范围、三张示例、接口冻结、答辩 | 共同 | `README.md`、`docs/`、`evidence/`、现场演示 |
 
@@ -32,9 +32,9 @@
 一个改动只有同时满足以下条件才算完成：
 
 1. `node --check` 通过（改 JS 时）；
-2. `node --test tests/*.test.mjs` 为 37/37（新增测试可增加总数，不得无理由删旧断言）；
-3. 有界面/交互变化时运行 `node scripts/e2e.mjs`，保持全部通过且零 console.error；
-4. 有导出变化时运行 `python scripts/verify-artifacts.py`（Python 侧依赖 `ezdxf`、`pypdf`）；
+2. `node --test tests/*.test.mjs` 为 48/48（v2；新增测试可增加总数，不得无理由删旧断言）；
+3. 有界面/交互变化时运行 `node scripts/e2e.mjs`，v2 为 69/69 且零 console.error；
+4. 有导出变化时运行 `python scripts/verify-artifacts.py`（v2 为 18/18；Python 侧依赖 `ezdxf`、`pypdf`）；
 5. 有发布变化时更新 `deployment.json` 并运行 `node scripts/verify-online.mjs`；
 6. 改规则/公式时同步更新 `docs/工程模型与规则说明.md`、报告或 PPT 中的数字，不能只改代码；
 7. 无法验证的声称降级为“设想/未覆盖”，并写进边界。

@@ -556,4 +556,62 @@
     font-size: 6.1pt;
     line-height: 1.5;
   }
+
+  /* —— v2：多件刀模 + CMF 外观稿 + 全成本核价 —— */
+  .print-figure-group {
+    display: grid;
+    gap: 2.4mm;
+    align-items: start;
+  }
+
+  .print-figure-group .print-figure > svg {
+    max-height: 92mm;
+  }
+
+  .print-figure-group .print-figure-art > svg {
+    max-height: 94mm;
+  }
+
+  .print-keep {
+    break-inside: auto;
+  }
+
+  .print-production-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5mm 4mm;
+    margin: 4mm 0 1.8mm;
+    padding: 1.7mm 2.3mm;
+    border-left: 1.1mm solid #b8873d;
+    border-radius: 0 1.2mm 1.2mm 0;
+    background: #f5edda;
+    color: #284137;
+    font-size: 7.1pt;
+  }
+
+  .print-production-head strong {
+    font-size: 7.8pt;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .print-production-head span {
+    color: #6b7b6c;
+    font-size: 6.8pt;
+  }
+
+  .print-bom.print-production {
+    font-size: 6.85pt;
+  }
+
+  .print-bom.print-production th:nth-child(1) { width: 23%; }
+  .print-bom.print-production th:nth-child(2) { width: 53%; }
+  .print-bom.print-production th:nth-child(3) { width: 13%; text-align: right; }
+  .print-bom.print-production th:nth-child(4) { width: 11%; text-align: right; }
+  .print-bom.print-production td:nth-child(3),
+  .print-bom.print-production td:nth-child(4) {
+    text-align: right;
+    white-space: nowrap;
+  }
 }

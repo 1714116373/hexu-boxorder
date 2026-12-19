@@ -6,7 +6,7 @@
  * 插舌、防尘翼与粘口，但不是经过刀模厂签字的最终生产刀版。
  */
 
-export const ENGINE_VERSION = "1.0.0";
+export const ENGINE_VERSION = "2.0.0";
 export const STYLE_CODE = "RTE";
 
 export const round = (value, digits = 2) => {
@@ -107,7 +107,7 @@ export function convexPolygonsOverlap(a, b) {
 }
 
 /** 从多边形某条边中扣除与其重合的压痕线段，余下即为切割线段。 */
-function subtractCreasesFromEdge(p, q, creases) {
+export function subtractCreasesFromEdge(p, q, creases) {
   const dx = q[0] - p[0];
   const dy = q[1] - p[1];
   const length = Math.hypot(dx, dy);
@@ -455,4 +455,3 @@ export function buildGeometry({ inner, caliper }) {
     selfCheck: { ok: geometryIssues.length === 0, issues: geometryIssues },
   };
 }
-

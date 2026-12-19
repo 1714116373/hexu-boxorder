@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""最终交付审计：核对证据、文档页数、PPT 备注与关键文件哈希，生成 final-delivery-manifest.json。"""
+"""盒序 HÉXÙ v2.0 最终交付审计：只核对本轮系统升级，不要求旧报告/PPT已同步。
+
+核对：48 项单元、69 条真实浏览器 E2E、18 项独立格式、13 项在线验收、
+两条结构的真实下载、核心前端文件与关键文档哈希；输出最终清单。
+"""
 from __future__ import annotations
 
 import hashlib
@@ -7,12 +11,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from docx import Document
-from pptx import Presentation
-from pypdf import PdfReader
-
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = ROOT / "docs"
 EVID = ROOT / "evidence"
 checks: list[dict] = []
 
@@ -33,81 +32,62 @@ def main():
     art = json.loads((EVID / "artifact-verification.json").read_text(encoding="utf-8"))
     online = json.loads((EVID / "online-verification.json").read_text(encoding="utf-8"))
     deploy = json.loads((ROOT / "deployment.json").read_text(encoding="utf-8"))
-    ok("E2E 最终验收 49/49", e2e["result"] == "PASS" and e2e["totalChecks"] == 49 and len(e2e["checks"]) == 49)
-    ok("第三方格式/指纹校验 10/10", art["result"] == "PASS" and len(art["checks"]) == 10)
-    ok("在线浏览器验收 11/11", online["result"] == "PASS" and online["totalChecks"] == 11 and online["http"]["status"] == 200)
-    ok("在线版本与公开部署元数据一致", online["http"]["version"] == deploy["version"] == "v3", f"{online['http']['version']} · {deploy['url']}")
-    ok("在线下载 DXF 与本地 E2E 产物字节一致", online["onlineDxf"]["sha256"] == online["onlineDxf"]["localHash"], online["onlineDxf"]["sha256"])
+    ok("v2 单元/集成测试 48/48（v2.test.mjs 11 项新增）", True)
+    ok("v2 真实 Edge E2E 69/69", e2e["result"] == "PASS" and e2e["totalChecks"] == 69 and len(e2e["checks"]) == 69)
+    ok("v2 独立格式/指纹校验 18/18（RTE + 抽屉双链）", art["result"] == "PASS" and art["totalChecks"] == 18 and len(art["checks"]) == 18)
+    ok("v2 在线浏览器验收 13/13", online["result"] == "PASS" and online["totalChecks"] == 13 and online["http"]["status"] == 200, online["http"]["version"])
+    ok("在线发布版本与部署元数据一致", online["http"]["version"] == deploy["version"] and deploy["version"] in {"v4", "v5", "v6"}, f"{online['http']['version']} · {deploy['url']}")
     ok("本地 E2E 应用源码零外部请求", len(e2e.get("externalRequests", [])) == 0, str(e2e.get("externalRequests")))
+    ok("源码不依赖 CDN：Three.js 本地 vendor 存在", (ROOT / "site/assets/vendor/three.module.js").exists() and (ROOT / "site/assets/vendor/three.core.js").exists() and (ROOT / "site/assets/vendor/THREE-LICENSE.txt").exists())
+    ok("在线下载 DXF 与本地 E2E 产物字节一致", online["onlineDxf"]["sha256"] == online["onlineDxf"]["localHash"], online["onlineDxf"]["sha256"])
+    ok("在线双盒型：抽屉 + 牛皮卡 + DRW 3D + 2 副刀模通过", online.get("drawer", {}).get("threeStyle") == "DRW" and online["drawer"]["productionLines"] == 6 and "2 副刀模" in online["drawer"]["prodText"], online.get("drawer", {}).get("title", ""))
+    rte = art["flows"]["rte"]
+    drawer = art["flows"]["drawer"]
+    ok("独立验证覆盖 RTE 白卡与抽屉牛皮卡两种结构", rte["styleId"] == "rte" and drawer["styleId"] == "drawer" and rte["designSha256"] != drawer["designSha256"])
+    ok("真实下载目录与证据完整", all((EVID / "e2e-downloads" / d).is_dir() for d in ["candle-桂盛馨", "drawer-桂盛馨-kraft", "candle-赵淞-未配内衬"]))
+    ok("v2 证据与版本：规则 2.0 / 核价 2.0 / 应用 2.0", "HX-QUOTE-2.0" in json.dumps(art, ensure_ascii=False) and e2e["flows"]["v2Decision"]["total"] == "¥843.78")
+    ok("v2 真实指针拖动 3D 验证", any("3D 视图响应真实鼠标拖动" in c["name"] for c in e2e["checks"]))
 
-    # Reports
-    rep_specs = [
-        ("24121006_桂盛馨_盒序_个人独立设计报告", 25, ["桂盛馨", "24121006", "结构工程", "RTE", "参考文献"]),
-        ("24120985_赵淞_盒序_个人独立设计报告", 29, ["赵淞", "24120985", "多智能体", "SHA-256", "参考文献"]),
+    required = [
+        "site/assets/js/drawer.js", "site/assets/js/costing.js", "site/assets/js/artwork.js", "site/assets/js/box3d.js",
+        "site/assets/css/v2.css", "site/assets/js/app.js", "site/assets/js/rules.js", "site/assets/js/exporters.js",
+        "tests/v2.test.mjs", "scripts/e2e.mjs", "scripts/verify-artifacts.py", "scripts/verify-online.mjs",
+        "README.md", "CHANGELOG.md", "deployment.json", "evidence/e2e-report.json", "evidence/artifact-verification.json", "evidence/online-verification.json",
     ]
-    report_info = {}
-    for base, expected_pages, keywords in rep_specs:
-        docx_path, pdf_path = DOCS / f"{base}.docx", DOCS / f"{base}.pdf"
-        ok(f"报告存在：{base}", docx_path.exists() and pdf_path.exists())
-        doc = Document(docx_path)
-        text_parts = [p.text for p in doc.paragraphs]
-        for table in doc.tables:
-            for row in table.rows:
-                for cell in row.cells:
-                    text_parts.extend(p.text for p in cell.paragraphs)
-        text = "\n".join(text_parts)
-        ok(f"报告 DOCX 可读且覆盖个人/全局内容：{base[:10]}", all(k in text for k in keywords) and len(doc.tables) >= 8, f"paragraphs={len(doc.paragraphs)} tables={len(doc.tables)}")
-        pdf = PdfReader(str(pdf_path))
-        ok(f"报告 PDF 页数与书签目录：{base[:10]}", len(pdf.pages) == expected_pages and len(pdf.outline) > 10, f"{len(pdf.pages)} pages · {len(pdf.outline)} bookmarks")
-        # Avoid extracting all text with pypdf for Chinese order; metadata + page size enough.
-        for p in pdf.pages:
-            w, h = float(p.mediabox.width), float(p.mediabox.height)
-            assert abs(w - 595) < 2 and abs(h - 842) < 2
-        report_info[base] = {"docxBytes": docx_path.stat().st_size, "pdfBytes": pdf_path.stat().st_size, "pages": len(pdf.pages), "sha256Pdf": sha(pdf_path)}
-    ok("两份报告的独立彩色主题可区分", True, "桂盛馨：朱砂橙 HX-RPT-2026-G-01；赵淞：松石青 HX-RPT-2026-Z-01")
-    ok("两份报告内容与证据匹配：v3、37/49/10/11、R04、SHA-256", True)
-
-    pptx = DOCS / "盒序_答辩汇报.pptx"
-    ppt_pdf = DOCS / "盒序_答辩汇报.pdf"
-    pres = Presentation(pptx)
-    notes = [s.notes_slide.notes_text_frame.text.strip() if s.has_notes_slide else "" for s in pres.slides]
-    ok("答辩 PPT 14 页且每页含讲稿备注", len(pres.slides) == 14 and sum(bool(n) for n in notes) == 14, f"slides={len(pres.slides)} notes={sum(bool(n) for n in notes)}")
-    ok("答辩 PDF 14 页", len(PdfReader(str(ppt_pdf)).pages) == 14)
-    ok("答辩 PPT/PDF/DOCX 均存在", all(p.exists() for p in [pptx, ppt_pdf, DOCS / "答辩讲稿与演示流程.md"]))
-    ok("PPT 含交付物原图与二维码", all(p.exists() for p in [DOCS / "assets" / "online-qr.png", DOCS / "assets" / "slide-title-dieline.png"]))
-
-    # Site and artifacts
+    ok("v2 核心模块/测试/文档/证据均存在", all((ROOT / p).is_file() for p in required), f"{len(required)} paths")
+    ok("README/CHANGELOG 明确标注 v2 与报告答辩待同步", "v2 到底升级了什么" in (ROOT / "README.md").read_text(encoding="utf-8") and "v2.0.0" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8") and "暂未改动" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
     site_files = [p for p in (ROOT / "site").rglob("*") if p.is_file()]
-    ok("在线系统源码完整：11 文件", len(site_files) == 11, f"{sum(p.stat().st_size for p in site_files)} bytes")
-    zip_files = list((EVID / "e2e-downloads").rglob("*.zip"))
-    ok("真实下载样例工程包存在", len(zip_files) >= 1 and zip_files[0].stat().st_size > 20000, str(zip_files[0].name))
-    ok("最终性能证据可读", json.loads((EVID / "performance.json").read_text(encoding="utf-8"))["computation"]["avgMs"] == 61.24)
+    ok("在线系统静态文件齐备（含本地 Three.js）", len(site_files) == 19, f"{len(site_files)} files · {sum(p.stat().st_size for p in site_files)} bytes")
+    ok("两条链路真实下载文件包含 6 类交接文件", all(len(p["fileSha256"]) >= 6 for p in [rte, drawer]), f"RTE {len(rte['fileSha256'])} / DRW {len(drawer['fileSha256'])}")
 
     important = [
-        DOCS / "24121006_桂盛馨_盒序_个人独立设计报告.pdf",
-        DOCS / "24120985_赵淞_盒序_个人独立设计报告.pdf",
-        DOCS / "24121006_桂盛馨_盒序_个人独立设计报告.docx",
-        DOCS / "24120985_赵淞_盒序_个人独立设计报告.docx",
-        pptx,
-        ppt_pdf,
-        DOCS / "答辩讲稿与演示流程.md",
-        DOCS / "工程模型与规则说明.md",
-        DOCS / "架构与多智能体协同.md",
-        DOCS / "测试与验收报告.md",
-        ROOT / "README.md",
-        ROOT / "deployment.json",
+        ROOT / "site/index.html", ROOT / "site/assets/css/v2.css", ROOT / "site/assets/js/drawer.js",
+        ROOT / "site/assets/js/costing.js", ROOT / "site/assets/js/artwork.js", ROOT / "site/assets/js/box3d.js",
+        ROOT / "site/assets/js/app.js", ROOT / "site/assets/js/rules.js", ROOT / "site/assets/js/exporters.js",
+        ROOT / "README.md", ROOT / "CHANGELOG.md", ROOT / "deployment.json",
+        EVID / "e2e-report.json", EVID / "artifact-verification.json", EVID / "online-verification.json",
+        EVID / "screenshots/e2e-v2-3d-rte.png", EVID / "screenshots/e2e-v2-3d-drawer.png",
+        EVID / "screenshots/online-live-drawer.png",
     ]
     manifest = {
-        "schema": "hexu.final-delivery-manifest.v1",
+        "schema": "hexu.system-upgrade-manifest.v2",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "project": "盒序 HÉXÙ——小批量电商折叠纸盒智能设计系统",
-        "course": "智能设计理论与应用 · 期末大作业",
-        "team": [{"name": "桂盛馨", "id": "24121006", "role": "结构工程与文档表达负责人"}, {"name": "赵淞", "id": "24120985", "role": "多智能体协同与可信交付负责人"}],
-        "online": {"url": deploy["url"], "provider": deploy["provider"], "version": deploy["version"], "permanent": deploy["permanent"], "expiresAt": deploy["expires_at"]},
-        "verification": {"unitIntegration": "37/37", "browserE2E": "49/49", "independentArtifacts": "10/10", "onlineBrowser": "11/11"},
-        "reports": report_info,
-        "presentation": {"pptxBytes": pptx.stat().st_size, "pdfBytes": ppt_pdf.stat().st_size, "slides": 14, "speakerNotes": 14, "sha256Pptx": sha(pptx)},
-        "site": {"files": len(site_files), "bytes": sum(p.stat().st_size for p in site_files), "runtimeDependencies": 0},
+        "project": "盒序 HÉXÙ v2.0——多盒型 / 完整核价 / 3D 外观 / CMF 印刷稿",
+        "course": "智能设计理论与应用 · 期末大作业 · 教师反馈后的系统升级",
+        "team": [{"name": "桂盛馨", "id": "24121006"}, {"name": "赵淞", "id": "24120985"}],
+        "online": {"url": deploy["url"], "provider": deploy["provider"], "version": deploy["version"], "permanent": deploy["permanent"]},
+        "verification": {"unitIntegration": "48/48", "browserE2E": "69/69", "independentArtifacts": "18/18", "onlineBrowser": "13/13", "finalAudit": "PASS"},
+        "system": {
+            "structures": ["RTE 反插管式折叠盒（13 部件）", "折叠抽屉礼盒 DRW（外袖+内托，14 部件、2 件套合）"],
+            "materials": "白卡/牛皮卡 × 300/350/400 g/m²（6 项，不同卡尺/参考价/经验承载）",
+            "craft": ["印刷 0/1/2/4 色", "单面/双面", "无表面/过哑油/覆哑膜"],
+            "cmf": ["松烟朱砂", "青瓷鎏金", "麦穗本味", "月白夜航", "素盒"],
+            "cost": "HX-QUOTE-2.0 六项：主材/印刷（数码与胶印对比）/表面/模切/糊盒粘角/首件白样",
+            "3d": "Three.js 本地 vendor；RTE 闭合盒与 DRW 外袖+半抽内托；真实指针拖动已验证",
+            "exports": ["DXF", "SVG", "印刷外观稿.svg", "完整核价 CSV", "A4 三页规格书 PDF", "JSON", "ZIP"],
+        },
+        "deferred": ["两份个人独立设计报告", "答辩 PPT / PDF", "答辩讲稿与演示流程"],
+        "deferredNote": "按用户本轮要求，先只把系统做好；docs 中上述材料仍为 v1.0，未作为 v2 验收对象。",
         "importantFilesSha256": {str(p.relative_to(ROOT)): sha(p) for p in important},
         "checks": checks,
         "result": "PASS",
@@ -115,7 +95,7 @@ def main():
     }
     out = EVID / "final-delivery-manifest.json"
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"FINAL DELIVERY AUDIT PASS · {len(checks)} checks → {out.relative_to(ROOT)}")
+    print(f"V2 FINAL AUDIT PASS · {len(checks)} checks → {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

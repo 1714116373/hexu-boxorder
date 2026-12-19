@@ -6,7 +6,20 @@
 import { ENGINE_VERSION, buildGeometry } from "./engine.js";
 import { EXAMPLES, parseBrief } from "./brief.js";
 import { AGENTS, APP_VERSION, PipelineError, designSnapshot, runPipeline, sealApproval } from "./agents.js";
-import { COST_ASSUMPTIONS, RULESET_VERSION, SYSTEM_SCOPE, normalizeInput } from "./rules.js";
+import {
+  COST_ASSUMPTIONS,
+  DEFAULT_DESIGN_OPTIONS,
+  PRINT_COLOR_OPTIONS,
+  RULESET_VERSION,
+  STRUCTURE_LIBRARY,
+  STOCK_LIBRARY,
+  SURFACE_OPTIONS,
+  SYSTEM_SCOPE,
+  normalizeInput,
+} from "./rules.js";
+import { ARTWORK_THEMES, artworkMeta, artworkSvgMarkup, getArtworkTheme } from "./artwork.js";
+import { PRODUCTION_RATES, QUOTE_VERSION, estimateProduction } from "./costing.js";
+import { createBox3D } from "./box3d.js";
 import {
   SVG_PALETTE,
   bomCsv,
@@ -116,7 +129,7 @@ const defaultExample = EXAMPLES[0];
 const state = {
   view: "brief",
   briefText: defaultExample.brief,
-  form: { ...defaultExample.fields },
+  form: { ...defaultExample.fields, ...DEFAULT_DESIGN_OPTIONS },
   activeExample: defaultExample.id,
   lastEdited: "both",
   parsed: null,
@@ -124,7 +137,7 @@ const state = {
   processingEvents: [],
   run: null,
   selectedId: null,
-  previewMode: "dieline",
+  previewMode: "3d",
   approver: "",
   approverRole: "设计主理人",
   ackWarnings: false,
@@ -208,7 +221,7 @@ function renderRecords() {
         <div class="record-main">
           <span class="record-id mono">${esc(record.recordId)}</span>
           <h3>${esc(product)}</h3>
-          <p>${esc(c.tierName)} · ${esc(c.materialName)} · 内尺寸 ${c.inside.L}×${c.inside.W}×${c.inside.H} mm · ${s.input.quantity} 只</p>
+          <p>${esc(c.styleName || "反插管式折叠盒")} · ${esc(c.tierName)} · ${esc(c.materialName)} · 内尺寸 ${c.inside.L}×${c.inside.W}×${c.inside.H} mm · ${s.input.quantity} 只</p>
         </div>
         <div class="record-sign"><span class="record-avatar">${esc(record.approver.slice(0, 1))}</span><div><strong>${esc(record.approver)}</strong><small>${esc(record.role)} · ${esc(dateTime(record.approvedAt))}</small></div></div>
         <div class="record-hash"><small>SHA-256</small><code title="${esc(record.designSha256)}">${esc(record.designSha256.slice(0, 12))}…${esc(record.designSha256.slice(-4))}</code></div>
@@ -275,6 +288,9 @@ function updateListenerHint() {
 
 function briefTemplate() {
   const f = state.form;
+  const selectedStructure = STRUCTURE_LIBRARY[f.styleId] || STRUCTURE_LIBRARY.rte;
+  const selectedTheme = ARTWORK_THEMES[f.artworkTheme] || ARTWORK_THEMES.songyan;
+  const currentColors = String(f.printColors ?? DEFAULT_DESIGN_OPTIONS.printColors);
   const examples = EXAMPLES.map(
     (ex) => `<button class="example-card ${state.activeExample === ex.id ? "is-active" : ""}" type="button" data-action="load-example" data-example="${ex.id}">
       <span class="example-kicker">${esc(ex.kicker)}</span>
@@ -293,7 +309,7 @@ function briefTemplate() {
         <h3>先告诉盒序：你要装什么？</h3>
         <p>可以写一句自然语言，也可以直接改结构化字段。系统会把“意图”翻译成能计算的设计要素。</p>
       </div>
-      <div class="scope-stamp"><span>当前盒型家族</span><strong>RTE<small>反插管式折叠盒</small></strong></div>
+      <div class="scope-stamp"><span>当前盒型家族</span><strong>${esc(selectedStructure.code)}<small>${esc(selectedStructure.name)}</small></strong></div>
     </div>
     <div class="brief-grid">
       <section class="panel brief-nlp" aria-labelledby="nlp-title">
@@ -334,13 +350,40 @@ function briefTemplate() {
             <label class="toggle-card"><input type="checkbox" id="field-fragile" data-field="fragile" ${f.fragile ? "checked" : ""} /><span class="toggle-track"><i></i></span><span class="toggle-copy"><strong>内容物易碎</strong><small>玻璃、陶瓷等怕磕碰的产品</small></span></label>
             <label class="toggle-card"><input type="checkbox" id="field-liner" data-field="hasLiner" ${f.hasLiner ? "checked" : ""} /><span class="toggle-track"><i></i></span><span class="toggle-copy"><strong>已配置内衬 / 内托</strong><small>纸盒本体不提供缓冲，只提供约束</small></span></label>
           </div>
+          <div class="field field-span structure-field">
+            <span class="field-label">盒型模板 <small>选模板 → 重新推导整套几何与规则</small></span>
+            <div class="structure-picker" role="radiogroup" aria-label="盒型模板">
+              ${Object.values(STRUCTURE_LIBRARY).map((s) => `<label class="structure-option ${f.styleId === s.id ? "is-selected" : ""}">
+                <input type="radio" name="styleId" data-field="styleId" value="${s.id}" ${f.styleId === s.id ? "checked" : ""} />
+                <span class="structure-glyph">${esc(s.code)}</span>
+                <span class="structure-copy"><strong>${esc(s.shortName)}<em>${esc(s.bestFor)}</em></strong><small>${esc(s.tagline)}</small><p>${esc(s.description)}</p></span>
+              </label>`).join("")}
+            </div>
+          </div>
+          <div class="field-span craft-fieldset">
+            <label class="field"><span class="field-label">纸张 / 质感</span><select id="field-stock" data-field="stockTone">${Object.values(STOCK_LIBRARY).map((s) => `<option value="${s.id}" title="${esc(s.description)}" ${f.stockTone === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
+            <label class="field"><span class="field-label">印刷色数</span><select id="field-print-colors" data-field="printColors">${PRINT_COLOR_OPTIONS.map((o) => `<option value="${o.value}" ${String(o.value) === currentColors ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>
+            <label class="field"><span class="field-label">印刷面数</span><select id="field-print-sides" data-field="printSides"><option value="1" ${Number(f.printSides) !== 2 ? "selected" : ""}>单面印刷（常规）</option><option value="2" ${Number(f.printSides) === 2 ? "selected" : ""}>双面印刷</option></select></label>
+            <label class="field"><span class="field-label">表面处理</span><select id="field-finish" data-field="surfaceFinish">${SURFACE_OPTIONS.map((o) => `<option value="${o.id}" ${f.surfaceFinish === o.id ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></label>
+          </div>
+          <div class="field field-span theme-field">
+            <span class="field-label">CMF 外观主题 <small>同步到 3D 预览与印刷外观稿；色数为 0 时按素盒显示</small></span>
+            <div class="theme-picker ${currentColors === "0" ? "is-disabled" : ""}" role="radiogroup" aria-label="CMF 外观主题">
+              ${Object.values(ARTWORK_THEMES).map((t) => `<label class="theme-option" style="--sw-surface:${t.surface};--sw-alt:${t.surfaceAlt};--sw-accent:${t.accent};--sw-paper:${t.paper}">
+                <input type="radio" name="artworkTheme" data-field="artworkTheme" value="${t.id}" ${(f.artworkTheme || "songyan") === t.id ? "checked" : ""} />
+                <span class="theme-chips" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="theme-copy"><strong>${esc(t.name)}</strong><small>${esc(t.family)}</small></span>
+              </label>`).join("")}
+            </div>
+            <p class="field-hint">当前：${esc(selectedTheme.name)}。这是用于方案沟通的 RGB 概念稿，不等于印厂 CMYK 分色文件。</p>
+          </div>
         </div>
-        <div class="form-footnote"><span class="dot"></span>生成时会自动加装配余量；示例材质、价格与经验阈值均可在源码规则中查阅。</div>
+        <div class="form-footnote"><span class="dot"></span>生成时会自动加装配余量；纸张克重/卡尺/参考价与全部工厂费率均为透明示例假设，须以供应商报价单替换。</div>
       </section>
     </div>
     ${errorBox}
     <div class="brief-submit-row">
-      <p class="scope-line"><strong>本版适用边界</strong>　单件毛重 1–1000 g；L 30–240、W 20–160、H 25–300 mm；固定 RTE 盒型，不替代工厂结构与承重测试。</p>
+      <p class="scope-line"><strong>本版适用边界</strong>　单件毛重 1–1000 g；L 30–240、W 20–160、H 25–300 mm；支持 RTE 反插盒与抽屉礼盒（双件套），仍是打样讨论稿，不替代工厂承重、跌落与合规测试。</p>
       <button class="btn btn-primary btn-large" type="button" data-action="run">启动协同设计 ${ICON.arrow}</button>
     </div>
   </div>`;
@@ -438,9 +481,11 @@ const STATUS_META = {
 
 function candidateCard(c, selectedId, maxCost) {
   const plan = c.cost.plan;
+  const prod = c.production?.feasible ? c.production : null;
   const selected = selectedId === c.id;
   const status = STATUS_META[c.validation.decision === "ready" ? "pass" : c.validation.decision === "review" ? "warn" : "veto"];
-  const costPct = plan && maxCost > 0 ? Math.max(9, Math.round((plan.materialCostCny / maxCost) * 100)) : 0;
+  const shownCost = prod ? prod.totalCny : plan?.materialCostCny || 0;
+  const costPct = maxCost > 0 ? Math.max(9, Math.round((shownCost / maxCost) * 100)) : 0;
   const firstIssue = c.validation.checks.find((check) => check.status !== "pass");
   let note = "";
   if (c.validation.decision === "veto" && firstIssue) note = firstIssue.message;
@@ -457,7 +502,8 @@ function candidateCard(c, selectedId, maxCost) {
       <div><dt>纸板</dt><dd>${esc(c.material.name)}<small>厚 ${fmt(c.material.caliperMm, 2)} mm</small></dd></div>
       <div><dt>设计内尺寸</dt><dd>${fmt(c.inside.L)} × ${fmt(c.inside.W)} × ${fmt(c.inside.H)} <small class="unit-inline">mm</small></dd></div>
       <div><dt>装配余量</dt><dd>+${fmt(c.allowanceMm, 1)} <small class="unit-inline">mm 总余量</small></dd></div>
-      <div><dt>主材估算</dt><dd>${plan ? money(plan.materialCostCny) : "—"}<small>${plan ? `约 ${money(plan.unitCostCny, plan.unitCostCny < 1 ? 3 : 2)} / 只` : "未排版"}</small></dd></div>
+      <div><dt>印刷 / 表面</dt><dd>${prod ? esc(prod.colorLabel) : "—"}<small>${prod ? `${prod.sides} 面 · ${esc(prod.finishLabel)}` : "未核价"}</small></dd></div>
+      <div><dt>综合成本估算</dt><dd>${prod ? money(prod.totalCny) : plan ? money(plan.materialCostCny) : "—"}<small>${prod ? `约 ${money(prod.unitTotalCny, prod.unitTotalCny < 1 ? 3 : 2)} / 只 · ${esc(prod.recommendedPrintLabel)}` : "未核价"}</small></dd></div>
     </dl>
     <div class="cost-bar" aria-hidden="true"><span style="--bar:${costPct}%"></span></div>
     <div class="candidate-rule-count"><span class="${status.cls}">${c.validation.passCount} 通过</span>${c.validation.warnCount ? `<span class="warn">${c.validation.warnCount} 提醒</span>` : ""}${c.validation.vetoCount ? `<span class="veto">${c.validation.vetoCount} 否决</span>` : ""}<span class="total">共 ${c.validation.checks.length} 项</span></div>
@@ -553,7 +599,117 @@ function isometricSvg(c, input, idSuffix = "Iso") {
 
 function previewMarkup(c, input, suffix) {
   if (state.previewMode === "iso") return isometricSvg(c, input, suffix);
+  if (state.previewMode === "3d") return `<div class="three-mount" id="box3d-mount" data-three-mount></div>`;
+  if (state.previewMode === "artwork") return `<div class="artwork-preview" id="artwork-preview">${artworkSvgMarkup(c.geometry, c, input)}</div>`;
   return svgMarkup(c.geometry, { input, candidate: c, includeLabels: true, standalone: false, palette: SVG_PALETTE, idSuffix: suffix });
+}
+
+let box3dController = null;
+
+function disposeBox3D() {
+  if (box3dController) {
+    try { box3dController.dispose(); } catch { /* 已被 DOM 移除，忽略 */ }
+    box3dController = null;
+  }
+}
+
+function mountActivePreview() {
+  disposeBox3D();
+  if (state.previewMode !== "3d" || !state.run) return;
+  const mount = $("#box3d-mount");
+  if (!mount) return;
+  let c = null;
+  if (state.view === "decision") c = state.run.candidates.find((item) => item.id === state.selectedId);
+  else if (state.view === "handover" && state.approval) c = state.run.candidates.find((item) => item.id === state.approval.designSnapshot.candidate.id);
+  if (!c) return;
+  try {
+    box3dController = createBox3D(mount, c, state.run.input);
+  } catch (error) {
+    mount.dataset.threeState = "error";
+    mount.dataset.threeError = String(error.message || error);
+    box3dController = null;
+  }
+  if (!box3dController) {
+    const fallback = c.geometry.style === "DRW"
+      ? artworkSvgMarkup(c.geometry, c, state.run.input)
+      : isometricSvg(c, state.run.input, "Fallback");
+    mount.innerHTML = `<div class="three-fallback">${fallback}<p>当前浏览器未启用 WebGL，已回退为平面外观示意；几何、核价与文件导出不受影响。</p></div>`;
+  }
+}
+
+function previewTabsMarkup() {
+  const modes = [["dieline", "展开刀模"], ["3d", "3D 实时预览"], ["artwork", "印刷外观稿"]];
+  return `<div class="segmented segmented-preview" role="tablist" aria-label="预览方式">${modes.map(([id, label]) => `<button type="button" role="tab" aria-selected="${state.previewMode === id}" class="${state.previewMode === id ? "is-active" : ""}" data-action="set-preview" data-mode="${id}">${label}</button>`).join("")}</div>`;
+}
+
+function previewCaptionMarkup() {
+  if (state.previewMode === "3d") return `<span class="legend-item"><i class="legend-dot three"></i>可拖动旋转</span><span class="legend-item">滚轮缩放</span><span class="legend-item">方向键微调</span><span class="caption-note">按真实内尺寸比例与 CMF 主题生成 · Three.js 本地渲染 · 外观示意不等同实物色样。</span>`;
+  if (state.previewMode === "artwork") return `<span class="legend-item"><i class="legend-line cut"></i>刀模叠对</span><span class="legend-item">RGB 概念稿</span><span class="caption-note">${esc(getArtworkTheme(state.run?.input?.artworkTheme, state.run?.input?.stockTone, state.run?.input?.printColors).name)} · 非 CMYK 分色/专色 RIP 文件；正式印刷须确认出血、色样与叠印。</span>`;
+  if (state.previewMode === "iso") return `<span class="caption-note">成型示意仅用于方案沟通，不作为尺寸、结构或印刷依据。</span>`;
+  return `<span class="legend-item"><i class="legend-line cut"></i>切割线 CUT</span><span class="legend-item"><i class="legend-line crease"></i>压痕线 CREASE</span><span class="legend-item"><i class="legend-swatch glue"></i>上胶粘口</span><span class="caption-note">实算矢量图 · 单位 mm · 已按纸板厚度补偿。</span>`;
+}
+
+function productionPanel(c) {
+  const p = c.production;
+  if (!p?.feasible) {
+    return `<section class="panel production-panel" aria-label="完整成本核价" data-testid="production-panel"><div class="panel-head compact"><div><span class="overline">PRODUCTION ESTIMATE / 完整核价</span><h4 class="panel-title">当前方案暂时无法核价。</h4></div></div><p class="production-unavailable">${esc(p?.reason || c.cost?.reason || "主材排版不可行，请调整尺寸或盒型。")}</p></section>`;
+  }
+  const routeFor = (id) => p.printRoutes.find((r) => r.route === id);
+  const digital = routeFor("digital");
+  const offset = routeFor("offset");
+  const routeCard = (route, name, note) => {
+    const active = p.recommendedPrintRoute === route;
+    return `<div class="route-card ${active ? "is-winner" : ""}">
+      <div class="route-top"><strong>${name}</strong>${active ? `<span class="route-tag">本批推荐</span>` : `<span class="route-tag muted">备选</span>`}</div>
+      <span class="route-price">${money(p.colors === 0 ? 0 : route === "digital" ? digital.totalCny : offset.totalCny)}</span>
+      <small>${note}</small>
+    </div>`;
+  };
+  return `<section class="panel production-panel" aria-label="完整成本核价" data-testid="production-panel">
+    <div class="production-head">
+      <div><span class="overline">PRODUCTION ESTIMATE / 可落地核价 · ${esc(QUOTE_VERSION)}</span><h4>不只算纸价：一张能拿去问工厂的估算单。</h4><p>主材、印刷、表面处理、模切、糊盒、首件打样全部拆开；按当前批量比较数码与胶印。费率透明可查，不是供应商正式报价。</p></div>
+      <div class="production-total"><span>本批综合估算</span><strong>${money(p.totalCny)}</strong><small>${p.quantity} 只 · 单只约 ${money(p.unitTotalCny, p.unitTotalCny < 1 ? 3 : 2)}</small></div>
+    </div>
+    <div class="production-chips">
+      <span><i></i>推荐 ${esc(p.recommendedPrintLabel)}</span>
+      <span>用纸 ${p.sheets} 张</span>
+      <span>一次性投入 ${money(p.oneTimeCny)}</span>
+      <span>经常性成本约 ${money(p.unitRecurringCny, p.unitRecurringCny < 1 ? 3 : 2)}/只</span>
+    </div>
+    <div class="production-grid">
+      <div class="cost-breakdown">
+        <h5>成本拆解 <small>按本批 ${p.quantity} 只估算</small></h5>
+        <ol class="cost-lines">
+          ${p.lines.map((line) => `<li class="cost-line cost-${line.key}">
+            <div class="cost-line-top"><strong>${esc(line.label)}</strong><span>${money(line.amountCny)}<small>${fmt(p.sharesPct[line.key], 1)}%</small></span></div>
+            <div class="cost-meter" aria-hidden="true"><i style="--share:${Math.min(100, Math.max(2, p.sharesPct[line.key]))}%"></i></div>
+            <p>${esc(line.note)}</p>
+          </li>`).join("")}
+        </ol>
+      </div>
+      <div class="print-compare">
+        <h5>印刷路线比选 <small>${esc(p.colorLabel)} × ${p.sides} 面</small></h5>
+        ${p.colors === 0 ? `<div class="no-print-note">本方案为素盒：不印刷，仅发生主材、模切、糊盒与打样费用。</div>` : `<div class="route-grid">${routeCard("digital", "数码印刷", `开机 ¥${PRODUCTION_RATES.digital.setupCny} · 按张计费，无印版`)}${routeCard("offset", "胶印", `制版+校准 ¥${PRODUCTION_RATES.offset.plateCnyPerColorSide + PRODUCTION_RATES.offset.makeReadyCnyPerColorSide}/色/面 · 走量更省`)}</div>
+        <p class="route-saving"><strong>本批推荐 ${esc(p.recommendedPrintLabel)}</strong>：印刷费 ${money(p.printCostCny)}，比另一条路线${p.printCostCny <= p.otherPrintCostCny ? "少" : "多"} ${money(p.printSavingsCny)}。${p.breakEven ? `适合继续走量的平衡点：${esc(p.breakEven.note)}` : ""}</p>`}
+        <div class="production-split">
+          <div><small>一次性投入（本批）</small><strong>${money(p.oneTimeCny)}</strong><span>刀模、开机校准、首件打样等；换款会重新发生</span></div>
+          <div><small>经常性成本（本批）</small><strong>${money(p.recurringCny)}</strong><span>约 ${money(p.unitRecurringCny, p.unitRecurringCny < 1 ? 3 : 2)}/只；随数量和工艺线性变化</span></div>
+        </div>
+      </div>
+    </div>
+    <details class="rate-details">
+      <summary>查看透明核价假设（示例工厂费率，非正式报价）</summary>
+      <div class="rate-grid">
+        <p>${esc(p.assumptionsNote)}</p>
+        <ul>
+          <li><strong>数码：</strong>开机 ¥${PRODUCTION_RATES.digital.setupCny} + 每面次 ¥${PRODUCTION_RATES.digital.perSheetSideBaseCny} + 每色 ¥${PRODUCTION_RATES.digital.perSheetSidePerColorCny} × 用纸张数 × 印刷面数。</li>
+          <li><strong>胶印：</strong>每色每面 CTP ¥${PRODUCTION_RATES.offset.plateCnyPerColorSide} + 校准 ¥${PRODUCTION_RATES.offset.makeReadyCnyPerColorSide}；走纸 ¥${PRODUCTION_RATES.offset.impressionCnyPerColorSheetSide}/色/面/张。</li>
+          <li><strong>后道：</strong>模切刀模 ¥${PRODUCTION_RATES.die.plateCnyPerComponent}/副·件；糊盒/粘角开机 ¥${PRODUCTION_RATES.gluing.setupCnyPerComponent}/道；首件白样 ¥${PRODUCTION_RATES.sample.feeCny}/单。</li>
+          <li><strong>未计入：</strong>税费、运费、内衬、加急、专色/专版、局部UV、刀模修改与实际打样差异。</li>
+        </ul>
+      </div>
+    </details>
+  </section>`;
 }
 
 function decisionTemplate() {
@@ -561,7 +717,7 @@ function decisionTemplate() {
   const { input, candidates } = run;
   const selected = candidates.find((c) => c.id === state.selectedId) || candidates[0];
   const feasible = candidates.filter((c) => c.cost.feasible);
-  const maxCost = Math.max(...feasible.map((c) => c.cost.plan.materialCostCny), 0);
+  const maxCost = Math.max(...feasible.map((c) => c.production?.feasible ? c.production.totalCny : c.cost.plan.materialCostCny), 0);
   const checksSorted = [...selected.validation.checks]
     .map((check, index) => ({ check, index }))
     .sort((a, b) => {
@@ -570,6 +726,7 @@ function decisionTemplate() {
     })
     .map((entry) => entry.check);
   const plan = selected.cost.plan;
+  const production = selected.production;
   const warnings = selected.validation.checks.filter((check) => check.status === "warn");
   const vetoed = selected.validation.decision === "veto";
   const status = STATUS_META[vetoed ? "veto" : selected.validation.decision === "review" ? "warn" : "pass"];
@@ -592,7 +749,7 @@ function decisionTemplate() {
       <div>
         <span class="view-kicker">STEP 03 / DECIDE</span>
         <h3>三个候选，不替你拍板。</h3>
-        <p>它们不是同一张图换配色：材质、厚度、装配余量与整套展开几何逐档重算。比较、质疑，然后选一个。</p>
+        <p>同一盒型模板下，纸种、克重、厚度、装配余量与整套几何逐档重算；再看可拖动的 3D 成型、完整报价与规则结论，比较、质疑，然后选一个。</p>
       </div>
       <div class="run-stamp"><span>RUN ID</span><strong class="mono">${esc(run.runId)}</strong><small>${esc(product)} · ${input.quantity} 只</small></div>
     </div>
@@ -600,20 +757,17 @@ function decisionTemplate() {
     <div class="decision-workspace">
       <section class="panel drawing-panel" aria-label="当前方案预览">
         <div class="drawing-head">
-          <div><span class="overline">SELECTED SCHEME / 当前查看</span><h4>${esc(product)} <span class="tier-inline">· ${esc(selected.tierName)}</span></h4></div>
-          <div class="segmented" role="tablist" aria-label="预览方式">
-            <button type="button" role="tab" aria-selected="${state.previewMode === "dieline"}" class="${state.previewMode === "dieline" ? "is-active" : ""}" data-action="set-preview" data-mode="dieline">展开刀模</button>
-            <button type="button" role="tab" aria-selected="${state.previewMode === "iso"}" class="${state.previewMode === "iso" ? "is-active" : ""}" data-action="set-preview" data-mode="iso">成型示意</button>
-          </div>
+          <div><span class="overline">SELECTED SCHEME / 当前查看</span><h4>${esc(product)} <span class="tier-inline">· ${esc(selected.styleName || "")} · ${esc(selected.tierName)}</span></h4></div>
+          ${previewTabsMarkup()}
         </div>
-        <div class="drawing-canvas ${state.previewMode === "iso" ? "is-iso" : ""}" id="drawing-canvas">${preview}</div>
-        <div class="drawing-caption ${state.previewMode === "iso" ? "is-iso" : ""}">${state.previewMode === "iso" ? `<span class="caption-note">成型示意仅用于方案沟通，不作为尺寸、结构或印刷依据。</span>` : `<span class="legend-item"><i class="legend-line cut"></i>切割线 CUT</span><span class="legend-item"><i class="legend-line crease"></i>压痕线 CREASE</span><span class="legend-item"><i class="legend-swatch glue"></i>上胶粘口</span><span class="caption-note">实算矢量图 · 单位 mm · 已按纸板厚度补偿。</span>`}</div>
+        <div class="drawing-canvas ${state.previewMode === "3d" ? "is-3d" : state.previewMode === "artwork" ? "is-artwork" : state.previewMode === "iso" ? "is-iso" : ""}" id="drawing-canvas">${preview}</div>
+        <div class="drawing-caption ${state.previewMode === "3d" ? "is-3d" : state.previewMode === "artwork" ? "is-artwork" : state.previewMode === "iso" ? "is-iso" : ""}">${previewCaptionMarkup()}</div>
         <dl class="metric-strip">
           <div><dt>设计内尺寸</dt><dd>${fmt(selected.inside.L)} × ${fmt(selected.inside.W)} × ${fmt(selected.inside.H)} <small>mm</small></dd></div>
           <div><dt>展开外廓</dt><dd>${fmt(selected.geometry.bounds.width)} × ${fmt(selected.geometry.bounds.height)} <small>mm</small></dd></div>
           <div><dt>盒坯面积</dt><dd>${(selected.geometry.metrics.blankAreaMm2 / 100).toLocaleString("zh-CN", { maximumFractionDigits: 1 })} <small>cm²</small></dd></div>
           <div><dt>切割 / 压痕</dt><dd>${fmt(selected.geometry.metrics.cutLengthMm, 0)} / ${fmt(selected.geometry.metrics.creaseLengthMm, 0)} <small>mm</small></dd></div>
-          <div><dt>每张产出</dt><dd>${plan ? `${plan.yieldPerSheet} <small>只 / ${esc(plan.sheetName)}</small>` : "—"}</dd></div>
+          <div><dt>排版方式</dt><dd>${plan?.multi ? `${plan.pieces.map((p) => `${esc(p.pieceName)} ${p.yieldPerSheet} 件/张`).join(" · ")}` : plan ? `${plan.yieldPerSheet} <small>只 / ${esc(plan.sheetName)}</small>` : "—"}</dd></div>
         </dl>
       </section>
 
@@ -626,6 +780,8 @@ function decisionTemplate() {
         <ul class="check-list">${checksSorted.map(checkItem).join("")}</ul>
       </aside>
     </div>
+
+    ${productionPanel(selected)}
 
     <section class="panel signoff-panel ${vetoed ? "is-blocked" : ""}" id="signoff-panel">
       <div class="signoff-copy">
@@ -657,11 +813,14 @@ function decisionTemplate() {
 function fileRows(record, c, input) {
   const stem = fileStem(input, c);
   const plan = c.cost.plan;
+  const p = c.production;
+  const art = artworkMeta(input);
   return [
     { kind: "dxf", tag: "DXF", accent: "red", title: "切割 / 压痕刀模", desc: "AutoCAD R12 ASCII，一刀一线；CUT 红、CREASE 蓝分层。", file: `${stem}.dxf`, action: "下载" },
     { kind: "svg", tag: "SVG", accent: "teal", title: "可编辑矢量展开图", desc: "1:1 毫米坐标；打开、标注或交给印前继续处理。", file: `${stem}.svg`, action: "下载" },
-    { kind: "csv", tag: "CSV", accent: "gold", title: "主材 BOM 与成本估算", desc: plan ? `${plan.sheetsNeeded} 张 ${plan.sheetName}；仅白卡纸主材，含演示假设。` : "未排版", file: `${stem}_BOM.csv`, action: "下载" },
-    { kind: "pdf", tag: "PDF", accent: "ink", title: "工程规格书与校验单", desc: "含刀模图、尺寸、11 条校验、BOM 与签核指纹。", file: `${stem}_规格书.pdf`, action: "打印 / 存PDF" },
+    { kind: "artwork", tag: "CMF", accent: "rose", title: "印刷外观概念稿（SVG）", desc: `${art.name}${art.plain ? " · 素盒" : ` · ${p?.colorLabel || "印刷"} · ${p?.finishLabel || ""}`}；含品牌文案、主题色与刀模叠对层。`, file: `${stem}_印刷外观稿.svg`, action: "下载" },
+    { kind: "csv", tag: "CSV", accent: "gold", title: "物料 BOM 与完整核价", desc: p?.feasible ? `主材 ${p.sheets} 张；综合 ${money(p.totalCny)}，含印刷路线对比与逐项口径。` : "未排版", file: `${stem}_BOM.csv`, action: "下载" },
+    { kind: "pdf", tag: "PDF", accent: "ink", title: "工程规格书、核价单与校验", desc: `含刀模、CMF 外观稿、11 条校验、完整成本拆解与签核指纹。`, file: `${stem}_规格书.pdf`, action: "打印 / 存PDF" },
     { kind: "json", tag: "JSON", accent: "plum", title: "完整签核与设计记录", desc: "设计快照、规则结论、智能体轨迹、审批人和 SHA-256。", file: `${stem}_设计记录.json`, action: "下载" },
   ];
 }
@@ -674,6 +833,7 @@ function handoverTemplate() {
   const input = s.input;
   const product = `${input.brand ? `${input.brand} · ` : ""}${input.productName}`;
   const plan = c.cost.plan;
+  const production = c.production;
   const preview = previewMarkup(c, input, "Handover");
   const files = fileRows(record, c, input);
   const allPass = s.validation.vetoCount === 0;
@@ -706,26 +866,23 @@ function handoverTemplate() {
     <div class="handover-grid">
       <section class="panel drawing-panel handover-drawing" aria-label="封存方案预览">
         <div class="drawing-head">
-          <div><span class="overline">SEALED SNAPSHOT / 封存快照</span><h4>${esc(product)} <span class="tier-inline">· ${esc(c.tierName)}</span></h4></div>
-          <div class="segmented" role="tablist" aria-label="预览方式">
-            <button type="button" role="tab" aria-selected="${state.previewMode === "dieline"}" class="${state.previewMode === "dieline" ? "is-active" : ""}" data-action="set-preview" data-mode="dieline">展开刀模</button>
-            <button type="button" role="tab" aria-selected="${state.previewMode === "iso"}" class="${state.previewMode === "iso" ? "is-active" : ""}" data-action="set-preview" data-mode="iso">成型示意</button>
-          </div>
+          <div><span class="overline">SEALED SNAPSHOT / 封存快照</span><h4>${esc(product)} <span class="tier-inline">· ${esc(c.styleName || "")} · ${esc(c.tierName)}</span></h4></div>
+          ${previewTabsMarkup()}
         </div>
-        <div class="drawing-canvas ${state.previewMode === "iso" ? "is-iso" : ""}" id="drawing-canvas">${preview}</div>
-        <div class="drawing-caption ${state.previewMode === "iso" ? "is-iso" : ""}">${state.previewMode === "iso" ? `<span class="caption-note">成型示意仅用于方案沟通，不作为尺寸、结构或印刷依据。</span>` : `<span class="legend-item"><i class="legend-line cut"></i>切割线</span><span class="legend-item"><i class="legend-line crease"></i>压痕线</span><span class="legend-item"><i class="legend-swatch glue"></i>上胶粘口</span><span class="caption-note">单位 mm · 与 DXF / PDF 同一几何版本。</span>`}</div>
+        <div class="drawing-canvas ${state.previewMode === "3d" ? "is-3d" : state.previewMode === "artwork" ? "is-artwork" : state.previewMode === "iso" ? "is-iso" : ""}" id="drawing-canvas">${preview}</div>
+        <div class="drawing-caption ${state.previewMode === "3d" ? "is-3d" : state.previewMode === "artwork" ? "is-artwork" : state.previewMode === "iso" ? "is-iso" : ""}">${previewCaptionMarkup()}</div>
         <dl class="metric-strip">
-          <div><dt>材质</dt><dd>${c.material.gsm} g/m² <small>白卡 · ${fmt(c.material.caliperMm, 2)} mm</small></dd></div>
+          <div><dt>材质</dt><dd>${c.material.gsm} g/m² <small>${esc(c.material.stock === "kraft" ? "牛皮卡" : "白卡")} · ${fmt(c.material.caliperMm, 2)} mm</small></dd></div>
           <div><dt>内尺寸</dt><dd>${fmt(c.inside.L)} × ${fmt(c.inside.W)} × ${fmt(c.inside.H)} <small>mm</small></dd></div>
           <div><dt>展开外廓</dt><dd>${fmt(c.geometry.bounds.width)} × ${fmt(c.geometry.bounds.height)} <small>mm</small></dd></div>
-          <div><dt>主材估算</dt><dd>${plan ? money(plan.materialCostCny) : "—"} <small>${plan ? `约 ${money(plan.unitCostCny, plan.unitCostCny < 1 ? 3 : 2)}/只` : ""}</small></dd></div>
+          <div><dt>综合成本估算</dt><dd>${production?.feasible ? money(production.totalCny) : plan ? money(plan.materialCostCny) : "—"} <small>${production?.feasible ? `${money(production.unitTotalCny, production.unitTotalCny < 1 ? 3 : 2)}/只 · ${esc(production.recommendedPrintLabel)}` : "仅主材"}</small></dd></div>
         </dl>
       </section>
 
       <section class="panel package-panel" aria-label="工程文件包">
         <div class="package-head">
-          <div><span class="overline">DELIVERABLES / 工程包</span><h4>五类文件，一处交接。</h4></div>
-          <span class="package-count">5 FILES</span>
+          <div><span class="overline">DELIVERABLES / 工程包</span><h4>六类文件，一处交接。</h4></div>
+          <span class="package-count">6 FILES</span>
         </div>
         <div class="file-list">
           ${files.map((file) => `<button type="button" class="file-row" data-export="${file.kind}">
@@ -736,7 +893,7 @@ function handoverTemplate() {
         </div>
         <button type="button" class="zip-button" data-export="zip">
           <span class="zip-icon">${ICON.download}</span>
-          <span><strong>下载整套工程包</strong><small>DXF · SVG · CSV · JSON · 交接说明，一次打包（.zip）</small></span>
+          <span><strong>下载整套工程包</strong><small>DXF · SVG · 印刷外观稿 · CSV 核价 · JSON · 交接说明，一次打包（.zip）</small></span>
           <span class="zip-arrow">↗</span>
         </button>
         <p class="package-note"><span class="dot"></span>PDF 由浏览器“打印 → 另存为 PDF”生成；请开启背景图形以保留刀模色层。</p>
@@ -755,7 +912,7 @@ function handoverTemplate() {
         <ul class="notes-list">
           <li><span>01</span><div><strong>这是一份打样讨论稿，不是最终生产刀版。</strong><p>纸张纹向、实际克重/厚度、模切压痕补偿、出血、印刷色序由刀模厂和印前工程师复核确认。</p></div></li>
           <li><span>02</span><div><strong>先做白样，再谈量产。</strong><p>把产品、内衬与真实包材装进去，检查开合手感、插舌松紧、压痕回弹与运输防护后再定稿。</p></div></li>
-          <li><span>03</span><div><strong>成本只是白卡纸主材的相对估算。</strong><p>${plan ? `${plan.sheetsNeeded} 张${plan.sheetName}，每张 ${plan.yieldPerSheet} 只，按矩形栅格与 ${plan.wasteRatePct}% 损耗预备估算。` : ""}印刷、制版、模切、糊盒、税费、运费、内衬均未计。</p></div></li>
+          <li><span>03</span><div><strong>成本是含工艺的透明估算，不是供应商报价。</strong><p>${production?.feasible ? `本批约 ${money(production.totalCny)}、单只约 ${money(production.unitTotalCny, 2)}；按${esc(production.colorLabel)}、${production.sides} 面、${esc(production.finishLabel)}测算，含主材 ${plan.sheetsNeeded} 张与推荐${esc(production.recommendedPrintLabel)}。` : ""}一次性投入与经常性成本已拆开；税费、运费、内衬、加急与特殊专版工艺未计，须用真实供应商报价单复核。</p></div></li>
           <li><span>04</span><div><strong>纸盒不提供缓冲，也不替代合规认证。</strong><p>易碎、食品接触、儿童安全、运输测试等适用要求，由产品责任人另行验证。</p></div></li>
         </ul>
         <div class="handover-cta"><button class="btn btn-dark" type="button" data-action="new-design">再设计一款 ${ICON.arrow}</button><button class="btn btn-quiet" type="button" data-action="scroll-method">回看协同方法</button></div>
@@ -777,7 +934,9 @@ function buildPrintDoc(record, run, c) {
   const s = record.designSnapshot;
   const input = s.input;
   const plan = c.cost.plan;
+  const production = c.production;
   const bom = buildBom(input, c);
+  const theme = artworkMeta(input);
   const product = `${input.brand ? `${input.brand} · ` : ""}${input.productName}`;
   const dieline = svgMarkup(c.geometry, {
     input,
@@ -788,12 +947,20 @@ function buildPrintDoc(record, run, c) {
     palette: PRINT_PALETTE,
     idSuffix: "Print",
   });
+  const artwork = artworkSvgMarkup(c.geometry, c, input);
+  const isDrawer = c.geometry.style === "DRW";
+  const keyTech = isDrawer
+    ? `套合总间隙 ${fmt(c.geometry.derived.slideClearanceTotal, 1)} mm（单侧约 ${fmt(c.geometry.derived.slidePerSide, 2)}）；折角粘舌 ${fmt(c.geometry.derived.cornerTabDepth, 1)}；内托壁高 ${fmt(c.geometry.derived.trayWallHeight, 1)} mm`
+    : `粘口 ${fmt(c.geometry.derived.glueWidth, 2)}；插舌深 ${fmt(c.geometry.derived.tuckDepth, 2)}；防尘翼 ${fmt(c.geometry.derived.dustHeight, 2)} mm`;
+  const layoutText = plan?.multi
+    ? plan.pieces.map((p) => `${p.pieceName}：${p.sheetName} ${p.cols}×${p.rows} = ${p.yieldPerSheet} 件/张，${p.sheetsNeeded} 张`).join("；")
+    : plan ? `${plan.cols} 列 × ${plan.rows} 行 = 每张 ${plan.yieldPerSheet} 只；${plan.sheetsNeeded} 张可出 ${plan.sheetsNeeded * plan.yieldPerSheet} 只（含备品/损耗预备）。` : "";
   const status = STATUS_META[c.validation.decision === "veto" ? "veto" : c.validation.decision === "review" ? "warn" : "pass"];
   return `<article class="print-doc">
     <header class="print-cover">
       <div class="print-brandline"><span class="print-mark">盒序 HÉXÙ</span><span>BOXORDER / ENGINEERING SPECIFICATION</span></div>
       <div class="print-title-row">
-        <div><p class="print-kicker">工程规格书 &amp; 校验记录</p><h1>${esc(product)}</h1><p class="print-sub">${esc(c.tierName)} · ${esc(c.material.name)} · ${input.quantity} 只小批量</p></div>
+        <div><p class="print-kicker">工程规格书 · 核价单 &amp; 校验记录</p><h1>${esc(product)}</h1><p class="print-sub">${esc(c.styleName || "")} · ${esc(c.tierName)} · ${esc(c.material.name)} · ${input.quantity} 只小批量</p></div>
         <div class="print-stamp"><span>${status.label}</span><small>${esc(record.recordId)}</small></div>
       </div>
       <div class="print-meta-grid">
@@ -810,6 +977,7 @@ function buildPrintDoc(record, run, c) {
           <tr><th>品牌</th><td>${esc(input.brand || "未填写")}</td><th>产品名称</th><td>${esc(input.productName)}</td></tr>
           <tr><th>产品外廓</th><td>${fmt(input.L)} × ${fmt(input.W)} × ${fmt(input.H)} mm</td><th>单件毛重</th><td>${fmt(input.weightG)} g</td></tr>
           <tr><th>预计批量</th><td>${input.quantity} 只</td><th>易碎 / 内衬</th><td>${input.fragile ? "易碎" : "非易碎"} / ${input.hasLiner ? "已配置内衬" : "未配置内衬"}</td></tr>
+          <tr><th>盒型模板</th><td>${esc(c.styleName || "")} ${esc(c.styleCode || "")}</td><th>外观 / 工艺</th><td>${esc(theme.name)}；${esc(production?.colorLabel || "—")} × ${production?.sides || "—"} 面；${esc(production?.finishLabel || "—")}</td></tr>
         </tbody></table>
         <div class="print-brief-quote"><small>原始简报 / ORIGINAL BRIEF</small><p>${esc((run.sourceText !== undefined ? run.sourceText : state.briefText) || "（以结构化表单为计算依据，未以自然语言简报作为输入）")}</p></div>
       </div>
@@ -818,17 +986,20 @@ function buildPrintDoc(record, run, c) {
     <section class="print-section">
       <div class="print-sec-head"><span>02</span><h2>选定方案 / Design</h2></div>
       <div class="print-design-grid">
-        <div class="print-figure">${dieline}<p>图 1　反插管式折叠盒（RTE）展开刀模　单位 mm　红线 CUT / 蓝虚线 CREASE / 斜纹上胶</p></div>
+        <div class="print-figure-group">
+          <div class="print-figure">${dieline}<p>图 1　${esc(c.styleName || "折叠纸盒")}展开刀模　单位 mm　红线 CUT / 蓝虚线 CREASE / 斜纹区域为粘口或粘舌</p></div>
+          <div class="print-figure print-figure-art">${artwork}<p>图 2　${esc(theme.name)} · CMF 印刷外观概念稿（RGB，非 CMYK 分色文件；dieline-overlay 仅供刀模叠对检查）</p></div>
+        </div>
         <div class="print-specs">
           <table class="print-kv narrow"><tbody>
-            <tr><th>盒型</th><td>反插管式折叠盒 RTE</td></tr>
+            <tr><th>盒型</th><td>${esc(c.styleName || "")} ${esc(c.styleCode || "")}${c.geometry.metrics.componentCount > 1 ? ` · ${c.geometry.metrics.componentCount} 件（外袖 + 内托）` : ""}</td></tr>
             <tr><th>材质</th><td>${esc(c.material.name)}，厚 ${fmt(c.material.caliperMm, 2)} mm</td></tr>
             <tr><th>设计内尺寸</th><td>${fmt(c.inside.L)} × ${fmt(c.inside.W)} × ${fmt(c.inside.H)} mm</td></tr>
             <tr><th>展开外廓</th><td>${fmt(c.geometry.bounds.width)} × ${fmt(c.geometry.bounds.height)} mm</td></tr>
             <tr><th>装配余量</th><td>${fmt(c.allowanceMm, 1)} mm 总余量（每侧约 ${fmt(c.perSideAllowanceMm, 1)} mm）</td></tr>
             <tr><th>盒坯面积</th><td>${fmt(c.geometry.metrics.blankAreaMm2, 1)} mm²</td></tr>
             <tr><th>切割 / 压痕</th><td>${fmt(c.geometry.metrics.cutLengthMm, 1)} / ${fmt(c.geometry.metrics.creaseLengthMm, 1)} mm</td></tr>
-            <tr><th>关键工艺尺寸</th><td>粘口 ${fmt(c.geometry.derived.glueWidth, 2)}；插舌深 ${fmt(c.geometry.derived.tuckDepth, 2)}；防尘翼 ${fmt(c.geometry.derived.dustHeight, 2)} mm</td></tr>
+            <tr><th>关键工艺尺寸</th><td>${esc(keyTech)}</td></tr>
           </tbody></table>
         </div>
       </div>
@@ -841,10 +1012,15 @@ function buildPrintDoc(record, run, c) {
     </section>
 
     <section class="print-section print-keep">
-      <div class="print-sec-head"><span>04</span><h2>主材 BOM 与估算 / Cost</h2></div>
-      ${plan ? `<table class="print-bom"><thead><tr><th>编码</th><th>物料</th><th>规格</th><th>数量</th><th>含损耗单价</th><th>金额估算</th></tr></thead><tbody>${bom.rows.map((row) => `<tr><td>${esc(row.code)}</td><td>${esc(row.item)}</td><td>${esc(row.spec)}</td><td>${row.quantity} ${esc(row.unit)}</td><td>${money(row.unitPriceCny)}</td><td>${money(row.amountCny)}</td></tr>`).join("")}<tr class="print-total"><td colspan="5">合计（仅白卡纸主材）</td><td>${money(bom.totalCny)}</td></tr></tbody></table>
-      <div class="print-cost-grid"><div><small>排版方案</small><strong>${esc(plan.sheetName)} ${plan.sheetWidth}×${plan.sheetHeight} mm · ${plan.rotated ? "旋转 90°" : "不旋转"}</strong><p>${plan.cols} 列 × ${plan.rows} 行 = 每张 ${plan.yieldPerSheet} 只；${plan.sheetsNeeded} 张可出 ${plan.sheetsNeeded * plan.yieldPerSheet} 只（含备品/损耗预备）。整批主材约 ${money(plan.materialCostCny)}，单只约 ${money(plan.unitCostCny, plan.unitCostCny < 1 ? 3 : 2)}。</p></div><div><small>估算假设</small><ul>${bom.assumptions.map((line) => `<li>${esc(line)}</li>`).join("")}</ul></div></div>` : `<p>当前方案未通过可排版性检查，无法给出主材估算。</p>`}
-      <p class="print-small">未计入：${esc(bom.exclusions.join("、"))}。以上不是供应商报价。</p>
+      <div class="print-sec-head"><span>04</span><h2>物料 BOM 与完整核价 / Cost</h2></div>
+      ${plan ? `<table class="print-bom"><thead><tr><th>编码</th><th>物料</th><th>规格</th><th>数量</th><th>含损耗单价</th><th>金额估算</th></tr></thead><tbody>${bom.rows.map((row) => `<tr><td>${esc(row.code)}</td><td>${esc(row.item)}</td><td>${esc(row.spec)}</td><td>${row.quantity} ${esc(row.unit)}</td><td>${money(row.unitPriceCny)}</td><td>${money(row.amountCny)}</td></tr>`).join("")}<tr class="print-total"><td colspan="5">纸张主材小计</td><td>${money(plan.materialCostCny)}</td></tr></tbody></table>
+      <div class="print-cost-grid"><div><small>排版方案</small><strong>${plan.multi ? "外袖 / 内托分件排版" : `${esc(plan.sheetName)} ${plan.sheetWidth}×${plan.sheetHeight} mm · ${plan.rotated ? "旋转 90°" : "不旋转"}`}</strong><p>${esc(layoutText)} 整批主材约 ${money(plan.materialCostCny)}，单只主材约 ${money(plan.unitCostCny, plan.unitCostCny < 1 ? 3 : 2)}。</p></div><div><small>耗材依据</small><ul>${bom.assumptions.map((line) => `<li>${esc(line)}</li>`).join("")}</ul></div></div>` : `<p>当前方案未通过可排版性检查，无法给出主材估算。</p>`}
+      ${production?.feasible ? `
+      <div class="print-production-head"><strong>全成本估算 · ${esc(QUOTE_VERSION)}</strong><span>${esc(production.colorLabel)} × ${production.sides} 面 · ${esc(production.finishLabel)} · 推荐 ${esc(production.recommendedPrintLabel)}</span></div>
+      <table class="print-bom print-production"><thead><tr><th>成本项目</th><th>计价口径</th><th>金额估算</th><th>占比</th></tr></thead><tbody>${production.lines.map((line) => `<tr><td>${esc(line.label)}</td><td>${esc(line.note)}</td><td>${money(line.amountCny)}</td><td>${fmt(production.sharesPct[line.key], 1)}%</td></tr>`).join("")}<tr class="print-total"><td colspan="2">综合估算合计（本批 ${production.quantity} 只）</td><td>${money(production.totalCny)}</td><td>100%</td></tr></tbody></table>
+      <div class="print-cost-grid"><div><small>单只综合成本</small><strong>${money(production.unitTotalCny, production.unitTotalCny < 1 ? 3 : 2)} / 只</strong><p>本批总投入 ${money(production.totalCny)}；其中一次性费用 ${money(production.oneTimeCny)}，经常性成本 ${money(production.recurringCny)}（约 ${money(production.unitRecurringCny, 2)}/只）。用纸 ${production.sheets} 张、${production.componentCount} 个结构件。</p></div><div><small>数码 / 胶印路线对比</small><ul>${production.colors === 0 ? "<li>素盒不印刷，不发生印刷费用。</li>" : production.printRoutes.map((route) => `<li>${esc(route.name)}：${money(route.totalCny)}${route.route === production.recommendedPrintRoute ? "（本批推荐）" : ""}</li>`).join("") + (production.breakEven ? `<li>${esc(production.breakEven.note)}</li>` : "")}</ul></div></div>
+      <p class="print-small">${esc(production.assumptionsNote)}</p>` : `<p>当前方案未通过主材排版，无法继续完整核价。</p>`}
+      <p class="print-small">未计入：${esc(bom.exclusions.join("、"))}。以上均为透明示例费率，不是供应商报价。</p>
     </section>
 
     <section class="print-section print-signoff">
@@ -853,7 +1029,7 @@ function buildPrintDoc(record, run, c) {
         <div><p class="print-signature">${esc(record.approver)}</p><small>签核人签名 · ${esc(record.role)} · ${esc(dateTime(record.approvedAt))}</small></div>
         <div><p class="print-disclaimer"><strong>交接边界：</strong>本文件由盒序 HÉXÙ ${esc(APP_VERSION)} 生成，为打样讨论与技术交流用工程稿，不是经注册工程师或刀模厂签章的最终生产文件。签核确认的是设计取舍与文件完整性，不免除实物试装、刀模校准、承重/跌落/堆码测试及适用法规合规的责任。</p></div>
       </div>
-      <div class="print-footer"><span>盒序 HÉXÙ · ${esc(record.recordId)}</span><span>Engine ${esc(run.engineVersion)} / Ruleset ${esc(s.validation.rulesetVersion)} / ${esc(record.designSha256.slice(0, 16))}…</span></div>
+      <div class="print-footer"><span>盒序 HÉXÙ · ${esc(record.recordId)}</span><span>Engine ${esc(run.engineVersion)} / Rules ${esc(s.validation.rulesetVersion)} / Quote ${esc(QUOTE_VERSION)} / ${esc(record.designSha256.slice(0, 16))}…</span></div>
     </section>
   </article>`;
 }
@@ -894,12 +1070,14 @@ function enrichedRecord(record = state.approval) {
 function buildHandoverReadme(record, c, input, filenames) {
   const s = record.designSnapshot;
   const plan = c.cost.plan;
+  const p = c.production;
+  const meta = artworkMeta(input);
   return [
     "盒序 HÉXÙ · 工程包交接说明",
     "========================================",
     `设计记录：${record.recordId}`,
     `产品：${input.brand ? `${input.brand} · ` : ""}${input.productName}`,
-    `方案：${c.tierName} / ${c.material.name} / 内尺寸 ${c.inside.L}×${c.inside.W}×${c.inside.H} mm`,
+    `方案：${c.styleName || "折叠纸盒"} / ${c.tierName} / ${c.material.name} / 内尺寸 ${c.inside.L}×${c.inside.W}×${c.inside.H} mm`,
     `签核人：${record.approver}（${record.role}）`,
     `封存时间：${dateTime(record.approvedAt)}`,
     `设计指纹 SHA-256：${record.designSha256}`,
@@ -908,14 +1086,17 @@ function buildHandoverReadme(record, c, input, filenames) {
     "--------",
     `1. ${filenames.dxf}：切割/压痕刀模，AutoCAD R12 ASCII DXF，单位约定 mm；CUT 图层红色、CREASE 图层蓝色。`,
     `2. ${filenames.svg}：1:1 矢量展开图。`,
-    `3. ${filenames.csv}：主材 BOM 与成本估算（含 UTF-8 BOM，可用 Excel 打开）。`,
-    `4. ${filenames.json}：完整签核与设计记录，含设计快照、规则结论、协同轨迹与指纹。`,
-    "5. 本说明。",
+    `3. ${filenames.artwork}：${meta.name} · CMF 印刷外观概念稿（SVG，含刀模叠对检查层）。RGB 概念稿，不是 CMYK 分色/专色文件。`,
+    `4. ${filenames.csv}：物料 BOM 与完整核价（含 UTF-8 BOM，可用 Excel 打开）。`,
+    `5. ${filenames.json}：完整签核与设计记录，含设计快照、规则结论、核价明细、协同轨迹与指纹。`,
+    "6. 本说明。",
     "",
     "成本口径",
     "--------",
-    plan ? `仅估算白卡纸主材：${plan.sheetsNeeded} 张${plan.sheetName}，每张 ${plan.yieldPerSheet} 只，含 ${plan.wasteRatePct}% 损耗预备，约 ${money(plan.materialCostCny)}。` : "当前方案未通过排版可行性检查。",
-    "未计入印刷、模切/压痕制版、糊盒、打样、税费、运费及内衬。参考价是演示假设，不是供应商报价。",
+    p?.feasible ? `综合估算（含主材、印刷、表面处理、模切、糊盒/粘角、首件打样）：本批 ${p.quantity} 只约 ${money(p.totalCny)}，单只约 ${money(p.unitTotalCny, 2)}。推荐 ${p.recommendedPrintLabel}（${p.colorLabel} × ${p.sides} 面，${p.finishLabel}）。` : "当前方案未通过排版可行性检查，无法核价。",
+    p?.feasible ? `其中一次性费用 ${money(p.oneTimeCny)}，经常性成本 ${money(p.recurringCny)}；数码印刷 ${money(p.printRoutes[0].totalCny)}，胶印 ${money(p.printRoutes[1].totalCny)}。${p.breakEven ? p.breakEven.note : ""}` : "",
+    p?.feasible ? p.assumptionsNote : "",
+    "费率是课程原型的透明示例假设，不是供应商报价。未计入税费、运费、内衬、加急、特殊专版/专色/局部UV等工艺。",
     "",
     "重要边界",
     "--------",
@@ -924,7 +1105,7 @@ function buildHandoverReadme(record, c, input, filenames) {
     "3. 纸盒本体不提供缓冲，也不替代食品接触、儿童安全、运输测试或其他合规认证。",
     "4. 系统为课程原型，材质重量上限、价格、规则阈值均为经验假设。所有判断应由产品责任人确认。",
     "",
-    `生成器：盒序 HÉXÙ v${APP_VERSION} / 几何引擎 ${ENGINE_VERSION} / 规则集 ${RULESET_VERSION}`,
+    `生成器：盒序 HÉXÙ v${APP_VERSION} / 几何引擎 ${ENGINE_VERSION} / 规则集 ${RULESET_VERSION} / 核价 ${QUOTE_VERSION}`,
     "",
   ].join("\r\n");
 }
@@ -942,9 +1123,12 @@ async function handleExport(kind) {
     } else if (kind === "svg") {
       downloadBlob(new Blob([svgMarkup(c.geometry, { input, candidate: c, standalone: true, palette: { ...SVG_PALETTE, background: "#ffffff" }, idSuffix: "Download" })], { type: "image/svg+xml;charset=utf-8" }), `${stem}.svg`);
       toast("已生成 SVG 矢量展开图。", "success");
+    } else if (kind === "artwork") {
+      downloadBlob(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${artworkSvgMarkup(c.geometry, c, input)}`], { type: "image/svg+xml;charset=utf-8" }), `${stem}_印刷外观稿.svg`);
+      toast("已生成印刷外观概念稿（RGB/SVG）。", "success");
     } else if (kind === "csv") {
       downloadBlob(new Blob([bomCsv(input, c)], { type: "text/csv;charset=utf-8" }), `${stem}_BOM.csv`);
-      toast("已生成主材 BOM。", "success");
+      toast("已生成物料 BOM 与完整核价明细。", "success");
     } else if (kind === "json") {
       downloadBlob(new Blob([JSON.stringify(record, null, 2)], { type: "application/json;charset=utf-8" }), `${stem}_设计记录.json`);
       toast("已生成签核与设计记录。", "success");
@@ -955,19 +1139,21 @@ async function handleExport(kind) {
       const names = {
         dxf: `${stem}.dxf`,
         svg: `${stem}.svg`,
+        artwork: `${stem}_印刷外观稿.svg`,
         csv: `${stem}_BOM.csv`,
         json: `${stem}_设计记录.json`,
       };
       const files = [
         { name: names.dxf, content: dxfMarkup(c.geometry) },
         { name: names.svg, content: svgMarkup(c.geometry, { input, candidate: c, standalone: true, palette: { ...SVG_PALETTE, background: "#ffffff" }, idSuffix: "Download" }) },
+        { name: names.artwork, content: `<?xml version="1.0" encoding="UTF-8"?>\n${artworkSvgMarkup(c.geometry, c, input)}` },
         { name: names.csv, content: bomCsv(input, c) },
         { name: names.json, content: JSON.stringify(record, null, 2) },
         { name: "00_交接说明_README.txt", content: buildHandoverReadme(record, c, input, names) },
       ];
       const blob = createZip(files, new Date());
       downloadBlob(blob, `${stem}_工程包.zip`);
-      toast("已打包 DXF、SVG、BOM、设计记录与交接说明。", "success");
+      toast("已打包 DXF、SVG、印刷外观稿、核价 BOM、设计记录与交接说明。", "success");
     }
   } catch (error) {
     toast(`文件生成失败：${error.message}`, "warn");
@@ -979,6 +1165,7 @@ async function handleExport(kind) {
    ———————————————————————————————————————————————————————————————— */
 
 function renderView() {
+  disposeBox3D();
   let html;
   if (state.view === "brief") html = briefTemplate();
   else if (state.view === "processing") html = processingTemplate();
@@ -987,6 +1174,7 @@ function renderView() {
   appView.innerHTML = html;
   if (state.view === "handover") renderPrintRoot();
   else $("#print-root").innerHTML = "";
+  if ((state.view === "decision" || state.view === "handover") && state.previewMode === "3d") mountActivePreview();
   if (state.view === "processing") {
     const runId = $("#processing-runid");
     if (runId) runId.textContent = "RUN INITIALIZING…";
@@ -1003,7 +1191,7 @@ function renderAll() {
 function loadExample(id) {
   const ex = EXAMPLES.find((item) => item.id === id);
   if (!ex) return;
-  state.form = { ...ex.fields };
+  state.form = { ...ex.fields, ...DEFAULT_DESIGN_OPTIONS };
   state.briefText = ex.brief;
   state.activeExample = id;
   state.lastEdited = "both";
@@ -1039,7 +1227,7 @@ function resetToBlank() {
   Object.assign(state, {
     view: "brief",
     briefText: "",
-    form: { brand: "", productName: "", L: "", W: "", H: "", weightG: "", quantity: "", fragile: false, hasLiner: false },
+    form: { brand: "", productName: "", L: "", W: "", H: "", weightG: "", quantity: "", fragile: false, hasLiner: false, ...DEFAULT_DESIGN_OPTIONS },
     activeExample: null,
     lastEdited: "both",
     parsed: null,
@@ -1047,7 +1235,7 @@ function resetToBlank() {
     processingEvents: [],
     run: null,
     selectedId: null,
-    previewMode: "dieline",
+    previewMode: "3d",
     approver: "",
     approverRole: "设计主理人",
     ackWarnings: false,
@@ -1091,22 +1279,12 @@ async function handleRun() {
     await new Promise((resolve) => setTimeout(resolve, 480));
     run.sourceText = textForRun;
     state.run = run;
-    state.form = {
-      brand: run.input.brand,
-      productName: run.input.productName,
-      L: run.input.L,
-      W: run.input.W,
-      H: run.input.H,
-      weightG: run.input.weightG,
-      quantity: run.input.quantity,
-      fragile: run.input.fragile,
-      hasLiner: run.input.hasLiner,
-    };
+    state.form = { ...run.input };
     state.parsed = run.parsed;
     state.activeExample = null;
     state.lastEdited = "both";
     state.selectedId = run.recommendedId || run.candidates.find((c) => c.validation.decision !== "veto")?.id || run.candidates[0].id;
-    state.previewMode = "dieline";
+    state.previewMode = "3d";
     state.approver = "";
     state.approverRole = "设计主理人";
     state.ackWarnings = false;
@@ -1177,7 +1355,7 @@ async function handleSeal(event) {
     state.isSealing = false;
     state.signoffError = "";
     state.view = "handover";
-    state.previewMode = "dieline";
+    state.previewMode = "3d";
     renderAll();
     scrollToStudio(false);
     toast("已签核并封存版本，工程包已解锁。", "success");
@@ -1254,7 +1432,7 @@ function bindEvents() {
       renderView();
       renderChrome();
     } else if (action === "set-preview") {
-      state.previewMode = actionEl.dataset.mode === "iso" ? "iso" : "dieline";
+      state.previewMode = ["dieline", "3d", "artwork", "iso"].includes(actionEl.dataset.mode) ? actionEl.dataset.mode : "dieline";
       renderView();
     } else if (action === "copy-hash") {
       if (state.approval) copyText(state.approval.designSha256).then((ok) => toast(ok ? "完整 SHA-256 指纹已复制。" : "复制失败，请从下载的 JSON 中查看。", ok ? "success" : "warn"));
@@ -1302,6 +1480,10 @@ function bindEvents() {
       state.errors = [];
       $$(".example-card").forEach((card) => card.classList.remove("is-active"));
       updateListenerHint();
+      if (["styleId", "stockTone", "printColors", "printSides", "surfaceFinish", "artworkTheme"].includes(field)) {
+        renderView();
+        renderChrome();
+      }
       return;
     }
     if (el.id === "approver-role") state.approverRole = el.value;

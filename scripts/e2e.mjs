@@ -101,12 +101,18 @@ try {
     view: document.querySelector('#app-view .view')?.className,
     brand: document.querySelector('#field-brand')?.value,
     product: document.querySelector('#field-product')?.value,
+    structures: document.querySelectorAll('input[name="styleId"]').length,
+    themes: document.querySelectorAll('.theme-option').length,
+    stockOptions: document.querySelectorAll('#field-stock option').length,
+    printColorOptions: document.querySelectorAll('#field-print-colors option').length,
+    finishOptions: document.querySelectorAll('#field-finish option').length,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     records: document.querySelectorAll('.record-row').length
   }))()`);
   check("首页标题与首屏模块加载", home.title.includes("盒序") && home.hero && home.agentCards === 5, JSON.stringify(home));
   check("首屏渲染真实几何：13 个部件", home.heroParts === 13);
   check("初始为需求简报视图并载入示例", home.view.includes("view-brief") && home.brand === "山见" && home.product === "雪松香薰蜡烛");
+  check("v2 简报可选：2 盒型模板 / 4 CMF 主题 / 白卡+牛皮卡 / 4 色数档 / 3 表面处理", home.structures === 2 && home.themes === 4 && home.stockOptions === 2 && home.printColorOptions === 4 && home.finishOptions === 3, JSON.stringify(home));
   check("桌面 1440×1020 无横向溢出", home.overflow <= 0, `overflow=${home.overflow}`);
   const requestUrls = [...new Set(browser.events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => e.params.request.url))];
   const external = requestUrls.filter((url) => !url.startsWith(BASE.replace(/\/$/, "")) && !url.startsWith("blob:") && !url.startsWith("data:"));
@@ -160,6 +166,38 @@ try {
   check("稳固档为系统推荐且默认选中", candleCards.find((c) => c.id === "candidate-strong").recommended && candleCards.find((c) => c.id === "candidate-strong").selected);
   const traceSummary = await evaluate("[...document.querySelectorAll('.check-item')].map(x=>x.innerText.replace(/\\s+/g,' ').slice(0,90))");
   report.flows.candle.visibleChecks = traceSummary;
+  await waitFor("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'", 8000);
+  await sleep(450);
+  const v2Decision = await evaluate(`({
+    productionLines: document.querySelectorAll('.cost-line').length,
+    routeCards: document.querySelectorAll('.route-card').length,
+    total: document.querySelector('.production-total strong')?.innerText || '',
+    winner: document.querySelector('.route-card.is-winner')?.innerText.replace(/\\s+/g,' ') || '',
+    warningChips: document.querySelectorAll('.production-chips span').length,
+    strongCard: document.querySelector('[data-candidate-card="candidate-strong"]')?.innerText.replace(/\\s+/g,' ') || '',
+    threeState: document.querySelector('#box3d-mount')?.dataset.threeState || '',
+    threeStyle: document.querySelector('#box3d-mount')?.dataset.threeStyle || '',
+    canvasWidth: document.querySelector('.box3d-canvas')?.width || 0,
+    canvasHeight: document.querySelector('.box3d-canvas')?.height || 0,
+    title: document.querySelector('.drawing-head h4')?.innerText.replace(/\\s+/g,' ') || ''
+  })`);
+  report.flows.v2Decision = v2Decision;
+  check("候选卡升级为含印刷/表面/后道的综合成本估算", v2Decision.strongCard.includes("综合成本估算") && v2Decision.strongCard.includes("¥843.78") && v2Decision.strongCard.includes("数码印刷"), v2Decision.strongCard.slice(0, 260));
+  check("完整核价面板：6 个成本项、2 条印刷路线、小批量推荐数码、综合 ¥843.78", v2Decision.productionLines === 6 && v2Decision.routeCards === 2 && v2Decision.total === "¥843.78" && v2Decision.winner.includes("数码印刷") && v2Decision.warningChips >= 4, JSON.stringify(v2Decision));
+  check("本地 Three.js 3D 预览真实初始化（RTE、WebGL canvas 有像素尺寸）", v2Decision.threeState === "ready" && v2Decision.threeStyle === "RTE" && v2Decision.canvasWidth > 500 && v2Decision.canvasHeight > 300 && v2Decision.title.includes("反插管式折叠盒"), JSON.stringify(v2Decision));
+  await browser.evaluate("document.querySelector('.drawing-panel').scrollIntoView()");
+  await sleep(360);
+  await browser.screenshot(path.join(SHOTS, "e2e-v2-3d-rte.png"));
+  const threeRect = await evaluate("(() => { const r=document.querySelector('.box3d-canvas').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })()");
+  const dragX = Math.round(threeRect.x + threeRect.w * 0.55);
+  const dragY = Math.round(threeRect.y + threeRect.h * 0.45);
+  await browser.send("Input.dispatchMouseEvent", { type: "mousePressed", x: dragX, y: dragY, button: "left", clickCount: 1 });
+  await browser.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: dragX + 120, y: dragY + 8, button: "left", buttons: 1 });
+  await browser.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: dragX + 120, y: dragY + 8, button: "left", clickCount: 1 });
+  await sleep(300);
+  check("3D 视图响应真实鼠标拖动（可旋转查看外观）", (await evaluate("document.querySelector('#box3d-mount')?.dataset.userInteracted")) === "true");
+  await browser.evaluate("document.querySelector('.view-decision').scrollIntoView()");
+  await sleep(200);
   await browser.screenshot(path.join(SHOTS, "e2e-decision-top.png"));
 
   // 否决方案只能查看，禁止签核。
@@ -176,11 +214,20 @@ try {
   const balancedEnabled = await evaluate("document.querySelector('#btn-seal').disabled === false && !document.querySelector('.signoff-veto')");
   check("改选通过项后恢复签核资格", balancedEnabled === true);
 
-  await browser.click('[data-action="set-preview"][data-mode="iso"]');
-  await sleep(220);
-  const isoOk = await evaluate("!!document.querySelector('.drawing-canvas .iso-svg') && document.querySelector('.drawing-caption.is-iso')?.innerText.includes('不作')");
-  check("成型示意可切换且标注非尺寸依据", isoOk === true);
   await browser.click('[data-action="set-preview"][data-mode="dieline"]');
+  await sleep(260);
+  const dielineOk = await evaluate("document.querySelectorAll('#drawing-canvas g#dieline polygon[data-part]').length === 13 && !!document.querySelector('#drawing-canvas #cut') && document.querySelector('.drawing-caption')?.innerText.includes('切割线 CUT')");
+  check("展开刀模可切回：13 个真实部件、CUT/CREASE 图层与图例齐全", dielineOk === true);
+  await browser.click('[data-action="set-preview"][data-mode="artwork"]');
+  await sleep(420);
+  const artworkOk = await evaluate(`(() => { const s=document.querySelector('#artwork-preview svg'); return { svg:!!s, art:!!s?.querySelector('#artwork'), overlay:!!s?.querySelector('#dieline-overlay'), hero:!!s?.querySelector('[data-part="front"]'), text:(s?.textContent||'').includes('雪松香薰蜡烛'), caption:document.querySelector('.drawing-caption.is-artwork')?.innerText || '' }; })()`);
+  check("CMF 印刷外观稿模式：主题稿与刀模叠对层同时可查看，并标注 RGB 概念稿边界", artworkOk.svg && artworkOk.art && artworkOk.overlay && artworkOk.hero && artworkOk.text && artworkOk.caption.includes("RGB 概念稿"), JSON.stringify(artworkOk));
+  await browser.evaluate("document.querySelector('.drawing-panel').scrollIntoView()");
+  await sleep(260);
+  await browser.screenshot(path.join(SHOTS, "e2e-v2-artwork.png"));
+  await browser.click('[data-action="set-preview"][data-mode="3d"]');
+  await waitFor("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'", 8000);
+  await sleep(250);
   await browser.click('[data-action="select-candidate"][data-candidate-id="candidate-strong"]');
   await sleep(200);
   await browser.click("#btn-seal");
@@ -211,7 +258,7 @@ try {
   report.flows.handover = handover;
   check("签核后进入工程交接并生成封存记录号", handover.heading.includes("文件可以交给下一位了") && /^HX-\d{8}-\d{6}-[A-F0-9]{4}$/.test(handover.recordId), JSON.stringify({ recordId: handover.recordId, heading: handover.heading }));
   check("封存记录显示签核人桂盛馨", handover.signer.includes("桂盛馨"));
-  check("五类工程文件全部就绪", handover.files.length === 5 && ["dxf", "svg", "csv", "pdf", "json"].every((k) => handover.files.some((f) => f.kind === k)));
+  check("六类工程文件全部就绪（新增印刷外观稿）", handover.files.length === 6 && ["dxf", "svg", "artwork", "csv", "pdf", "json"].every((k) => handover.files.some((f) => f.kind === k)) && handover.files.some((f) => f.kind === "csv" && f.text.includes("完整核价")));
   check("第五个智能体文控完成轨迹，共 5 条", handover.traceCount === 5 && handover.lastTrace.includes("文控"), handover.lastTrace);
   check("签核记录同步写入本地列表", handover.historyRows >= 1);
   check("A4 规格书打印 DOM 已准备", handover.printReady);
@@ -223,7 +270,7 @@ try {
   await fs.mkdir(candleDir, { recursive: true });
   await browser.setDownloads(candleDir);
   const dl = {};
-  for (const [kind, ext] of [["dxf", ".dxf"], ["svg", ".svg"], ["csv", ".csv"], ["json", ".json"], ["zip", ".zip"]]) {
+  for (const [kind, ext] of [["dxf", ".dxf"], ["svg", ".svg"], ["artwork", "印刷外观稿.svg"], ["csv", ".csv"], ["json", ".json"], ["zip", ".zip"]]) {
     const result = await download(`[data-export="${kind}"]`, candleDir, (name) => name.endsWith(ext) && !name.endsWith(".crdownload"));
     dl[kind] = result;
     check(`下载 ${kind.toUpperCase()} 文件`, result.size > 100, `${result.name} (${result.size} bytes)`);
@@ -311,6 +358,78 @@ try {
   check("680 g 粗陶杯：轻量档与均衡档均被否决", mugCards.find((c) => c.id === "candidate-lite").notes.includes("600") === false && mugCards.find((c) => c.id === "candidate-lite").text.includes("2 否决") && mugCards.find((c) => c.id === "candidate-balanced").text.includes("1 否决"));
   check("680 g 粗陶杯：仅稳固档通过并推荐", mugCards.find((c) => c.id === "candidate-strong").recommended && mugCards.find((c) => c.id === "candidate-strong").text.includes("11 通过"));
   await browser.screenshot(path.join(SHOTS, "e2e-decision-mug.png"));
+
+  // ——— 06B v2 第二盒型：抽屉礼盒 + 牛皮卡 + 麦穗本味 + 过哑油 → 3D / 印刷稿 / 核价 / 交接 ———
+  await reload();
+  await browser.click('input[name="styleId"][value="drawer"]');
+  await sleep(240);
+  const switchedStructure = await evaluate("({scope:document.querySelector('.scope-stamp')?.innerText.replace(/\\s+/g,' '), checked:document.querySelector('input[name=\"styleId\"][value=\"drawer\"]')?.checked})");
+  check("盒型模板真实切换为抽屉礼盒（选中态与范围戳同步）", switchedStructure.checked === true && switchedStructure.scope.includes("DRW") && switchedStructure.scope.includes("折叠抽屉礼盒"), JSON.stringify(switchedStructure));
+  await select("#field-stock", "kraft");
+  await sleep(180);
+  await select("#field-finish", "varnish");
+  await sleep(180);
+  await browser.click('input[name="artworkTheme"][value="maisui"]');
+  await sleep(240);
+  await runToDecision();
+  await waitFor("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'", 8000);
+  await sleep(450);
+  const drawerDecision = await evaluate(`({
+    cards: document.querySelectorAll('.candidate-card').length,
+    recommended: document.querySelector('.candidate-card.is-recommended')?.dataset.candidateCard || '',
+    title: document.querySelector('.drawing-head h4')?.innerText.replace(/\\s+/g,' ') || '',
+    selectedText: document.querySelector('.candidate-card.is-selected')?.innerText.replace(/\\s+/g,' ') || '',
+    productionLines: document.querySelectorAll('.cost-line').length,
+    productionText: document.querySelector('[data-testid="production-panel"]')?.innerText.replace(/\\s+/g,' ') || '',
+    metric: document.querySelector('.metric-strip')?.innerText.replace(/\\s+/g,' ') || '',
+    threeState: document.querySelector('#box3d-mount')?.dataset.threeState || '',
+    threeStyle: document.querySelector('#box3d-mount')?.dataset.threeStyle || '',
+    overflow: document.documentElement.scrollWidth - window.innerWidth
+  })`);
+  report.flows.drawerDecision = drawerDecision;
+  check("抽屉礼盒产出三档并推荐稳固版；展开为两件（外袖/内托）实算几何", drawerDecision.cards === 3 && drawerDecision.recommended === "candidate-strong" && drawerDecision.title.includes("折叠抽屉礼盒") && drawerDecision.title.includes("稳固版"), drawerDecision.title);
+  check("牛皮卡 + 过哑油 + 抽屉双件按不同面积重算：6 项核价含 2 副刀模、推荐数码印刷", drawerDecision.selectedText.includes("牛皮卡纸") && drawerDecision.selectedText.includes("过哑油") && drawerDecision.productionLines === 6 && drawerDecision.productionText.includes("2 副刀模") && drawerDecision.productionText.includes("表面处理（过哑油）") && drawerDecision.productionText.includes("推荐 数码印刷") && drawerDecision.metric.includes("外袖 36 件/张") && drawerDecision.metric.includes("内托 15 件/张"), drawerDecision.productionText.slice(0, 700));
+  check("抽屉礼盒 3D 预览按外袖+内托结构渲染（DRW，WebGL）", drawerDecision.threeState === "ready" && drawerDecision.threeStyle === "DRW" && drawerDecision.overflow <= 0, JSON.stringify({ state: drawerDecision.threeState, style: drawerDecision.threeStyle, overflow: drawerDecision.overflow }));
+  await browser.evaluate("document.querySelector('.drawing-panel').scrollIntoView()");
+  await sleep(340);
+  await browser.screenshot(path.join(SHOTS, "e2e-v2-3d-drawer.png"));
+  await browser.click('[data-action="set-preview"][data-mode="artwork"]');
+  await sleep(480);
+  const drawerArt = await evaluate(`(() => { const s=document.querySelector('#artwork-preview svg'); return {sleeve:!!s?.querySelector('[data-part="sleeve-front"]'),tray:!!s?.querySelector('[data-part="tray-bottom"]'),tabs:[...s?.querySelectorAll('[data-part^="tray-tab"]')||[]].length,text:(s?.textContent||'').includes('雪松香薰蜡烛')}; })()`);
+  check("抽屉礼盒印刷外观稿同时映射外袖主展示面、内托各壁与 4 个粘舌", drawerArt.sleeve && drawerArt.tray && drawerArt.tabs === 4 && drawerArt.text, JSON.stringify(drawerArt));
+  await sleep(260);
+  await browser.screenshot(path.join(SHOTS, "e2e-v2-artwork-drawer.png"));
+  await fill("#approver", "桂盛馨");
+  await browser.click("#btn-seal");
+  await waitFor("document.querySelector('.view-handover')", 10000);
+  await sleep(500);
+  const drawerHandover = await evaluate(`({
+    ribbon: document.querySelector('.record-ribbon')?.innerText.replace(/\\s+/g,' '),
+    files: [...document.querySelectorAll('.file-row')].map(x=>({kind:x.dataset.export, code:x.querySelector('code')?.innerText})),
+    heading: document.querySelector('.drawing-head h4')?.innerText.replace(/\\s+/g,' '),
+    exportNote: document.querySelector('.package-note')?.innerText || ''
+  })`);
+  check("抽屉礼盒可签核封存并生成 6 类交接文件（DXF/SVG/CMF/CSV/PDF/JSON）", drawerHandover.ribbon.includes("桂盛馨") && drawerHandover.files.length === 6 && drawerHandover.files.some((f) => f.kind === "artwork" && f.code.includes("印刷外观稿")) && drawerHandover.heading.includes("折叠抽屉礼盒"), JSON.stringify(drawerHandover).slice(0, 500));
+  const drawerDir = path.join(DOWNLOADS, "drawer-桂盛馨-kraft");
+  await fs.mkdir(drawerDir, { recursive: true });
+  await browser.setDownloads(drawerDir);
+  const drawerDl = {};
+  for (const [kind, ext] of [["dxf", ".dxf"], ["svg", ".svg"], ["artwork", "印刷外观稿.svg"], ["csv", ".csv"], ["json", ".json"], ["zip", ".zip"]]) {
+    const result = await download(`[data-export="${kind}"]`, drawerDir, (name) => name.endsWith(ext) && !name.endsWith(".crdownload"));
+    drawerDl[kind] = result;
+    check(`下载抽屉礼盒 ${kind.toUpperCase()} 文件`, result.size > 100, `${result.name} (${result.size} bytes)`);
+  }
+  const drawerPdfName = drawerHandover.files.find((f) => f.kind === "pdf").code.replace(/\.pdf$/i, ".pdf");
+  const drawerPdfData = await browser.send("Page.printToPDF", { printBackground: true, preferCSSPageSize: true, displayHeaderFooter: false });
+  const drawerPdfPath = path.join(drawerDir, drawerPdfName);
+  await fs.writeFile(drawerPdfPath, Buffer.from(drawerPdfData.data, "base64"));
+  drawerDl.pdf = { path: drawerPdfPath, size: (await fs.stat(drawerPdfPath)).size, name: drawerPdfName };
+  check("抽屉礼盒 A4 规格书（含 CMF 图、核价单）可生成真实 PDF", drawerDl.pdf.size > 150000, `${drawerDl.pdf.name} (${drawerDl.pdf.size} bytes)`);
+  await fs.writeFile(path.join(drawerDir, "download-manifest.json"), JSON.stringify(drawerDl, null, 2));
+  report.downloads.drawer = drawerDl;
+  report.flows.drawerHandover = drawerHandover;
+  await sleep(3300);
+  await browser.screenshot(path.join(SHOTS, "e2e-v2-drawer-handover.png"));
 
   // ——— 07 非法输入在听需阶段被拦截 ——————————————————————————————
   await reload();

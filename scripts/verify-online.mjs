@@ -38,17 +38,20 @@ try {
       agents: document.querySelectorAll('#agent-board .method-agent').length,
       brand: document.querySelector('#field-brand')?.value,
       product: document.querySelector('#field-product')?.value,
+      structures: document.querySelectorAll('input[name="styleId"]').length,
+      themes: document.querySelectorAll('.theme-option').length,
+      version: document.querySelector('#workspace-version')?.innerText,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       badge: !!document.querySelector('[data-deed-badge]'),
-      cssLoaded: css.backgroundColor !== 'rgba(0, 0, 0, 0)' && document.styleSheets.length >= 2,
+      cssLoaded: css.backgroundColor !== 'rgba(0, 0, 0, 0)' && document.styleSheets.length >= 3,
       moduleLoaded: typeof window.__HEXU_LOADED__ !== 'undefined' || !!document.querySelector('#hero-dieline svg'),
       h1Font: getComputedStyle(document.querySelector('#hero-title')).fontFamily
     };
   })()`);
   report.home = home;
   check("在线 URL 返回并完成浏览器渲染", home.title.includes("盒序") && home.cssLoaded, JSON.stringify(home));
-  check("在线页面已加载 2 个样式表与 ES 模块逻辑", home.cssLoaded && home.hero === 13 && home.agents === 5 && home.view.includes("view-brief"));
-  check("在线初始示例与宿主徽标可识别", home.brand === "山见" && home.product === "雪松香薰蜡烛" && home.badge === true);
+  check("在线页面已加载 3 个样式表、Three.js 本地模块与 v2 应用逻辑", home.cssLoaded && home.hero === 13 && home.agents === 5 && home.view.includes("view-brief") && home.version === "v2.0.0");
+  check("在线初始示例与宿主徽标可识别；出现 2 盒型 / 4 CMF 主题新控件", home.brand === "山见" && home.product === "雪松香薰蜡烛" && home.badge === true && home.structures === 2 && home.themes === 4, JSON.stringify(home));
   check("在线桌面 1440 宽无横向溢出", home.overflow <= 0, `overflow=${home.overflow}`);
   await browser.screenshot(path.join(evidence, "screenshots", "online-live-hero.png"));
 
@@ -59,10 +62,25 @@ try {
     await sleep(110);
   }
   await sleep(350);
+  for (let i = 0; i < 80; i += 1) {
+    if (await browser.evaluate("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'")) break;
+    await sleep(100);
+  }
   const cards = await browser.evaluate(`[...document.querySelectorAll('.candidate-card')].map(c=>({id:c.dataset.candidateCard, selected:c.classList.contains('is-selected'), recommended:c.classList.contains('is-recommended'), text:c.innerText.replace(/\\s+/g,' ')}))`);
   report.cards = cards;
   check("在线实际运行五智能体编排并进入方案决策", cards.length === 3);
   check("在线推荐稳固版并展示 1 否决 / 2 通过状态", cards.find((c) => c.id === "candidate-strong").recommended && cards.find((c) => c.id === "candidate-strong").selected && cards.find((c) => c.id === "candidate-lite").text.includes("2 否决") && cards.find((c) => c.id === "candidate-balanced").text.includes("11 通过"));
+  const onlineV2 = await browser.evaluate(`({
+    three: document.querySelector('#box3d-mount')?.dataset.threeState || '',
+    threeStyle: document.querySelector('#box3d-mount')?.dataset.threeStyle || '',
+    costLines: document.querySelectorAll('.cost-line').length,
+    routes: document.querySelectorAll('.route-card').length,
+    total: document.querySelector('.production-total strong')?.innerText || '',
+    winner: document.querySelector('.route-card.is-winner')?.innerText.replace(/\\s+/g,' ') || '',
+    candidateText: document.querySelector('[data-candidate-card="candidate-strong"]')?.innerText.replace(/\\s+/g,' ') || ''
+  })`);
+  report.v2 = onlineV2;
+  check("在线 v2 真实渲染 Three.js 3D 与综合成本估算", onlineV2.three === "ready" && onlineV2.threeStyle === "RTE" && onlineV2.costLines === 6 && onlineV2.routes === 2 && onlineV2.total === "¥843.78" && onlineV2.winner.includes("数码印刷") && onlineV2.candidateText.includes("综合成本估算"), JSON.stringify(onlineV2));
   await browser.screenshot(path.join(evidence, "screenshots", "online-live-decision.png"));
 
   await browser.evaluate(`(() => { const el=document.querySelector('#approver'); const s=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set; s.call(el,'桂盛馨'); el.dispatchEvent(new Event('input',{bubbles:true})); })()`);
@@ -75,7 +93,7 @@ try {
   await sleep(450);
   const handover = await browser.evaluate(`({view:document.querySelector('#app-view .view')?.className, recordId:document.querySelector('.record-ribbon .mono')?.innerText, files:document.querySelectorAll('.file-row').length, trace:document.querySelectorAll('.trace-item').length})`);
   report.handover = handover;
-  check("在线完成签核并进入工程交接", handover.view.includes("view-handover") && /^HX-/.test(handover.recordId) && handover.files === 5 && handover.trace === 5, JSON.stringify(handover));
+  check("在线完成签核并进入工程交接：6 类文件与 5 条文控轨迹", handover.view.includes("view-handover") && /^HX-/.test(handover.recordId) && handover.files === 6 && handover.trace === 5, JSON.stringify(handover));
   await sleep(3400);
   await browser.screenshot(path.join(evidence, "screenshots", "online-live-handover.png"));
 
@@ -85,10 +103,44 @@ try {
   const onlineBytes = await fs.readFile(dxfPath);
   const localVerification = JSON.parse(await fs.readFile(path.join(evidence, "artifact-verification.json"), "utf8"));
   const base = path.basename(dxfPath);
-  const localHash = localVerification.fileSha256[base];
+  const localHash = localVerification.flows.rte.fileSha256[base];
   const onlineHash = sha256(onlineBytes);
   check("在线下载的 DXF 可打开且与本地验收版本字节级哈希一致", onlineBytes.length > 5000 && onlineHash === localHash, `${base} sha256=${onlineHash}`);
   report.onlineDxf = { name: base, bytes: onlineBytes.length, sha256: onlineHash, localHash };
+
+  // v2 第二结构族也必须在线可用：切抽屉礼盒 + 牛皮卡，真实出三候选、3D 与双件核价。
+  await browser.goto(`${URL_LIVE}?verifyDrawer=${Date.now()}`, 1500);
+  await browser.click('input[name="styleId"][value="drawer"]');
+  await sleep(320);
+  await browser.evaluate(`(() => { const el=document.querySelector('#field-stock'); el.value='kraft'; el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+  await sleep(250);
+  await browser.click('[data-action="run"]');
+  const dStart = Date.now();
+  while (Date.now() - dStart < 15000) {
+    if (await browser.evaluate("!!document.querySelector('.view-decision')")) break;
+    await sleep(110);
+  }
+  for (let i = 0; i < 80; i += 1) {
+    if (await browser.evaluate("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'")) break;
+    await sleep(100);
+  }
+  await sleep(350);
+  const drawerOnline = await browser.evaluate(`({
+    title: document.querySelector('.drawing-head h4')?.innerText.replace(/\\s+/g,' ') || '',
+    cards: document.querySelectorAll('.candidate-card').length,
+    recommended: document.querySelector('.candidate-card.is-recommended')?.dataset.candidateCard || '',
+    selectedText: document.querySelector('.candidate-card.is-selected')?.innerText.replace(/\\s+/g,' ') || '',
+    productionLines: document.querySelectorAll('.cost-line').length,
+    prodText: document.querySelector('[data-testid="production-panel"]')?.innerText.replace(/\\s+/g,' ') || '',
+    three: document.querySelector('#box3d-mount')?.dataset.threeState || '',
+    threeStyle: document.querySelector('#box3d-mount')?.dataset.threeStyle || '',
+    overflow: document.documentElement.scrollWidth - window.innerWidth
+  })`);
+  report.drawer = drawerOnline;
+  check("在线可切换抽屉礼盒 + 牛皮卡：出三候选、推荐稳固、3D=DRW、双件核价", drawerOnline.cards === 3 && drawerOnline.recommended === "candidate-strong" && drawerOnline.title.includes("折叠抽屉礼盒") && drawerOnline.selectedText.includes("牛皮卡纸") && drawerOnline.productionLines === 6 && drawerOnline.prodText.includes("2 副刀模") && drawerOnline.three === "ready" && drawerOnline.threeStyle === "DRW" && drawerOnline.overflow <= 0, JSON.stringify(drawerOnline).slice(0, 700));
+  await browser.evaluate("document.querySelector('.drawing-panel').scrollIntoView()");
+  await sleep(450);
+  await browser.screenshot(path.join(evidence, "screenshots", "online-live-drawer.png"));
 
   const requests = [...new Set(browser.events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => new URL(e.params.request.url).host))];
   report.requestHosts = requests;
