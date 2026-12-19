@@ -1,3 +1,5 @@
+import { printMaterials } from "./print3d.js";
+import {viewDir,boxFrame,fitDistance,aim,canvasSize} from "./framing.js";
 /**
  * v2.2 · 需求页常驻 3D 草模：与 2D 展开图共用同一份实时 candidate/input。
  * 专为高频更新设计：一个 renderer 持久复用，update() 只替换几何与 CMF 材质。
@@ -5,7 +7,7 @@
  */
 import * as THREE from "../vendor/three.module.js";
 import { getArtworkTheme } from "./artwork.js";
-import { hero, emblem, back, side, plain, disposeObject, paperMaterial } from "./box3d.js";
+import { disposeObject } from "./box3d.js";
 
 export function createLiveBox3D(container) {
   if (!container) return null;
@@ -29,7 +31,7 @@ export function createLiveBox3D(container) {
   renderer.toneMappingExposure = 1.02;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 80);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 80);
   scene.add(new THREE.HemisphereLight(0xfff4de, 0x8a806f, 2.1));
   const key = new THREE.DirectionalLight(0xfff0d3, 3.0);
   key.position.set(-2.4, 4, 3.8);
@@ -39,28 +41,21 @@ export function createLiveBox3D(container) {
   const fill = new THREE.DirectionalLight(0xc1d9ff, 0.7);
   fill.position.set(3, 2, -3);
   scene.add(fill);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.ShadowMaterial({ color: 0x2f3328, opacity: 0.2 }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.ShadowMaterial({ color: 0x2f3328, opacity: 0.11 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
   let root = null;
-  let radius = 1.7;
+  let radius = 1.7, framing;
   let center = new THREE.Vector3(0, 0.6, 0);
-  let yaw = -0.53, pitch = 0.1;
+  let yaw = 0, pitch = 0;
   let zoom = 1;
   let dirty = true, disposed = false, visible = true, raf = 0;
   let drag = null;
   container.dataset.live3d = "ready";
 
   function updateCamera() {
-    const dir = new THREE.Vector3(0.54, 0.34, 0.78).normalize();
-    const fov = camera.fov * Math.PI / 180;
-    const dist = radius / Math.sin(fov / 2) * 0.93 / zoom;
-    camera.position.copy(center).addScaledVector(dir, dist);
-    camera.near = Math.max(0.01, dist / 100);
-    camera.far = dist * 20;
-    camera.lookAt(center);
-    camera.updateProjectionMatrix();
+    if(framing) aim(camera,framing.target,fitDistance(framing.size,camera)/zoom);
     if (root) { root.rotation.x = pitch; root.rotation.y = yaw; }
     dirty = true;
   }
@@ -70,43 +65,32 @@ export function createLiveBox3D(container) {
     if (root) { scene.remove(root); disposeObject(root); root = null; }
     const theme = getArtworkTheme(input.artworkTheme, input.stockTone, input.printColors);
     const scale = 0.02;
+    framing=boxFrame(candidate,scale);
     root = new THREE.Group();
-    const paperTint = input.stockTone === "kraft" ? 0xdfb981 : input.printColors === 0 ? 0xffffff : 0xfffaf2;
-    const mats = (w, h, d) => {
-      const list = [
-        paperMaterial(renderer, d, h, (c, W, H) => side(c, W, H, theme, input)),
-        paperMaterial(renderer, d, h, (c, W, H) => side(c, W, H, theme, input)),
-        paperMaterial(renderer, w, d, (c, W, H) => { c.fillStyle = theme.surfaceAlt; c.fillRect(0, 0, W, H); emblem(c, W, H, theme, input); }),
-        paperMaterial(renderer, w, d, (c, W, H) => plain(c, W, H, theme)),
-        paperMaterial(renderer, w, h, (c, W, H) => { c.fillStyle = theme.surface; c.fillRect(0, 0, W, H); hero(c, W, H, theme, input); }),
-        paperMaterial(renderer, w, h, (c, W, H) => { c.fillStyle = theme.paper; c.fillRect(0, 0, W, H); back(c, W, H, theme, input); }),
-      ];
-      list.forEach((m) => m.color.setHex(paperTint));
-      return list;
-    };
+    const print = printMaterials(renderer,candidate,input,()=>{ dirty=true; });
     if (candidate.geometry.style === "DRW") {
       const d = candidate.geometry.derived;
-      const sw = d.sleeveInner.L * scale + 0.018;
-      const sh = d.sleeveInner.H * scale + 0.018;
+      const sw = framing.w;
+      const sh = framing.h;
       const sd = d.sleeveInner.D * scale;
-      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), mats(sw, sh, sd));
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), print.sleeve());
       sleeve.position.y = sh / 2;
       sleeve.castShadow = sleeve.receiveShadow = true;
       root.add(sleeve);
-      // 内托：比外袖更浅的纸色部件，稍微抽出以体现“双件套合”，并随尺寸重算。
+      // 内托：比外袖更浅的纸色部件，闭合时与外袖平齐，并随尺寸重算。
       const tw = d.trayOuter.L * scale - 0.01;
       const th = d.trayOuter.H * scale - 0.022;
       const td = d.trayOuter.W * scale - 0.02;
-      const trayMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(input.stockTone === "kraft" ? "#b88b59" : theme.paper), roughness: 0.88 });
+      const trayMat = print.tray();
       const tray = new THREE.Mesh(new THREE.BoxGeometry(tw, th, td), trayMat);
-      tray.position.set(0, th / 2 + (sh - th) * 0.18, (sd - td) / 2 + Math.min(0.28, td * 0.24));
+      tray.position.set(0, th / 2 + (sh - th) * 0.18, (sd - td) / 2);
       tray.castShadow = tray.receiveShadow = true;
       root.add(tray);
     } else {
       const w = candidate.inside.L * scale;
       const h = candidate.inside.H * scale;
       const d = candidate.inside.W * scale;
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats(w, h, d));
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), print.body());
       mesh.position.y = h / 2;
       mesh.castShadow = mesh.receiveShadow = true;
       root.add(mesh);
@@ -122,6 +106,7 @@ export function createLiveBox3D(container) {
     ground.geometry.dispose();
     ground.geometry = new THREE.CircleGeometry(radius * 2.1, 48);
     updateCamera();
+    renderer.render(scene,camera); dirty=false;
     container.dataset.live3dStyle = candidate.geometry.style;
     container.dataset.live3dTheme = theme.id || input.artworkTheme || "";
     container.dataset.live3dStock = input.stockTone || "white";
@@ -130,13 +115,11 @@ export function createLiveBox3D(container) {
 
   function resize() {
     if (disposed) return;
-    const r = container.getBoundingClientRect();
-    const w = Math.max(140, Math.floor(r.width));
-    const h = Math.max(160, Math.floor(r.height));
+    const [w,h]=canvasSize(container,container.querySelector(".view-tools"));
     renderer.setSize(w, h, true);
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
-    camera.aspect = w / h;
+    camera.aspect = w / h; updateCamera();
     camera.updateProjectionMatrix();
     dirty = true;
   }
@@ -149,7 +132,7 @@ export function createLiveBox3D(container) {
   const onMove = (e) => { if (!drag) return; yaw += (e.clientX - drag.x) * 0.01; pitch = Math.max(-0.25, Math.min(0.55, pitch + (e.clientY - drag.y) * 0.006)); drag.x = e.clientX; drag.y = e.clientY; updateCamera(); };
   const onUp = () => { drag = null; canvas.classList.remove("is-grabbing"); };
   const onWheel = (e) => { e.preventDefault(); zoom = Math.max(0.74, Math.min(1.5, zoom * Math.exp(-e.deltaY * 0.001))); updateCamera(); };
-  const onDouble = () => { yaw = -0.53; pitch = 0.1; zoom = 1; updateCamera(); };
+  const onDouble = () => { yaw = 0; pitch = 0; zoom = 1; updateCamera(); };
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
@@ -164,6 +147,8 @@ export function createLiveBox3D(container) {
   raf = requestAnimationFrame(frame);
   return {
     update,
+    paperSource(){return {camera,root,canvas}},
+    adjust(factor){if(!factor)onDouble();else {zoom=Math.max(.74,Math.min(1.5,zoom*factor));updateCamera()}},
     dispose() {
       if (disposed) return;
       disposed = true;

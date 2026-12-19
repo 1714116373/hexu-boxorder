@@ -100,6 +100,7 @@ export const MATERIAL_LIBRARY = Object.freeze({
   "kraft-400": KRAFT_MATERIALS["400"],
 });
 
+import {GIFTS,giftGeometry} from "./gift.js";
 export const STRUCTURE_LIBRARY = Object.freeze({
   rte: {
     id: "rte",
@@ -119,6 +120,7 @@ export const STRUCTURE_LIBRARY = Object.freeze({
     description: "双件套合结构，外袖可印刷、内托承托产品；仪式感强，适合礼赠与套装。",
     bestFor: "礼赠 / 套装 / 高客单产品",
   },
+  ...GIFTS,
 });
 
 export const STOCK_LIBRARY = Object.freeze({
@@ -244,7 +246,7 @@ export function validateInput(input) {
   ) {
     errors.push(`批量需为 ${SYSTEM_SCOPE.quantity.min}–${SYSTEM_SCOPE.quantity.max} 的整数`);
   }
-  if (!STRUCTURE_LIBRARY[input.styleId]) errors.push("请选择当前支持的盒型模板（反插盒 / 抽屉礼盒）");
+  if (!STRUCTURE_LIBRARY[input.styleId]) errors.push("请选择当前支持的盒型模板");
   if (![0, 1, 2, 4].includes(input.printColors)) errors.push("印刷色数仅支持 0 / 1 / 2 / 4 色");
   if (![1, 2].includes(input.printSides)) errors.push("印刷面数仅支持单面或双面");
   if (!SURFACE_OPTIONS.some((x) => x.id === input.surfaceFinish)) errors.push("请选择有效的表面处理");
@@ -263,7 +265,7 @@ export function generateCandidates(input) {
       W: r2(input.W + tier.allowanceMm),
       H: r2(input.H + tier.allowanceMm),
     };
-    const geometry = input.styleId === "drawer"
+    const geometry = GIFTS[input.styleId] ? giftGeometry(input.styleId,inside,material.caliperMm) : input.styleId === "drawer"
       ? buildDrawerGeometry({ inner: inside, caliper: material.caliperMm })
       : buildGeometry({ inner: inside, caliper: material.caliperMm });
     const structure = STRUCTURE_LIBRARY[input.styleId] || STRUCTURE_LIBRARY.rte;
@@ -515,6 +517,15 @@ export function validateCandidate(input, candidate, cost) {
     )
   );
 
+  if(g.gift){
+    const lid=g.style==="LID",roof=g.style==="GBL";
+    const tabs=g.parts.filter(p=>p.group==="glue");
+    const free=r2(d.L-2*d.tab);
+    checks.push(makeCheck("R06","闭合方式","warn",d.note,"实物试装确认",lid?"打样检查天盖松紧与提盖阻力。":roof?"双提手合拢后用封贴固定，提重前须做撕裂测试。":"两扇盖板在中心对合，运输时需另加封签。"));
+    checks.push(makeCheck("R07","折角粘舌",tabs.length===(lid?8:4)?"pass":"veto",tabs.length+" 片","每个托盘四角均有粘舌","先内折粘舌，再粘前后壁。"));
+    checks.push(makeCheck("R08","粘舌避让",free>.5?"pass":"veto",free+" mm","相对粘舌净距超过 0.5 mm","同一面板两端粘舌不应相互覆盖。"));
+    checks.push(makeCheck("R09","折叠结构",g.parts.length-g.metrics.componentCount===g.creases.length?"pass":"veto",g.creases.length+" 道压痕","每个非根面板对应一道压痕","纸板按压痕顺序折叠，辅料与人工封装另计。"));
+  } else {
   if (isDrawer) {
     const actualSlideL = r2(d.sleeveInner.L - d.trayOuter.L);
     const actualLift = r2(d.sleeveInner.H - d.trayOuter.H);
@@ -612,6 +623,7 @@ export function validateCandidate(input, candidate, cost) {
     );
   }
 
+  }
   const slender = candidate.inside.H > 2.2 * Math.max(candidate.inside.L, candidate.inside.W);
   checks.push(
     makeCheck(

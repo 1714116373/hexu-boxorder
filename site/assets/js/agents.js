@@ -37,7 +37,7 @@ export const AGENTS = Object.freeze([
     name: "结构生成器",
     title: "参数化几何工具",
     en: "STRUCTURE DESIGNER",
-    description: "按模板库（反插盒 / 抽屉礼盒）重新推导三档材质、纸种、余量组合的完整展开几何。",
+    description: "按所选五种盒型中的一种重新推导三档材质、纸种、余量组合的完整展开几何。",
     tools: ["盒型模板库", "参数化几何"],
   },
   {
@@ -69,7 +69,7 @@ export const AGENTS = Object.freeze([
   },
 ]);
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms) => ms>0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
 
 export class PipelineError extends Error {
   constructor(code, title, messages) {

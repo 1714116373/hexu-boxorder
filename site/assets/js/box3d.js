@@ -1,3 +1,5 @@
+import { printMaterials } from "./print3d.js";
+import {viewDir,boxFrame,fitDistance,aim,canvasSize} from "./framing.js";
 /**
  * 盒序 HÉXÙ v2 · 交互式 3D 包装预览（Three.js 本地打包，无 CDN）
  * 按已选方案的真实尺寸比例生成成型外观：RTE 闭合盒 / 抽屉礼盒（外袖 + 半抽出的内托）。
@@ -8,316 +10,7 @@ import * as THREE from "../vendor/three.module.js";
 import { clamp } from "./engine.js";
 import { getArtworkTheme } from "./artwork.js";
 
-const TAU = Math.PI * 2;
-
-function hexA(hex, alpha) {
-  const c = hex.replace("#", "");
-  const r = parseInt(c.slice(0, 2), 16);
-  const g = parseInt(c.slice(2, 4), 16);
-  const b = parseInt(c.slice(4, 6), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
-}
-
-function rng(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-function noise(ctx, w, h, seed) {
-  const rand = rng(seed);
-  ctx.save();
-  for (let i = 0; i < Math.round((w * h) / 950); i += 1) {
-    ctx.fillStyle = rand() > 0.5 ? "rgba(255,255,255,.045)" : "rgba(0,0,0,.035)";
-    const size = 0.6 + rand() * 1.7;
-    ctx.fillRect(rand() * w, rand() * h, size, size);
-  }
-  ctx.restore();
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function wrapChars(ctx, text, maxWidth, maxLines = 3) {
-  const chars = Array.from(String(text || ""));
-  const lines = [];
-  let current = "";
-  for (const ch of chars) {
-    if (current && ctx.measureText(current + ch).width > maxWidth) {
-      lines.push(current);
-      current = ch;
-      if (lines.length === maxLines) break;
-    } else current += ch;
-  }
-  if (current && lines.length < maxLines) lines.push(current);
-  return lines.length ? lines : [String(text || "")];
-}
-
-function spaced(text, gap = "\u2009") {
-  return Array.from(String(text || "")).join(gap);
-}
-
-function pattern(ctx, theme, w, h, role) {
-  if (theme.plain) return;
-  ctx.save();
-  if (role === "hero") {
-    if (theme.pattern === "pine") {
-      ctx.fillStyle = theme.accent;
-      ctx.beginPath(); ctx.arc(w * 0.83, h * 0.245, w * 0.25, 0, TAU); ctx.fill();
-      ctx.strokeStyle = hexA(theme.accent, 0.32); ctx.lineWidth = Math.max(1.2, w * 0.003);
-      ctx.beginPath(); ctx.arc(w * 0.83, h * 0.245, w * 0.32, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = hexA(theme.accent, 0.28); ctx.lineWidth = Math.max(1, w * 0.003);
-      for (let i = 0; i < 3; i += 1) {
-        const cx = w * (0.59 + i * 0.13);
-        ctx.beginPath(); ctx.moveTo(cx - w * 0.075, h); ctx.lineTo(cx, h * (0.66 - i * 0.045)); ctx.lineTo(cx + w * 0.075, h); ctx.stroke();
-      }
-    } else if (theme.pattern === "ripple") {
-      for (let i = 0; i < 7; i += 1) {
-        ctx.strokeStyle = hexA(theme.accent, i === 1 ? 0.84 : 0.3);
-        ctx.lineWidth = Math.max(1.1, w * (i === 1 ? 0.006 : 0.0034));
-        ctx.beginPath(); ctx.arc(w * 0.92, h * 1.03, w * (0.16 + i * 0.092), 0, TAU); ctx.stroke();
-      }
-    } else if (theme.pattern === "grain") {
-      for (let i = 0; i < 8; i += 1) {
-        const x = w * (0.58 + i * 0.051);
-        ctx.strokeStyle = hexA(theme.accent, i % 2 ? 0.26 : 0.55);
-        ctx.lineWidth = Math.max(1, w * 0.004);
-        ctx.beginPath(); ctx.moveTo(x, h * 0.98); ctx.quadraticCurveTo(x - w * 0.06, h * 0.5, x + w * 0.025, h * 0.16); ctx.stroke();
-        ctx.fillStyle = hexA(theme.accent, 0.62);
-        for (let k = 0; k < 3; k += 1) {
-          ctx.save(); ctx.translate(x + w * 0.012, h * (0.34 + k * 0.095)); ctx.rotate(-0.58);
-          ctx.beginPath(); ctx.ellipse(0, 0, w * 0.028, w * 0.011, 0, 0, TAU); ctx.fill(); ctx.restore();
-        }
-      }
-    } else if (theme.pattern === "moon") {
-      ctx.fillStyle = theme.accent;
-      ctx.beginPath(); ctx.arc(w * 0.81, h * 0.245, w * 0.21, 0, TAU); ctx.fill();
-      ctx.fillStyle = theme.surface;
-      ctx.beginPath(); ctx.arc(w * 0.885, h * 0.208, w * 0.185, 0, TAU); ctx.fill();
-      ctx.fillStyle = hexA(theme.light, 0.82);
-      for (const [px, py, rr] of [[0.59, 0.15, 0.007], [0.68, 0.3, 0.005], [0.93, 0.43, 0.009], [0.52, 0.39, 0.004]]) {
-        ctx.beginPath(); ctx.arc(w * px, h * py, w * rr, 0, TAU); ctx.fill();
-      }
-    }
-  } else if (role === "emblem") {
-    ctx.strokeStyle = theme.accent; ctx.lineWidth = Math.max(1.5, w * 0.007);
-    ctx.beginPath(); ctx.arc(w / 2, h * 0.55, Math.min(w, h) * 0.255, 0, TAU); ctx.stroke();
-    ctx.fillStyle = theme.accent; ctx.beginPath(); ctx.arc(w / 2, h * 0.55, Math.min(w, h) * 0.228, 0, TAU); ctx.fill();
-  } else if (role === "back") {
-    ctx.strokeStyle = hexA(theme.ink, 0.23); ctx.lineWidth = Math.max(1, w * 0.004);
-    roundRect(ctx, w * 0.055, h * 0.065, w * 0.89, h * 0.87, w * 0.025); ctx.stroke();
-    ctx.fillStyle = hexA(theme.accent, 0.8); ctx.fillRect(w * 0.085, h * 0.83, w * 0.83, Math.max(1.8, h * 0.007));
-  } else if (role === "side") {
-    ctx.fillStyle = theme.accent; ctx.fillRect(w * 0.2, h * 0.08, w * 0.033, h * 0.84);
-    ctx.fillStyle = hexA(theme.ink, 0.26); ctx.fillRect(w * 0.248, h * 0.08, w * 0.014, h * 0.84);
-  }
-  ctx.restore();
-}
-
-function hero(ctx, w, h, theme, input) {
-  noise(ctx, w, h, 7);
-  pattern(ctx, theme, w, h, "hero");
-  if (theme.plain) return;
-  const brand = String(input.brand || "盒序").slice(0, 24);
-  const name = String(input.productName || "未命名产品").slice(0, 40);
-  const pad = w * 0.105;
-  const brandFs = clamp(w * 0.041, 22, 42);
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = theme.light;
-  ctx.font = `700 ${brandFs}px "Microsoft YaHei","Noto Sans SC",sans-serif`;
-  ctx.fillText(spaced(brand.toUpperCase()), pad, pad + brandFs);
-  ctx.fillStyle = theme.accent;
-  ctx.fillRect(pad, pad + brandFs + w * 0.024, Math.min(w * 0.23, 150), Math.max(4, w * 0.007));
-  const nameFs = clamp(w * 0.088, 32, 84);
-  ctx.font = `700 ${nameFs}px "SimSun","Songti SC","Noto Serif SC",serif`;
-  const lines = wrapChars(ctx, name, w - 2 * pad, 3);
-  const lh = nameFs * 1.16;
-  const bottom = h - pad - nameFs * 0.35;
-  const start = bottom - (lines.length - 1) * lh;
-  lines.forEach((line, i) => ctx.fillText(line, pad, start + i * lh));
-  ctx.globalAlpha = 0.78;
-  ctx.fillStyle = theme.light;
-  ctx.font = `500 ${clamp(w * 0.023, 11, 19)}px "Microsoft YaHei","Noto Sans SC",sans-serif`;
-  ctx.fillText(spaced(theme.micro.split(" · ").slice(-1)[0], "\u200a"), pad, h - pad * 0.53);
-  ctx.globalAlpha = 1;
-}
-
-function emblem(ctx, w, h, theme, input) {
-  noise(ctx, w, h, 19);
-  pattern(ctx, theme, w, h, "emblem");
-  if (theme.plain) return;
-  const brand = String(input.brand || "盒序").slice(0, 24);
-  const glyph = Array.from(brand || input.productName || "盒")[0];
-  const fs = Math.min(w, h) * 0.34;
-  ctx.fillStyle = theme.surfaceAlt;
-  ctx.font = `700 ${fs}px "SimSun","Songti SC","Noto Serif SC",serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(glyph, w * 0.5, h * 0.555);
-}
-
-function back(ctx, w, h, theme, input) {
-  noise(ctx, w, h, 31);
-  pattern(ctx, theme, w, h, "back");
-  if (theme.plain) return;
-  const brand = String(input.brand || "盒序").slice(0, 24);
-  const name = String(input.productName || "未命名产品").slice(0, 40);
-  const pad = w * 0.105;
-  ctx.fillStyle = theme.ink;
-  ctx.font = `700 ${clamp(w * 0.041, 20, 38)}px "Microsoft YaHei","Noto Sans SC",sans-serif`;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(spaced(brand.toUpperCase()), pad, pad * 1.55);
-  const fs = clamp(w * 0.065, 27, 54);
-  ctx.font = `700 ${fs}px "SimSun","Songti SC","Noto Serif SC",serif`;
-  const lines = wrapChars(ctx, name, w - 2 * pad, 3);
-  lines.forEach((line, i) => ctx.fillText(line, pad, h * 0.38 + i * fs * 1.22));
-  ctx.globalAlpha = 0.64;
-  ctx.font = `500 ${clamp(w * 0.021, 11, 17)}px "Microsoft YaHei","Noto Sans SC",sans-serif`;
-  ctx.fillText(spaced(theme.micro.split(" · ").slice(-1)[0], "\u200a"), pad, h * 0.9);
-  ctx.globalAlpha = 1;
-}
-
-function side(ctx, w, h, theme, input) {
-  ctx.fillStyle = theme.side;
-  ctx.fillRect(0, 0, w, h);
-  noise(ctx, w, h, 43);
-  pattern(ctx, theme, w, h, "side");
-  if (theme.plain) return;
-  ctx.save();
-  ctx.translate(w * 0.57, h * 0.52);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = hexA(theme.ink, 0.84);
-  ctx.font = `700 ${clamp(Math.min(w, h) * 0.091, 15, 40)}px "Microsoft YaHei","Noto Sans SC",sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(spaced(String(input.brand || "盒序").toUpperCase(), "\u2009"), 0, 0);
-  ctx.restore();
-}
-
-function plain(ctx, w, h, theme) {
-  ctx.fillStyle = theme.paper;
-  ctx.fillRect(0, 0, w, h);
-  noise(ctx, w, h, 53);
-  if (theme.plain) return;
-  ctx.fillStyle = hexA(theme.accent, 0.55);
-  ctx.fillRect(w * 0.085, h * 0.085, w * 0.06, h * 0.83);
-}
-
-function innerBase(ctx, w, h, theme) {
-  ctx.fillStyle = theme.paper;
-  ctx.fillRect(0, 0, w, h);
-  if (!theme.plain) {
-    ctx.strokeStyle = hexA(theme.surface, 0.28);
-    ctx.lineWidth = Math.max(1.5, w * 0.005);
-    ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, Math.min(w, h) * 0.22, 0, TAU); ctx.stroke();
-  }
-  noise(ctx, w, h, 61);
-}
-
-function innerWall(ctx, w, h, theme) {
-  ctx.fillStyle = theme.accentSoft;
-  ctx.fillRect(0, 0, w, h);
-  noise(ctx, w, h, 67);
-}
-
-function makeTexture(renderer, wMm, hMm, drawFn) {
-  const aspect = Math.max(0.08, wMm / hMm);
-  const width = 1000;
-  const height = Math.round(clamp(width / aspect, 260, 1300));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#f4ecd9";
-  ctx.fillRect(0, 0, width, height);
-  drawFn(ctx, width, height);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  texture.needsUpdate = true;
-  return texture;
-}
-
-function paperMaterial(renderer, wMm, hMm, fn, { inner = false } = {}) {
-  const map = makeTexture(renderer, wMm, hMm, fn);
-  const material = new THREE.MeshStandardMaterial({
-    map, roughness: inner ? 0.82 : 0.76, metalness: 0.015,
-    side: inner ? THREE.DoubleSide : THREE.FrontSide,
-    envMapIntensity: 0.35,
-  });
-  material.userData.ownedTexture = map;
-  return material;
-}
-
-/**
- * 按产品外廓生成“内容物占位体”：不是产品建模，只用于打开后检查装载、间隙与内托关系。
- * 根据常见品名选择中性造型：杯/罐/瓶/蜡烛→圆柱体；皂/茶/巧克力等→圆角感方块。
- */
-function makeContents(input, scale) {
-  const name = String(input.productName || "产品");
-  const group = new THREE.Group();
-  let type = "block";
-  let label = "内容物占位体（方块近似）";
-  if (/杯|马克|保温|随行/.test(name)) {
-    type = "mug"; label = `${name} · 圆柱内容物占位体（含杯把示意）`;
-    const r = Math.max(0.10, input.W * scale * 0.36);
-    const h = Math.max(0.24, input.H * scale * 0.82);
-    const ceramic = new THREE.MeshStandardMaterial({ color: 0xd6cfbd, roughness: 0.68, metalness: 0.02 });
-    const accent = new THREE.MeshStandardMaterial({ color: 0x5a6054, roughness: 0.6, metalness: 0.05 });
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.76, h, 40, 1, false), ceramic);
-    body.position.y = h / 2;
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.88, Math.max(0.01, r * 0.05), 12, 40), accent);
-    rim.rotation.x = Math.PI / 2; rim.position.y = h;
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(r * 0.32, Math.max(0.018, r * 0.075), 14, 28), ceramic);
-    handle.position.set(r * 0.93, h * 0.5, 0); handle.rotation.z = -Math.PI / 2;
-    group.add(body, rim, handle);
-  } else if (/蜡烛|香薰|香水|精油|瓶|罐|精油/.test(name)) {
-    type = "jar"; label = `${name} · 玻璃罐/蜡烛内容物占位体`;
-    const r = Math.max(0.11, Math.min(input.L, input.W) * scale * 0.39);
-    const h = Math.max(0.25, input.H * scale * 0.79);
-    const glass = new THREE.MeshStandardMaterial({ color: 0xb98a59, roughness: 0.24, metalness: 0.06, transparent: true, opacity: 0.9 });
-    const wax = new THREE.MeshStandardMaterial({ color: 0xf1dfb6, roughness: 0.74, metalness: 0 });
-    const cap = new THREE.MeshStandardMaterial({ color: 0x3b3027, roughness: 0.54, metalness: 0.08 });
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 44), glass);
-    body.position.y = h / 2;
-    const waxTop = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.90, r * 0.90, Math.max(0.012, h * 0.025), 40), wax);
-    waxTop.position.y = h * 0.88;
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.93, r * 0.93, Math.max(0.04, h * 0.085), 40), cap);
-    neck.position.y = h + Math.max(0.02, h * 0.04);
-    const wick = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.008, r * 0.025), Math.max(0.008, r * 0.025), Math.max(0.03, h * 0.06), 8), new THREE.MeshStandardMaterial({ color: 0x34261d, roughness: 0.9 }));
-    wick.position.y = h * 0.91;
-    group.add(body, waxTop, neck, wick);
-  } else {
-    label = `${name} · 圆角感方块内容物占位体`;
-    const w = Math.max(0.22, input.L * scale * 0.82);
-    const h = Math.max(0.14, input.H * scale * 0.84);
-    const d = Math.max(0.18, input.W * scale * 0.82);
-    const isChocolate = /巧克力|巧可|可可/.test(name);
-    const isSoap = /皂|洗手/.test(name);
-    const tone = isChocolate ? 0x6b432c : isSoap ? 0xd8c7a3 : 0xcbb594;
-    const bodyMat = new THREE.MeshStandardMaterial({ color: tone, roughness: 0.72, metalness: 0.01 });
-    const topMat = new THREE.MeshStandardMaterial({ color: isChocolate ? 0x54311f : isSoap ? 0xe9ddbd : 0xe0ceb0, roughness: 0.66 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.82, d), bodyMat);
-    body.position.y = h * 0.41;
-    const top = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, h * 0.18, d * 0.94), topMat);
-    top.position.y = h * 0.88;
-    group.add(body, top);
-    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 24), new THREE.LineBasicMaterial({ color: 0x4a3b2d, transparent: true, opacity: 0.22 }));
-    body.add(edge);
-  }
-  group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return { group, label, type };
-}
-
+import {makeContents} from "./contents.js";
 function disposeObject(root) {
   const seenMaterials = new Set();
   const seenGeom = new Set();
@@ -337,7 +30,9 @@ function disposeObject(root) {
  * 在 container 中挂载 3D 视图。返回 { dispose(), reset() }；WebGL 不可用时返回 null，
  * 由应用层回退到等轴测外观示意，不影响任何核心几何/文件导出。
  */
+import {createGift3D} from "./gift3d.js";
 export function createBox3D(container, candidate, input, options = {}) {
+  if(candidate.geometry.gift)return createGift3D(container,candidate,input,"open");
   if (!container || !candidate) return null;
   let renderer;
   try {
@@ -369,26 +64,7 @@ export function createBox3D(container, candidate, input, options = {}) {
   const t = candidate.material.caliperMm;
   const root = new THREE.Group();
   scene.add(root);
-  const paper = theme.paper;
-
-  // Materials: BoxGeometry order is +x, -x, +y, -y, +z, -z.
-  function materialsFor(dims, roles) {
-    const { width, height, depth } = dims;
-    return roles.map((role) => {
-      if (role === "hero") return paperMaterial(renderer, width, height, (c, w, h) => { c.fillStyle = theme.surface; c.fillRect(0, 0, w, h); hero(c, w, h, theme, input); });
-      if (role === "topHero") return paperMaterial(renderer, width, depth, (c, w, h) => { c.fillStyle = theme.surface; c.fillRect(0, 0, w, h); hero(c, w, h, theme, input); });
-      if (role === "back") return paperMaterial(renderer, width, height, (c, w, h) => { c.fillStyle = theme.paper; c.fillRect(0, 0, w, h); back(c, w, h, theme, input); });
-      if (role === "bottomBack") return paperMaterial(renderer, width, depth, (c, w, h) => { c.fillStyle = theme.paper; c.fillRect(0, 0, w, h); back(c, w, h, theme, input); });
-      if (role === "emblem") return paperMaterial(renderer, width, depth, (c, w, h) => { c.fillStyle = theme.surfaceAlt; c.fillRect(0, 0, w, h); emblem(c, w, h, theme, input); });
-      if (role === "side") return paperMaterial(renderer, depth, height, (c, w, h) => side(c, w, h, theme, input));
-      if (role === "bottom") return paperMaterial(renderer, width, depth, (c, w, h) => plain(c, w, h, theme));
-      if (role === "innerBase") return paperMaterial(renderer, width, depth, (c, w, h) => innerBase(c, w, h, theme), { inner: true });
-      if (role === "innerWall") return paperMaterial(renderer, depth, height, (c, w, h) => innerWall(c, w, h, theme), { inner: true });
-      if (role === "open") return new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
-      return paperMaterial(renderer, width, depth, (c, w, h) => plain(c, w, h, theme));
-    });
-  }
-
+  const print = printMaterials(renderer,candidate,input);
   function addEdges(mesh, opacity = 0.26) {
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), new THREE.LineBasicMaterial({ color: 0x2e291f, transparent: true, opacity }));
     mesh.add(edges);
@@ -408,8 +84,7 @@ export function createBox3D(container, candidate, input, options = {}) {
     const tuckD = derived.tuckDepth * scale;
     const openMat = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
     const bodyGeo = new THREE.BoxGeometry(W, H, D);
-    const bodyMats = materialsFor({ width: W, height: H, depth: D }, ["side", "side", "open", "bottom", "hero", "back"]);
-    bodyMats[2] = openMat;
+    const bodyMats = print.body(openMat);
     const box = new THREE.Mesh(bodyGeo, bodyMats);
     box.position.y = bottomY + H / 2;
     box.castShadow = true; box.receiveShadow = true;
@@ -426,7 +101,8 @@ export function createBox3D(container, candidate, input, options = {}) {
 
     // v2.2.2：真实 3D 预览也加入防尘翼（上下各两片，梯形内折在盒口/盒底）。
     // 顶部的在打开上盖后可直接看到；底部的随闭合盒底隐藏，仅保留结构。
-    const dustMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.surfaceAlt), roughness: 0.8, metalness: 0.015, side: THREE.DoubleSide });
+    const dustMat = print.blank(theme.accentSoft);
+    dustMat.side = THREE.DoubleSide;
     function dustGeometry(directionSign) {
       const hw = D / 2, tw = dustTipW / 2, len = dustH, dx = len * directionSign;
       const g = new THREE.BufferGeometry();
@@ -456,8 +132,8 @@ export function createBox3D(container, candidate, input, options = {}) {
     lidPivot.position.set(0, bottomY + H + lidThickness / 2, -D / 2);
     const lidGeo = new THREE.BoxGeometry(W, lidThickness, D);
     const edgeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.accentSoft), roughness: 0.82, metalness: 0.01 });
-    const lidTop = paperMaterial(renderer, W, D, (c, w, h) => { c.fillStyle = theme.surfaceAlt; c.fillRect(0, 0, w, h); emblem(c, w, h, theme, input); });
-    const lidBottom = paperMaterial(renderer, W, D, (c, w, h) => { c.fillStyle = theme.paper; c.fillRect(0, 0, w, h); plain(c, w, h, { ...theme, plain: true }); });
+    const lidTop = print.face("topLid",2);
+    const lidBottom = print.blank(theme.paper);
     const lid = new THREE.Mesh(lidGeo, [edgeMat, edgeMat, lidTop, lidBottom, edgeMat, edgeMat]);
     lid.position.set(0, 0, D / 2);
     lid.castShadow = true; lid.receiveShadow = true;
@@ -467,7 +143,7 @@ export function createBox3D(container, candidate, input, options = {}) {
     const tuckPivot = new THREE.Group();
     // 插舌闭合后垂在正面板内侧（让开内衬壁约一个纸厚）；掀盖时随上盖转出，可从盒口看到。
     tuckPivot.position.set(0, -lidThickness / 2, D - 0.022);
-    const tuckMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.accentSoft), roughness: 0.82, metalness: 0.015 });
+    const tuckMat = print.blank(theme.paper);
     const tuck = new THREE.Mesh(new THREE.BoxGeometry(W - 0.08, tuckD, lidThickness * 0.9), tuckMat);
     tuck.position.y = -tuckD / 2;
     tuck.castShadow = true; tuck.receiveShadow = true;
@@ -488,7 +164,7 @@ export function createBox3D(container, candidate, input, options = {}) {
     const sleeveH = (d.sleeveInner.H + t) * scale;
     const sleeveD = d.sleeveInner.D * scale;
     const sleeveGeo = new THREE.BoxGeometry(sleeveW, sleeveH, sleeveD);
-    const sleeveMats = materialsFor({ width: sleeveW, height: sleeveH, depth: sleeveD }, ["side", "side", "topHero", "bottomBack", "open", "open"]);
+    const sleeveMats = print.sleeve();
     const sleeve = new THREE.Mesh(sleeveGeo, sleeveMats);
     sleeve.position.y = bottomY + sleeveH / 2;
     sleeve.castShadow = true; sleeve.receiveShadow = true;
@@ -500,8 +176,7 @@ export function createBox3D(container, candidate, input, options = {}) {
     const trayH = d.trayOuter.H * scale;
     const trayD = d.trayOuter.W * scale;
     const trayGeo = new THREE.BoxGeometry(trayW, trayH, trayD);
-    const trayMats = materialsFor({ width: trayW, height: trayH, depth: trayD }, ["innerWall", "innerWall", "innerBase", "innerBase", "innerWall", "innerWall"]);
-    trayMats[2] = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    const trayMats = print.tray();
     const tray = new THREE.Mesh(trayGeo, trayMats);
     tray.position.y = bottomY + trayH / 2 + (sleeveH - trayH) * 0.22;
     const closedZ = (sleeveD - trayD) / 2;
@@ -530,16 +205,25 @@ export function createBox3D(container, candidate, input, options = {}) {
   bounds.getSize(size);
   bounds.getCenter(center);
   const radius = Math.max(0.85, size.length() * 0.47);
-  const fov = camera.fov * Math.PI / 180;
-  let zoom = 1;
-  function updateCamera() {
-    const dist = (radius / Math.sin(fov / 2)) * 0.92 / zoom;
-    const dir = new THREE.Vector3(0.52, 0.36, 0.8).normalize();
-    camera.position.copy(center).addScaledVector(dir, dist);
-    camera.near = Math.max(0.01, dist / 100);
-    camera.far = dist * 20;
-    camera.lookAt(center);
-    camera.updateProjectionMatrix();
+  const framing=boxFrame(candidate,scale);
+  const target=new THREE.Vector3();
+  const openedSize=new THREE.Vector3();
+  // 留出翻盖和插舌的运动范围，只在开启时改变取景。
+  let zoom=1, viewOpen=0;
+  function updateCamera(){
+    const travel=isDrawer ? viewOpen : Math.sin(viewOpen*Math.PI/2);
+    const amount=travel*(1.25-.25*travel);
+    target.copy(framing.target).lerp(center,amount);
+    const extra=isDrawer?0:Math.max(0,candidate.geometry.derived.tuckDepth*scale*.35);
+    openedSize.set(size.x,size.y+extra,size.z);
+    const projected=new THREE.Vector3();
+    const across=new THREE.Vector3().crossVectors(camera.up,viewDir).normalize();
+    const vertical=new THREE.Vector3().crossVectors(viewDir,across);
+    const span=v=>Math.abs(v.x)*openedSize.x+Math.abs(v.y)*openedSize.y+Math.abs(v.z)*openedSize.z;
+    projected.set(span(across),span(vertical),span(viewDir));
+    const closed=fitDistance(framing.size,camera);
+    const opened=Math.max(closed,fitDistance(projected,camera,.89));
+    aim(camera,target,(closed+(opened-closed)*amount)/zoom);
   }
   updateCamera();
 
@@ -576,11 +260,11 @@ export function createBox3D(container, candidate, input, options = {}) {
 
   // Custom lightweight turntable controls (pointer/touch + keyboard).
   const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const base = { x: isDrawer ? 0.13 : 0.085, y: isDrawer ? -0.43 : -0.56 };
+  const base = { x: 0, y: 0 };
   let yaw = base.y;
   let pitch = base.x;
   let drag = null;
-  let auto = !prefersReduced;
+  let auto = false;
   let visible = true;
   let disposed = false;
 
@@ -588,7 +272,7 @@ export function createBox3D(container, candidate, input, options = {}) {
   let openAmount = 0;
   // v2.2: 只自动播放一次——打开后停在 100%，不再无限循环；用户可随时收合/继续/暂停。
   const OPEN_DUR = 1.55;
-  let playing = !prefersReduced && (options.autoOpen ?? true);
+  let playing = !prefersReduced && (options.autoOpen ?? false);
   let animTarget = 1;
   let lastOpenPercent = -1;
   const ui = document.createElement("div");
@@ -622,6 +306,7 @@ export function createBox3D(container, candidate, input, options = {}) {
   function setOpenAmount(value) {
     openAmount = clamp(Number(value) || 0, 0, 1);
     applyOpenAmount(openAmount);
+    viewOpen=openAmount;updateCamera();
     syncOpenUI();
     if (!playing) syncPlayUI();
   }
@@ -688,11 +373,7 @@ export function createBox3D(container, candidate, input, options = {}) {
 
   function resize() {
     if (disposed) return;
-    const rect = container.getBoundingClientRect();
-    const w = Math.max(240, Math.floor(rect.width));
-    // 控件独立占据底部工具条，画布只使用上方可用区域，不再让滑杆遮挡模型。
-    const controlsH = Math.ceil(ui.getBoundingClientRect().height || 56);
-    const h = Math.max(190, Math.floor(rect.height - controlsH - 4));
+    const [w,h]=canvasSize(container,ui);
     renderer.setSize(w, h, true);
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
@@ -728,6 +409,7 @@ export function createBox3D(container, candidate, input, options = {}) {
     if (visible) renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
   }
+  renderer.render(scene,camera);
   container.dataset.threeState = "ready";
   container.dataset.threeStyle = candidate.geometry.style;
   container.dataset.threeDetail = isDrawer ? "sleeve+tray+contents" : "body+inner+lid+4dust+topTuck";
@@ -736,6 +418,7 @@ export function createBox3D(container, candidate, input, options = {}) {
 
   return {
     reset,
+    paperSource(){playing=false;syncPlayUI();return {camera,root,canvas,open:openAmount}},
     setOpen: setOpenAmount,
     setPlaying,
     dispose() {
@@ -762,5 +445,4 @@ export function createBox3D(container, candidate, input, options = {}) {
   };
 }
 
-// 供 v2.2 的轻量实时 3D 草图复用同一套 CMF 纹理绘制语言。
-export { hero, emblem, back, side, plain, disposeObject, paperMaterial };
+export { disposeObject };

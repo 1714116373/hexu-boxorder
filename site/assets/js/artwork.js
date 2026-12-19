@@ -166,7 +166,7 @@ function designText(theme, role, b, input) {
     const lines = wrapByChars(name, maxChars);
     const lh = nameFs * 1.18;
     const bottom = y + h - pad;
-    const nameTop = bottom - lines.length * lh;
+    const nameTop = bottom - lines.length * lh - Math.min(1.8, h*.026);
     const parts = [];
     parts.push(text(theme.light, brandFs, x + pad, y + pad + brandFs, brand.toUpperCase(), `${sans} font-weight="700" letter-spacing="${f(brandFs * 0.15)}"`));
     parts.push(`<rect x="${f(x + pad)}" y="${f(y + pad + brandFs + 2.2)}" width="${f(Math.min(15, w * 0.23))}" height="${f(Math.max(0.55, brandFs * 0.22))}" fill="${theme.accent}"/>`);
@@ -198,6 +198,38 @@ function designText(theme, role, b, input) {
   return "";
 }
 
+// Both the printable sheet and the 3D panels use these exact SVG elements.
+export function panelArtwork(part, H, theme, input) {
+  const poly = part.poly.map(([x,y]) => [x,H-y]);
+  const bounds = bboxOf(poly);
+  const role = part.role || (["glue","sleeve-glue"].includes(part.id) ? "glue" : roleFor(part.id));
+  const fill = ({door:theme.surfaceAlt,band:theme.surfaceAlt,grip:theme.accent})[role] || fillForRole(role,theme);
+  const design=part.covered?{...bounds,y:bounds.y+part.covered,h:bounds.h-part.covered}:bounds;
+  let marks = ornament(theme,role,design) + designText(theme,role,design,input);
+  const {x,y,w,h}=bounds;
+  if(!theme.plain && role==="band"){
+    const stripe=Math.min(w,h)*.08;
+    marks=`<rect x="${x+stripe}" y="${y+stripe}" width="${w-2*stripe}" height="${h-2*stripe}" rx="${stripe*.4}" fill="none" stroke="${theme.accent}" stroke-width=".45"/>`;
+    for(let i=0;i<7;i++){
+      const cx=x+w*(.5+(i-3)*.055),cy=y+h/2,r=Math.min(w*.017,h*.15)*(1-.16*Math.abs(i-3));
+      marks+=`<path d="M ${cx} ${cy-r} l ${r} ${r} -${r} ${r} -${r} -${r} Z" fill="${theme.accent}"/>`;
+    }
+  }
+  if(!theme.plain && role==="door"){
+    const cx=x+(part.half>0?0:w),cy=y+h/2,r=Math.min(2*w,h)*.29;
+    marks=Array.from({length:6},(_,i)=>`<circle cx="${cx}" cy="${cy}" r="${r*(1+i*.12)}" fill="${i?'none':theme.accent}" stroke="${theme.accent}" stroke-width=".34" stroke-opacity="${1-i*.13}"/>`).join("");
+    for(let i=0;i<12;i++)marks+=`<ellipse cx="${cx}" cy="${cy-r*.48}" rx="${r*.19}" ry="${r*.44}" transform="rotate(${i*30} ${cx} ${cy})" stroke="${theme.surfaceAlt}" stroke-width=".4" fill="none"/>`;
+    marks+=`<circle cx="${cx}" cy="${cy}" r="${r*.18}" fill="${theme.surfaceAlt}"/>`;
+  }
+  if(part.turn && marks)marks=`<g transform="rotate(${part.turn} ${x+w/2} ${y+h/2})">${marks}</g>`;
+  // The top hinges from the rear wall. Its mark should read from the front.
+  if (role === "emblem" && marks) {
+    const {x,y,w,h} = bounds;
+    marks = `<g transform="rotate(180 ${x+w/2} ${y+h/2})">${marks}</g>`;
+  }
+  return {poly,bounds,role,fill,marks};
+}
+
 /**
  * 主入口：生成可预览、可下载的印刷外观概念稿 SVG。
  * 保留 artwork / dieline-overlay 两个命名图层，方便识别“图案”与“刀模检查层”。
@@ -210,20 +242,17 @@ export function artworkSvgMarkup(geometry, candidate, input) {
   const defs = [];
   const shapes = [];
   for (const part of geometry.parts) {
-    const poly = part.poly.map(([x, y]) => [x, H - y]);
-    const b = bboxOf(poly);
-    const role = part.id === "glue" || part.id === "sleeve-glue" ? "glue" : roleFor(part.id);
+    const {poly,role,fill,marks} = panelArtwork(part,H,theme,input);
     const points = poly.map(([x, y]) => `${f(x)},${f(y)}`).join(" ");
     defs.push(`<clipPath id="ap-${esc(part.id)}"><polygon points="${points}"/></clipPath>`);
     if (role === "glue") {
       shapes.push(`<polygon points="${points}" fill="${paperBase}" opacity=".55" data-role="glue"/>`);
       continue;
     }
-    const fill = fillForRole(role, theme);
     shapes.push(`<g clip-path="url(#ap-${esc(part.id)})" data-part="${esc(part.id)}" data-role="${role}">`);
     shapes.push(`<polygon points="${points}" fill="${fill}"/>`);
-    shapes.push(ornament(theme, role, b));
-    shapes.push(designText(theme, role, b, input) || "");
+    shapes.push(marks);
+    if(part.slot)shapes.push(`<polygon points="${part.slot.map(([u,v])=>u+","+f(H-v)).join(" ")}" fill="#f5f2e9"/>`);
     shapes.push("</g>");
   }
   const cut = geometry.cutSegments.map((s) => `<line x1="${f(s.x1)}" y1="${f(H - s.y1)}" x2="${f(s.x2)}" y2="${f(H - s.y2)}"/>`).join("");

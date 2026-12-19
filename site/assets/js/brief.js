@@ -106,6 +106,75 @@ export const EXAMPLES = Object.freeze([
       styleId: "rte", stockTone: "kraft", printColors: 1, printSides: 1, surfaceFinish: "varnish", artworkTheme: "songyan",
     },
   },
+  {
+    "id": "gift-lift",
+    "label": "天地盖 · 雪松香薰蜡烛",
+    "kicker": "天地盖 / 松烟朱砂",
+    "brief": "为品牌「山见」设计一款「雪松香薰蜡烛」天地盖。产品尺寸 78×60×65 mm，单件毛重 260 g，首批 300 盒，易碎，已有纸托内衬。白卡纸，四色印刷、单面印刷，覆哑膜，松烟朱砂主题。",
+    "fields": {
+      "brand": "山见",
+      "productName": "雪松香薰蜡烛",
+      "L": 78,
+      "W": 60,
+      "H": 65,
+      "weightG": 260,
+      "quantity": 300,
+      "fragile": true,
+      "hasLiner": true,
+      "styleId": "lift",
+      "stockTone": "white",
+      "printColors": 4,
+      "printSides": 1,
+      "surfaceFinish": "matte",
+      "artworkTheme": "songyan"
+    }
+  },
+  {
+    "id": "gift-gate",
+    "label": "双开门礼盒 · 月夜茶礼",
+    "kicker": "双开门礼盒 / 月白夜航",
+    "brief": "为品牌「山见」设计一款「月夜茶礼」双开门礼盒。产品尺寸 112×82×48 mm，单件毛重 150 g，首批 300 盒，不易碎。白卡纸，四色印刷、单面印刷，覆哑膜，月白夜航主题。",
+    "fields": {
+      "brand": "山见",
+      "productName": "月夜茶礼",
+      "L": 112,
+      "W": 82,
+      "H": 48,
+      "weightG": 150,
+      "quantity": 300,
+      "fragile": false,
+      "hasLiner": false,
+      "styleId": "gate",
+      "stockTone": "white",
+      "printColors": 4,
+      "printSides": 1,
+      "surfaceFinish": "matte",
+      "artworkTheme": "yuebai"
+    }
+  },
+  {
+    "id": "gift-gable",
+    "label": "屋顶手提盒 · 麦香曲奇",
+    "kicker": "屋顶手提盒 / 麦穗本味",
+    "brief": "为品牌「山见」设计一款「麦香曲奇」屋顶手提盒。产品尺寸 96×56×68 mm，单件毛重 180 g，首批 300 盒，不易碎。白卡纸，四色印刷、单面印刷，覆哑膜，麦穗本味主题。",
+    "fields": {
+      "brand": "山见",
+      "productName": "麦香曲奇",
+      "L": 96,
+      "W": 56,
+      "H": 68,
+      "weightG": 180,
+      "quantity": 300,
+      "fragile": false,
+      "hasLiner": false,
+      "styleId": "gable",
+      "stockTone": "white",
+      "printColors": 4,
+      "printSides": 1,
+      "surfaceFinish": "matte",
+      "artworkTheme": "maisui"
+    }
+  }
 ]);
 
 function normalizeNumeric(text) {
@@ -210,7 +279,10 @@ export function parseBrief(rawText) {
   }
 
   // v2.1：把盒型、纸张、印刷与 CMF 偏好也从口语里听懂；未提及则保留表单/默认值。
-  if (/抽屉(礼盒|盒)?|抽拉(礼盒|盒)/.test(text)) {
+  if (/天地盖|上下盖/.test(text)) put("styleId","盒型模板","lift","天地盖礼盒");
+  else if (/双开门|双扉|对开盒/.test(text)) put("styleId","盒型模板","gate","双开门礼盒");
+  else if (/屋顶|手提盒|手提礼盒/.test(text)) put("styleId","盒型模板","gable","屋顶手提盒");
+  else if (/抽屉(礼盒|盒)?|抽拉(礼盒|盒)/.test(text)) {
     put("styleId", "盒型模板", "drawer", "折叠抽屉礼盒 DRW");
   } else if (/反插(盒|管式)?|反向插舌|管式插舌|RTE/i.test(text)) {
     put("styleId", "盒型模板", "rte", "反插管式折叠盒 RTE");

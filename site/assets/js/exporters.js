@@ -72,6 +72,7 @@ export function svgMarkup(geometry, options = {}) {
     .map((part) => {
       const fill = part.group === "glue" ? `url(#${hatchId})` : palette.paper;
       const stroke = part.group === "glue" ? palette.glueLine : palette.paperStroke;
+      if(part.slot)return `<path data-part="${part.id}" fill-rule="evenodd" d="M${pointsAttr(part.poly)}Z M${pointsAttr(part.slot)}Z" fill="${fill}" stroke="${stroke}" stroke-width=".18"/>`;
       return `<polygon data-part="${part.id}" points="${pointsAttr(part.poly)}" fill="${fill}" stroke="${stroke}" stroke-width="0.18" />`;
     })
     .join("\n      ");

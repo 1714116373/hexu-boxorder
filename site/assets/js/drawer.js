@@ -19,7 +19,7 @@ import {
 
 export const DRAWER_VERSION = "2.0.0";
 
-function finalizeBlank({ id, name, partsRaw, creasesRaw, derived }) {
+export function finalizeBlank({ id, name, partsRaw, creasesRaw, derived }) {
   // Normalize this blank to its own first-quadrant origin first.
   const xs = partsRaw.flatMap((p) => p.poly.map(([x]) => x));
   const ys = partsRaw.flatMap((p) => p.poly.map(([, y]) => y));

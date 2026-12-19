@@ -1,3 +1,5 @@
+import { printMaterials } from "./print3d.js";
+import {viewDir,boxFrame,fitDistance,aim,canvasSize} from "./framing.js";
 /**
  * v2.2 · 从平面到 3D 的组装演示
  * - RTE：按真实刀模的 13 个部件演示——四壁+粘口折成盒管、四片防尘翼内折、底盖/底插舌合拢、上盖/顶插舌闭合。
@@ -6,7 +8,7 @@
  */
 import * as THREE from "../vendor/three.module.js";
 import { getArtworkTheme } from "./artwork.js";
-import { hero, emblem, disposeObject, paperMaterial } from "./box3d.js";
+import { disposeObject } from "./box3d.js";
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const smooth = (v) => { const x = clamp01(v); return x * x * (3 - 2 * x); };
@@ -21,7 +23,9 @@ const fmtStage = (style, p) => {
   return "先折插舌再合盖 · 成型完成";
 };
 
+import {createGift3D} from "./gift3d.js";
 export function createFold3D(container, candidate, input, options = {}) {
+  if(candidate.geometry.gift)return createGift3D(container,candidate,input,"fold");
   if (!container || !candidate) return null;
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
@@ -31,9 +35,9 @@ export function createFold3D(container, candidate, input, options = {}) {
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", candidate.geometry.style === "DRW" ? "抽屉礼盒双件套合演示" : "反插盒13个刀模部件的详细折叠过程：四壁、粘口、防尘翼、底盖、顶盖与插舌");
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -47,6 +51,7 @@ export function createFold3D(container, candidate, input, options = {}) {
   const theme = getArtworkTheme(input.artworkTheme, input.stockTone, input.printColors);
   const scale = 0.02;
   const t = Math.max(0.011, candidate.material.caliperMm * scale * 0.48);
+  const print = printMaterials(renderer,candidate,input,()=>{dirty=true;});
   const colorMat = (color, rough = 0.78) => new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: rough, metalness: 0.015 });
   function edges(mesh, opacity = 0.24) {
     const line = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 26), new THREE.LineBasicMaterial({ color: 0x3a3025, transparent: true, opacity }));
@@ -62,9 +67,9 @@ export function createFold3D(container, candidate, input, options = {}) {
     const dustTip = derived.dustTipWidth * scale;
     const tuckLen = derived.tuckDepth * scale;
     const glueW = derived.glueWidth * scale;
-    const wallMat = colorMat(theme.side || theme.surfaceAlt);
-    const frontMat = paperMaterial(renderer, w * 100, h * 100, (c, W, H) => { c.fillStyle = theme.surface; c.fillRect(0, 0, W, H); hero(c, W, H, theme, input); });
-    frontMat.roughness = 0.78;
+    const inside = print.blank(theme.paper);
+    const panel = id => [inside,inside,inside,inside,print.face(id),inside];
+    const frontMat = panel("front");
     const solidPanel = (geometry, material, x, y, z = 0) => {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(x, y, z);
@@ -77,17 +82,17 @@ export function createFold3D(container, candidate, input, options = {}) {
     const front = solidPanel(new THREE.BoxGeometry(w, h, t), frontMat, 0, h / 2, 0);
     root.add(front);
     const leftPivot = new THREE.Group(); leftPivot.position.set(w / 2, 0, 0); root.add(leftPivot);
-    leftPivot.add(solidPanel(new THREE.BoxGeometry(d, h, t), wallMat, d / 2, h / 2, 0));
+    leftPivot.add(solidPanel(new THREE.BoxGeometry(d, h, t), panel("left"), d / 2, h / 2, 0));
     const backPivot = new THREE.Group(); backPivot.position.set(d, 0, 0); leftPivot.add(backPivot);
-    backPivot.add(solidPanel(new THREE.BoxGeometry(w, h, t), colorMat(theme.surface), w / 2, h / 2, 0));
+    backPivot.add(solidPanel(new THREE.BoxGeometry(w, h, t), panel("back"), w / 2, h / 2, 0));
     const rightPivot = new THREE.Group(); rightPivot.position.set(w, 0, 0); backPivot.add(rightPivot);
-    rightPivot.add(solidPanel(new THREE.BoxGeometry(d, h, t), wallMat, d / 2, h / 2, 0));
+    rightPivot.add(solidPanel(new THREE.BoxGeometry(d, h, t), panel("right"), d / 2, h / 2, 0));
     const gluePivot = new THREE.Group(); gluePivot.position.set(d, 0, 0); rightPivot.add(gluePivot);
     // 粘口在盒内比正面纸壁退后略多于一个纸厚，贴合但不与正面板互相穿插。
     gluePivot.add(solidPanel(new THREE.BoxGeometry(glueW, h, t), colorMat(theme.accentSoft, 0.84), glueW / 2, h / 2, -t * 1.05));
 
     // —— 四片防尘翼：真实梯形轮廓，始终连在左/右侧板上，从展开起就在画面里。 ——
-    const wingMat = colorMat(theme.surfaceAlt, 0.8);
+    const wingMat = print.blank(theme.accentSoft);
     wingMat.side = THREE.DoubleSide;
     const wingGeometry = (sign) => {
       const shape = new THREE.Shape();
@@ -116,14 +121,14 @@ export function createFold3D(container, candidate, input, options = {}) {
 
     // —— 底盖与底插舌：展开时是正面下方的连续纸舌，之后绕底棱翻到盒底、插舌再上折。 ——
     const bottomLidPivot = new THREE.Group(); root.add(bottomLidPivot);
-    bottomLidPivot.add(solidPanel(new THREE.BoxGeometry(w, d, t), colorMat(theme.paper), 0, -d / 2, 0));
+    bottomLidPivot.add(solidPanel(new THREE.BoxGeometry(w, d, t), inside, 0, -d / 2, 0));
     const bottomTuckPivot = new THREE.Group(); bottomTuckPivot.position.set(0, -d + t * 1.15, 0); bottomLidPivot.add(bottomTuckPivot);
-    bottomTuckPivot.add(solidPanel(new THREE.BoxGeometry(w - 0.10, tuckLen, t), colorMat(theme.accentSoft, 0.82), 0, -tuckLen / 2, 0));
+    bottomTuckPivot.add(solidPanel(new THREE.BoxGeometry(w - 0.10, tuckLen, t), inside, 0, -tuckLen / 2, 0));
 
     // —— 上盖与顶插舌：连在背面顶棱，展开时与背面共面向上伸出；盒管围合后从上方盖下。 ——
-    const lidMat = paperMaterial(renderer, w * 100, d * 100, (c, W, H) => { c.fillStyle = theme.surfaceAlt; c.fillRect(0, 0, W, H); emblem(c, W, H, theme, input); });
-    const lidEdgeMat = colorMat(theme.accentSoft, 0.82);
-    const lidInsideMat = colorMat(theme.paper);
+    const lidMat = print.face("topLid");
+    const lidEdgeMat = inside;
+    const lidInsideMat = inside;
     const lidPivot = new THREE.Group(); lidPivot.position.set(w / 2, h, 0); backPivot.add(lidPivot);
     const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(w, d, t), [lidEdgeMat, lidEdgeMat, lidEdgeMat, lidEdgeMat, lidMat, lidInsideMat]);
     lidMesh.position.set(0, d / 2, 0);
@@ -131,7 +136,7 @@ export function createFold3D(container, candidate, input, options = {}) {
     lidPivot.add(lidMesh);
     // 顶插舌先随上盖预折，合盖后落在正面板「内侧」：中心比正面内表面再退入约 1.6 个纸厚，厚度完全在盒内。
     const topTuckPivot = new THREE.Group(); topTuckPivot.position.set(0, d - t * 1.6, -t * 1.05); lidPivot.add(topTuckPivot);
-    topTuckPivot.add(solidPanel(new THREE.BoxGeometry(w - 0.10, tuckLen, t), colorMat(theme.accentSoft, 0.82), 0, tuckLen / 2, 0));
+    topTuckPivot.add(solidPanel(new THREE.BoxGeometry(w - 0.10, tuckLen, t), inside, 0, tuckLen / 2, 0));
 
     function applyMotion(p) {
       const wallP = smooth(p / 0.34);
@@ -167,13 +172,10 @@ export function createFold3D(container, candidate, input, options = {}) {
   } else {
     // 抽屉礼盒：先看到外袖与浅色内托是两个分离部件，再把内托沿 Z 轴推入外袖。
     const d = candidate.geometry.derived;
-    const sw = (d.sleeveInner.L + candidate.material.caliperMm) * scale + 0.012;
-    const sh = (d.sleeveInner.H + candidate.material.caliperMm) * scale + 0.012;
+    const sw = (d.sleeveInner.L + candidate.material.caliperMm) * scale;
+    const sh = (d.sleeveInner.H + candidate.material.caliperMm) * scale;
     const sd = d.sleeveInner.D * scale;
-    const sleeveMats = [];
-    const topHero = paperMaterial(renderer, sw * 100, sd * 100, (c, W, H) => { c.fillStyle = theme.surface; c.fillRect(0, 0, W, H); hero(c, W, H, theme, input); });
-    const openMat = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
-    for (let i = 0; i < 6; i += 1) sleeveMats.push(i === 2 ? topHero : (i === 4 || i === 5) ? openMat : colorMat(i === 3 ? theme.paper : theme.surface));
+    const sleeveMats = print.sleeve();
     const sleeve = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), sleeveMats);
     sleeve.position.y = sh / 2;
     sleeve.castShadow = sleeve.receiveShadow = true; edges(sleeve);
@@ -181,8 +183,7 @@ export function createFold3D(container, candidate, input, options = {}) {
     const tw = d.trayOuter.L * scale - 0.012;
     const th = d.trayOuter.H * scale - 0.022;
     const td = d.trayOuter.W * scale - 0.022;
-    const trayMat = colorMat(theme.paper, 0.88);
-    trayMat.color.offsetHSL(0, -0.04, 0.06);
+    const trayMat = print.tray();
     const tray = new THREE.Mesh(new THREE.BoxGeometry(tw, th, td), trayMat);
     tray.position.y = th / 2 + (sh - th) * 0.2;
     tray.castShadow = tray.receiveShadow = true; edges(tray, 0.18);
@@ -195,45 +196,94 @@ export function createFold3D(container, candidate, input, options = {}) {
     };
   }
 
-  // 相机同时容纳展开平面、半折和完全成型。
-  function boundsAt(p) { apply(p); root.updateMatrixWorld(true); return new THREE.Box3().setFromObject(root); }
-  const radiusOf = (b) => { const s = new THREE.Vector3(); b.getSize(s); return Math.max(0.62, s.length() * 0.42); };
-  const samples = style === "RTE" ? [0, 0.16, 0.34, 0.46, 0.58, 0.70, 0.82, 0.90, 0.96, 1] : [0, 1];
-  const snapshots = samples.map((p) => {
-    const b = boundsAt(p), c = new THREE.Vector3(); b.getCenter(c);
-    return { p, r: radiusOf(b), center: c };
+  // 预计算镜头坐标下的运动包络，围合之后只推近一次。
+  const dir = viewDir;
+  const framing=boxFrame(candidate,scale,true);
+  const right = new THREE.Vector3().crossVectors(camera.up, dir).normalize();
+  const up = new THREE.Vector3().crossVectors(dir, right);
+  const wide = new THREE.Box3(), bounds = new THREE.Box3();
+  const frames=[];
+  const point = new THREE.Vector3(), projected = new THREE.Vector3();
+  const panels = [];
+  root.traverse(obj => {
+    if (!obj.isMesh) return;
+    obj.geometry.computeBoundingBox();
+    panels.push(obj);
   });
-  const bounds = snapshots.reduce((all, item, i) => i === 0 ? boundsAt(item.p) : all.union(boundsAt(item.p)), new THREE.Box3());
-  const r0 = snapshots[0].r, r1 = snapshots[snapshots.length - 1].r;
-  const size = new THREE.Vector3(), center = new THREE.Vector3();
-  bounds.getSize(size); bounds.getCenter(center);
-  const radius = Math.max(...snapshots.map((s) => s.r));
-  const viewRadii = snapshots.map((s, i) => s.r * (i === 0 ? 1.10 : i === snapshots.length - 1 ? 1.32 : 1.28));
-  let viewRadius = viewRadii[0];
-  const viewCenter = snapshots[0].center.clone();
-  function setView(p) {
-    let i = 0;
-    while (i < snapshots.length - 2 && p > snapshots[i + 1].p) i += 1;
-    const a = snapshots[i], b = snapshots[i + 1];
-    const t = smooth((p - a.p) / Math.max(1e-6, b.p - a.p));
-    viewRadius = viewRadii[i] + (viewRadii[i + 1] - viewRadii[i]) * t;
-    viewCenter.copy(a.center).lerp(b.center, t);
+  for (let i=0; i<=100; i++) {
+    const frameBounds=new THREE.Box3();frames.push(frameBounds);
+    apply(i/100);
+    root.updateMatrixWorld(true);
+    for (const mesh of panels) {
+      const {min, max} = mesh.geometry.boundingBox;
+      for(let j=0; j<8; j++) {
+        point.set(j&1 ? max.x:min.x,j&2 ? max.y:min.y,j&4 ? max.z:min.z);
+        point.applyMatrix4(mesh.matrixWorld);
+        bounds.expandByPoint(point);
+        point.sub(root.position);
+        projected.set(point.dot(right),point.dot(up),point.dot(dir));
+        wide.expandByPoint(projected);
+        frameBounds.expandByPoint(projected);
+      }
+    }
   }
-  const dir = new THREE.Vector3(0.55, 0.49, 0.77).normalize();
-  function updateCamera() {
-    const fov = camera.fov * Math.PI / 180;
-    const dist = viewRadius / Math.sin(fov / 2) * 0.92;
-    camera.position.copy(viewCenter).addScaledVector(dir, dist);
-    camera.near = Math.max(0.01, dist / 100); camera.far = dist * 20;
-    camera.lookAt(viewCenter); camera.updateProjectionMatrix();
+  const center = bounds.getCenter(new THREE.Vector3());
+  const radius = bounds.getSize(new THREE.Vector3()).length() * 0.5;
+  function shot(box) {
+    const c = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const target = right.clone().multiplyScalar(c.x).addScaledVector(up,c.y).addScaledVector(dir,c.z);
+    return {target,size};
   }
+  const startShot=shot(wide);
+  const viewCenter=new THREE.Vector3();
+  const blend=p=>style==="DRW"?smooth(p):smooth((p-.12)/.44);
+  function targetAt(p){
+    const c=startShot.target.clone().lerp(framing.target,blend(p));
+    if(style==="RTE") c.y+=framing.d*.48*smooth((p-.42)/.23)*(1-smooth((p-.79)/.19));
+    return c;
+  }
+  let current=0;
+  function setView(p){
+    current=p;
+    viewCenter.copy(targetAt(p)).add(root.position);
+  }
+  // 单调的距离曲线：为后续每一片纸翼留足空间，合盖后回到统一成品机位。
+  const distances=[];
+  function buildPath(){
+    const end=fitDistance(framing.size,camera);
+    const tan=Math.tan(camera.fov*Math.PI/360);
+    let required=end;
+    const raw=[];
+    for(let i=100;i>=0;i--){
+      const c=targetAt(i/100);
+      const b=frames[i], x=c.dot(right), y=c.dot(up);
+      const extent=Math.max(Math.max(x-b.min.x,b.max.x-x)/camera.aspect,y-b.min.y,b.max.y-y);
+      required=Math.max(required,b.max.z-c.dot(dir)+extent/(.90*tan));
+      raw[i]=required;
+    }
+    for(let i=0;i<=100;i++){
+      let d=end;
+      for(let j=0;j<100;j++){
+        const width=Math.min(26,100-j);
+        d+=(raw[j]-raw[j+1])*(1-smooth((i-j)/width));
+      }
+      distances[i]=d;
+    }
+  }
+  function updateCamera(){
+    const pos=current*100,i=Math.min(99,Math.floor(pos));
+    aim(camera,viewCenter,distances[i]+(distances[i+1]-distances[i])*(pos-i));
+  }
+  buildPath();
+  apply(0);
   setView(0);
   updateCamera();
   const hemi = new THREE.HemisphereLight(0xfff5e2, 0x83796b, 1.95); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xfff0d7, 3.1);
   key.position.copy(center).add(new THREE.Vector3(-radius * 1.9, radius * 3.1, radius * 2.6));
   key.target.position.copy(center);
-  key.castShadow = true; key.shadow.mapSize.set(1536, 1536);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
   key.shadow.camera.left = -radius * 2.3; key.shadow.camera.right = radius * 2.3;
   key.shadow.camera.top = radius * 2.3; key.shadow.camera.bottom = -radius * 2.3;
   key.shadow.camera.near = 0.1; key.shadow.camera.far = radius * 12;
@@ -247,18 +297,20 @@ export function createFold3D(container, candidate, input, options = {}) {
   const shouldAuto = !prefersReduced && (options.autoPlay ?? true);
   let autoStarted = false;
   let playing = false;
-  const DUR = style === "DRW" ? 3.0 : 6.2;
+  const DUR = style === "DRW" ? 3.2 : 7.5;
   let disposed = false, visible = true, dirty = true, raf = 0, last = 0;
   const ui = document.createElement("div");
   ui.className = "box3d-controls fold3d-controls";
-  ui.innerHTML = `<span class="box3d-content-tag fold-stage-label"></span><div class="box3d-controls-row"><button type="button" class="box3d-play fold-play" aria-label="播放、暂停或重播折叠演示"></button><label class="box3d-open-label"><span>${style === "DRW" ? "套合" : "折叠"}</span><input type="range" class="box3d-open-range fold-range" min="0" max="100" step="1" value="0" aria-label="折叠或套合进度" /></label><span class="box3d-open-value fold-value">0%</span></div>`;
+  ui.innerHTML = `<span class="box3d-content-tag fold-stage-label"></span><div class="box3d-controls-row"><button type="button" class="box3d-play fold-play" aria-label="播放、暂停或重播折叠演示"></button><label class="box3d-open-label"><span>${style === "DRW" ? "套合" : "折叠"}</span><input type="range" class="box3d-open-range fold-range" min="0" max="100" step="0.1" value="0" aria-label="折叠或套合进度" /></label><span class="box3d-open-value fold-value">0%</span></div>`;
   container.append(ui);
   const playBtn = ui.querySelector(".fold-play"), range = ui.querySelector(".fold-range"), value = ui.querySelector(".fold-value"), stageLabel = ui.querySelector(".fold-stage-label");
   function syncUI() {
     const pct = Math.round(progress * 100);
-    range.value = String(pct); range.style.setProperty("--open-pct", `${pct}%`); value.textContent = `${pct}%`;
-    stageLabel.textContent = `${style === "DRW" ? "双件套合" : "折叠过程"} · ${fmtStage(style, progress)}`;
-    playBtn.textContent = playing ? "⏸ 暂停" : progress >= 0.999 ? (style === "DRW" ? "↻ 重播套合" : "↻ 重播折叠") : progress <= 0 ? "▶ 播放折叠" : "▶ 继续折叠";
+    range.value = (progress*100).toFixed(1); range.style.setProperty("--open-pct", `${pct}%`); if(value.textContent!==pct+"%") value.textContent = `${pct}%`;
+    const label = `${style === "DRW" ? "双件套合" : "折叠过程"} · ${fmtStage(style, progress)}`;
+    if(stageLabel.textContent!==label)stageLabel.textContent=label;
+    const buttonText = playing ? "⏸ 暂停" : progress >= 0.999 ? (style === "DRW" ? "↻ 重播套合" : "↻ 重播折叠") : progress <= 0 ? "▶ 播放折叠" : "▶ 继续折叠";
+    if(playBtn.textContent!==buttonText)playBtn.textContent=buttonText;
     container.dataset.foldPercent = String(pct);
     container.dataset.foldStage = fmtStage(style, progress);
     container.dataset.foldPlaying = String(playing);
@@ -269,20 +321,18 @@ export function createFold3D(container, candidate, input, options = {}) {
     progress = clamp01(next); apply(progress);
     setView(progress); updateCamera(); syncUI();
   }
-  function togglePlay() { if (playing) playing = false; else { if (progress >= 0.999) progress = 0; playing = true; } syncUI(); }
+  function togglePlay() { last=0; if (playing) playing = false; else { if (progress >= 0.999) setProgress(0); playing = true; } syncUI(); }
   range.addEventListener("input", () => { playing = false; setProgress(Number(range.value) / 100); container.dataset.userInteracted = "true"; });
   playBtn.addEventListener("click", (event) => { event.stopPropagation(); togglePlay(); });
   function resize() {
     if (disposed) return;
-    const rect = container.getBoundingClientRect();
-    const w = Math.max(240, Math.floor(rect.width));
-    const controlsH = Math.ceil(ui.getBoundingClientRect().height || 56);
-    const h = Math.max(190, Math.floor(rect.height - controlsH - 4));
+    const [w,h]=canvasSize(container,ui);
     renderer.setSize(w, h, true); canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
-    camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
+    camera.aspect = w / h; buildPath(); updateCamera(); dirty = true;
   }
   const ro = new ResizeObserver(resize); ro.observe(container); resize();
   const io = new IntersectionObserver((entries) => {
+    last=0;
     visible = entries.some((e) => e.isIntersecting);
     if (visible) {
       dirty = true;
@@ -295,8 +345,9 @@ export function createFold3D(container, candidate, input, options = {}) {
   }); io.observe(container);
   function frame(tm) {
     if (disposed) return;
-    const dt = Math.min(0.05, (tm - last) / 1000 || 0.016); last = tm;
-    if (playing) {
+    const dt = last ? Math.min(1/30, (tm-last)/1000) : 0;
+    last = visible && playing && !document.hidden ? tm : 0;
+    if (playing && last) {
       progress = Math.min(1, progress + dt / DUR);
       if (progress >= 1) playing = false;
       apply(progress); setView(progress); updateCamera(); syncUI();
@@ -308,10 +359,12 @@ export function createFold3D(container, candidate, input, options = {}) {
   container.dataset.foldParts = style === "RTE" ? "13" : "14";
   container.dataset.foldDetail = style === "RTE" ? "walls+glue+2lid+2tuck+4dust" : "sleeve+tray-assembly-only";
   setProgress(0);
+  renderer.render(scene,camera);
   raf = requestAnimationFrame(frame);
   return {
+    paperSource(){playing=false;syncUI();return {camera,root,canvas,progress}},
     setProgress,
-    replay() { progress = 0; playing = !prefersReduced; syncUI(); },
+    replay() { last=0; playing = !prefersReduced; setProgress(0); },
     dispose() {
       if (disposed) return;
       disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();

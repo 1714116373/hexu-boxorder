@@ -1,3 +1,5 @@
+import {createGift3D} from "./gift3d.js";
+import { paperTransition } from "./unfold.js";
 /**
  * 盒序 HÉXÙ · 前端交互与视图
  * 原生 ES Modules，无构建步骤、无第三方运行时、无云端请求。
@@ -499,7 +501,7 @@ function briefTemplate() {
     </div>
     ${errorBox}
     <div class="brief-submit-row">
-      <p class="scope-line"><strong>本版适用边界</strong>　单件毛重 1–1000 g；L 30–240、W 20–160、H 25–300 mm；支持 RTE 反插盒与抽屉礼盒（双件套），仍是打样讨论稿，不替代工厂承重、跌落与合规测试。</p>
+      <p class="scope-line"><strong>本版适用边界</strong>　单件毛重 1–1000 g；L 30–240、W 20–160、H 25–300 mm；支持五种盒型，仍是打样讨论稿，不替代工厂承重、跌落与合规测试。</p>
       <button class="btn btn-primary btn-large" type="button" data-action="run">启动协同设计 ${ICON.arrow}</button>
     </div>
   </div>`;
@@ -891,7 +893,7 @@ function mountActivePreview() {
   if (state.previewMode === "fold") {
     const mount = $("#fold3d-mount");
     if (!mount) return;
-    try { fold3dController = createFold3D(mount, c, state.run.input, { autoPlay: true }); }
+    try { fold3dController = createFold3D(mount, c, state.run.input, { autoPlay: false }); }
     catch (error) { mount.dataset.foldState = "error"; mount.dataset.foldError = String(error.message || error); fold3dController = null; }
     if (!fold3dController) mount.innerHTML = `<div class="three-fallback">${isometricSvg(c, state.run.input, "FoldFallback")}<p>当前浏览器未启用 WebGL，已回退为成型示意；折叠演示需要 WebGL。</p></div>`;
     return;
@@ -906,7 +908,7 @@ function mountActivePreview() {
     box3dController = null;
   }
   if (!box3dController) {
-    const fallback = c.geometry.style === "DRW"
+    const fallback = c.geometry.gift || c.geometry.style === "DRW"
       ? artworkSvgMarkup(c.geometry, c, state.run.input)
       : isometricSvg(c, state.run.input, "Fallback");
     mount.innerHTML = `<div class="three-fallback">${fallback}<p>当前浏览器未启用 WebGL，已回退为平面外观示意；几何、核价与文件导出不受影响。</p></div>`;
@@ -925,6 +927,7 @@ function previewModeClass() {
 function previewCaptionMarkup() {
   if (state.previewMode === "fold") {
     const style = state.run?.candidates.find((c) => c.id === state.selectedId)?.geometry.style || state.run?.candidates?.[0]?.geometry.style;
+    if(["LID","GAT","GBL"].includes(style))return '<span class="caption-note">沿压痕组装 · 可拖动进度条</span>';
     return style === "DRW"
       ? `<span class="legend-item"><i class="legend-dot three"></i>双件套合演示</span><span class="legend-item">外袖 + 内托 · 可暂停/拖进度</span><span class="legend-item">自动只播一次</span><span class="caption-note">抽屉礼盒演示内托推入外袖的装配关系；不是折盒机运动学。</span>`
       : `<span class="legend-item"><i class="legend-dot three"></i>从平面到 3D · 13部件</span><span class="legend-item">四壁+粘口 / 4片防尘翼 / 上下盖 / 上下插舌</span><span class="legend-item">可暂停/拖进度</span><span class="caption-note">四壁与粘口折成盒管 → 底防尘翼内折、底插舌相对底盖预折 → 底盖带着插舌合拢 → 顶防尘翼内折、顶插舌相对上盖预折 → 上盖带着插舌合拢 → 盒子落桌成型。插舌先折、盖板后合，按真实刀模部件铰接；非完整糊盒机运动学。</span>`;
@@ -1240,7 +1243,7 @@ function buildPrintDoc(record, run, c) {
   });
   const artwork = artworkSvgMarkup(c.geometry, c, input);
   const isDrawer = c.geometry.style === "DRW";
-  const keyTech = isDrawer
+  const keyTech = c.geometry.gift ? c.geometry.derived.note : isDrawer
     ? `套合总间隙 ${fmt(c.geometry.derived.slideClearanceTotal, 1)} mm（单侧约 ${fmt(c.geometry.derived.slidePerSide, 2)}）；折角粘舌 ${fmt(c.geometry.derived.cornerTabDepth, 1)}；内托壁高 ${fmt(c.geometry.derived.trayWallHeight, 1)} mm`
     : `粘口 ${fmt(c.geometry.derived.glueWidth, 2)}；插舌深 ${fmt(c.geometry.derived.tuckDepth, 2)}；防尘翼 ${fmt(c.geometry.derived.dustHeight, 2)} mm`;
   const layoutText = plan?.multi
@@ -1456,18 +1459,19 @@ async function handleExport(kind) {
    ———————————————————————————————————————————————————————————————— */
 
 function renderView({ preserveRefine = false } = {}) {
+  stopPaperMove();
   const refine = $("#refine-panel");
   if (refine && !preserveRefine) state.refineOpen = refine.open;
   disposeBox3D();
   disposeBrief3D();
   disposeFold3D();
   let html;
-  if (state.view === "brief") html = workspaceBriefTemplate();
+  if (state.view === "brief") html = studioTemplate();
   else if (state.view === "processing") html = processingTemplate();
   else if (state.view === "proposals" || state.view === "decision") html = decisionTemplate(state.view);
   else html = handoverTemplate();
   appView.innerHTML = html;
-  if (state.view === "brief") { updateBriefLivePreview(); mountBriefLive3D(); }
+  if (state.view === "brief") { liveRun=null; mountedMode=""; refreshDesk(); }
   if (state.view === "handover") renderPrintRoot();
   else $("#print-root").innerHTML = "";
   if ((state.view === "proposals" || state.view === "decision" || state.view === "handover") && state.previewMode !== "dieline" && state.previewMode !== "artwork") mountActivePreview();
@@ -1507,7 +1511,7 @@ function fillFromText({ announce = true } = {}) {
   state.briefText = $("#brief-text")?.value ?? state.briefText;
   const parsed = parseBrief(state.briefText);
   if (!parsed.recognized.length) {
-    toast("没有识别出可用字段，请换一种说法，或展开「精修参数」直接填写。", "warn");
+    toast("没有识别出可用字段，请换一种说法，或在左侧面板直接填写。", "warn");
     state.parsed = parsed;
     updateListenerHint();
     return false;
@@ -1824,8 +1828,8 @@ function bindEvents() {
   $("#new-design-btn").addEventListener("click", () => {
     resetToBlank();
     scrollToStudio(true);
-    setTimeout(() => $("#brief-text")?.focus({ preventScroll: true }), 520);
-    toast("已新建空白设计。也可以在示例卡片里一键载入。");
+    setTimeout(() => $("#samples")?.focus({ preventScroll: true }), 520);
+    toast("已新建空白设计。也可以在案例列表里一键载入。");
   });
   const recordsDialog = $("#records-dialog");
   $("#records-toggle")?.addEventListener("click", () => {
@@ -1895,7 +1899,7 @@ function bindEvents() {
       if (sel) sel.value = tone;
       renderView();
       renderChrome();
-      scheduleBriefPreview();
+      refreshDesk();
     } else if (action === "set-quantity") {
       const qty = Number(actionEl.dataset.value);
       state.form.quantity = qty;
@@ -1908,7 +1912,7 @@ function bindEvents() {
       $$(".example-card").forEach((card) => card.classList.remove("is-active"));
       state.errors = [];
       updateListenerHint();
-      scheduleBriefPreview();
+      refreshDesk();
     } else if (action === "dismiss-onboarding") {
       dismissOnboarding();
     } else if (action === "select-candidate") {
@@ -1955,7 +1959,7 @@ function bindEvents() {
       state.errors = [];
       $$(".example-card").forEach((card) => card.classList.remove("is-active"));
       updateListenerHint();
-      scheduleBriefPreview();
+      refreshDesk();
       return;
     }
     if (el.dataset && el.dataset.field) {
@@ -1973,7 +1977,7 @@ function bindEvents() {
           const min = Number(range.min), max = Number(range.max);
           range.value = String(Math.min(max, Math.max(min, Number(el.value))));
         }
-        scheduleBriefPreview();
+        refreshDesk();
       }
       return;
     }
@@ -2012,11 +2016,8 @@ function bindEvents() {
       state.errors = [];
       $$(".example-card").forEach((card) => card.classList.remove("is-active"));
       updateListenerHint();
-      if (["L", "W", "H", "weightG", "quantity"].includes(field)) scheduleBriefPreview();
-      if (["styleId", "stockTone", "printColors", "printSides", "surfaceFinish", "artworkTheme"].includes(field)) {
-        renderView();
-        renderChrome();
-      }
+      if (["L", "W", "H", "weightG", "quantity"].includes(field)) refreshDesk();
+      
       return;
     }
     if (el.id === "approver-role") state.approverRole = el.value;
@@ -2038,11 +2039,187 @@ function bindEvents() {
 }
 
 function init() {
-  mountHeroShowcase();
+  bindDesk();
   bindEvents();
   state.parsed = parseBrief(state.briefText);
   renderAll();
-  showOnboardingIfFirstVisit();
+
 }
+
+let studioMode="live", chosenTier="", liveRun=null, liveSeq=0, liveTimer, mountedMode="", expanded=false;
+function styleTiles(id){
+ const paths={
+ rte:"M10 11 24 5 38 10 24 17Z M10 11V29L24 36 38 29V10 M24 17V36 M16 14 29 7",
+ drawer:"M4 12 19 5 37 11 21 19Z M4 12V24L21 31V19 M37 11V20 M21 19 29 23 44 15 37 12 M29 23V34L44 26V15 M21 31 29 34 M34 26 39 23",
+ lift:"M6 10 22 3 42 10 26 17Z M6 10V15L26 22 42 15V10 M26 17V22 M8 21 25 27 40 21V30L25 37 8 30Z M25 27V37",
+ gate:"M10 18 25 11 39 17 24 25Z M10 18V29L24 36 39 28V17 M24 25V36 M10 18 5 9 20 2 25 11 M24 25 30 13 45 5 39 17",
+ gable:"M7 17 17 9 35 4 42 14V30L24 36 7 30Z M7 17 24 23 42 14 M24 23 35 9 17 14 7 17 M17 14V9 M35 4V9 M24 23V36 M22 10 30 8"
+ };
+ return `<div class="shape-picker" role="group" aria-label="选择盒型">${Object.values(STRUCTURE_LIBRARY).map(s=>`<button type="button" title="${s.tagline}" data-shape="${s.id}" aria-label="${s.shortName}" aria-pressed="${id===s.id}"><svg aria-hidden="true" viewBox="0 0 48 40"><path d="${paths[s.id]}"/></svg>${({gate:"双开门",gable:"手提盒",drawer:"抽屉盒"})[s.id]||s.shortName}</button>`).join("")}</div>`;
+}
+function studioTemplate(){
+ const f=state.form;
+ const opt=(key,label,arr)=>`<label>${label}<select data-field="${key}">${arr.map(([v,n])=>`<option value="${esc(v)}" ${String(f[key])===String(v)?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+ const row=(key,label,unit="mm")=>{
+ const {min,max}=SYSTEM_SCOPE[key]||{min:1,max:1000};
+ return `<label class="xr"><span>${label}</span><input type="range" data-range-for="${key}" min="${min}" max="${max}" value="${esc(f[key])}" aria-label="${label}滑块"><input type="number" data-field="${key}" min="${min}" max="${max}" value="${esc(f[key])}" aria-label="${label}"><small>${unit}</small></label>`;
+ };
+ return `<div class="desk">
+ <aside class="params">
+ <div class="xhead"><h3>产品参数</h3><button id="describe">一句话填写 ↗</button></div>
+ <select aria-label="加载案例" id="samples"><option value="">从案例载入…</option>${EXAMPLES.map(e=>`<option value="${e.id}" ${state.activeExample===e.id?"selected":""}>${esc(e.label)}</option>`).join("")}</select>
+ <div class="xpair"><label>品牌<input data-field="brand" maxlength="24" value="${esc(f.brand)}"></label><label>产品名称<input data-field="productName" maxlength="40" value="${esc(f.productName)}"></label></div>
+ ${row("L","正面宽")}${row("W","进深")}${row("H","高度")}${row("weightG","重量","g")}
+ <div class="xchecks">${[["fragile","易碎品"],["hasLiner","已有缓冲内衬"]].map(([k,n])=>`<label><input type="checkbox" data-field="${k}" ${f[k]?"checked":""}>${n}</label>`).join("")}</div>
+ <hr><h3>盒型与材质</h3>
+ ${styleTiles(f.styleId)}
+ <div class="shape-note"><span id="shapeHint">${STRUCTURE_LIBRARY[f.styleId]?.tagline||""}</span>${opt("stockTone","纸张",Object.values(STOCK_LIBRARY).map(s=>[s.id,s.shortName]))}</div>
+ <div class="themes">${Object.values(ARTWORK_THEMES).map(t=>`<button data-theme-id="${t.id}" aria-pressed="${f.artworkTheme===t.id}"><i style="background:linear-gradient(115deg,${t.surface} 67%,${t.accent} 67%)"></i>${t.name}</button>`).join("")}</div>
+ <details ${expanded?"open":""} id="craft"><summary>印刷与表面处理</summary>
+ ${opt("printColors","色数",PRINT_COLOR_OPTIONS.map(o=>[o.value,o.label]))}${opt("printSides","印刷面",[[1,"单面"],[2,"双面"]])}${opt("surfaceFinish","表面",SURFACE_OPTIONS.map(o=>[o.id,o.name]))}</details>
+ </aside>
+ <section class="stage">
+ <div class="xtabs">${[["live","3D 成品"],["open","开盒"],["net","展开图"],["fold","折叠演示"],["art","印刷稿"]].map(([k,n])=>`<button data-xmode="${k}" aria-pressed="${studioMode===k}">${n}</button>`).join("")}</div>
+ <div id="model"></div><div class="xcaption"><strong id="measure"></strong><span id="gestures"></span></div>
+ </section>
+ <aside class="results"><div class="xhead"><h3>方案与报价</h3><span>● 本地估算</span></div>
+ <label class="xqty">生产数量<input type="number" min="1" max="50000" data-field="quantity" value="${esc(f.quantity)}">盒</label>
+ <div id="offers"></div>
+ <button id="confirmPlan" disabled>确认方案并核价 →</button>
+ </aside>
+ <dialog id="describeBox"><div class="xhead"><h3>描述你的产品</h3><button id="dismiss">关闭 ×</button></div><textarea id="brief-text" rows="5" placeholder="例如：玻璃杯，80×80×120 mm，350 g，500 盒">${esc(state.lastEdited==="form"?"":state.briefText)}</textarea><div id="listener-hint">${listenerHintMarkup()}</div><div class="xhead"><button data-action="voice-brief" id="voice-brief-btn"><span id="voice-label">语音输入</span></button><button data-action="parse-brief">应用到参数 →</button></div></dialog></div>`;
+}
+function refreshDesk(){
+ if(state.view!=="brief")return;
+ clearTimeout(liveTimer);
+ const seq=++liveSeq;
+ $("#confirmPlan").disabled=true;
+ const compute=async()=>{
+ try{
+ const run=await runPipeline({text:"",form:{...state.form},delayMs:0});
+ if(seq!==liveSeq||state.view!=="brief")return;
+ liveRun=run;drawDesk();
+ }catch(e){
+ if(seq!==liveSeq||state.view!=="brief")return;
+ liveRun=null;$("#offers").innerHTML='<p class="issue">'+esc(e.messages?.join?.(" ")||e.message)+'</p>';
+ clearStage();$("#measure").textContent="请检查输入参数";$("#gestures").textContent="";
+ }
+ };if(!liveRun)compute();else liveTimer=setTimeout(compute,45);
+}
+function clearStage(){
+ stopPaperMove();
+ disposeBrief3D();disposeBox3D();disposeFold3D();mountedMode="";
+ if($("#model"))$("#model").replaceChildren();
+}
+function currentPlan(){
+ return liveRun.candidates.find(c=>c.tierId===chosenTier)||liveRun.candidates.find(c=>c.id===liveRun.recommendedId)||liveRun.candidates[0];
+}
+function drawDesk(){
+ stopPaperMove();
+ if(!liveRun||state.view!=="brief")return;
+ const c=currentPlan(),input=liveRun.input,p=c.production,v=c.validation;
+ const issue=v.checks.find(x=>x.status==="veto")||v.checks.find(x=>x.status==="warn");
+ $("#offers").innerHTML=`<div class="xquote"><small>预计单价 / 盒</small><strong>${p?.feasible?money(p.unitTotalCny,3):"—"}</strong><span>合计估算　${p?.feasible?money(p.totalCny):"无法排版"}</span></div>
+ <h4>选择方案</h4>${liveRun.candidates.map(x=>`<button data-tier="${x.tierId}" aria-pressed="${c===x}"><span><b>${esc(x.tierName)}</b> ${x.recommended?"<em>推荐</em>":""}<small>${x.material.gsm} g/m² · 余量 +${fmt(x.allowanceMm)} mm</small></span><b>${x.validation.decision==="veto"?"受限":x.production?.feasible?money(x.production.unitTotalCny,3):"—"}</b></button>`).join("")}
+ <div class="xreason"><b>${v.decision==="veto"?"需调整设计":issue?"需确认风险":"✓ 结构校验通过"}</b><p>${esc(issue?.message||c.recommendationReason||c.tagline)}</p></div>`;
+ $("#confirmPlan").disabled=false;
+ $("#confirmPlan").textContent=v.decision==="veto"?"查看限制与其他方案 →":"查看核价与签核 →";
+ $("#measure").textContent="盒内尺寸　"+["L","W","H"].map(k=>fmt(c.inside[k])).join(" × ")+" mm";
+ $("#gestures").textContent=({live:"拖动旋转 · 滚轮缩放 · 双击复位",open:"拖动开合滑杆查看内部",net:"实线裁切 · 虚线折叠",art:"印刷外观示意",fold:"点击播放或拖动进度条"})[studioMode];
+ const m=$("#model");
+ if(c.geometry.gift||brief3dController?.gift||mountedMode!=="live"||studioMode!=="live")clearStage();
+ mountedMode=studioMode;
+ if(studioMode==="net"){m.innerHTML=svgMarkup(c.geometry,{input,candidate:c,includeLabels:true,standalone:false,palette:SVG_PALETTE,idSuffix:"Desk"});return}
+ if(studioMode==="art"){m.innerHTML=artworkSvgMarkup(c.geometry,c,input);return}
+ try{
+ if(studioMode==="live"){
+ if(!brief3dController){m.innerHTML='<div class="brief-live3d-mount" id="brief-live-3d"></div>';brief3dController=c.geometry.gift?createGift3D(m.firstChild,c,input,"live"):createLiveBox3D(m.firstChild);
+ m.firstChild.insertAdjacentHTML("beforeend",'<div class="view-tools"><button data-zoom="0.87" aria-label="缩小">−</button><button data-zoom="0">重置视角</button><button data-zoom="1.15" aria-label="放大">＋</button></div>')}
+ brief3dController.update?.(c,input);
+ }else if(studioMode==="open"){
+ m.innerHTML='<div class="three-mount" id="box3d-mount"></div>';box3dController=createBox3D(m.firstChild,c,input,{autoOpen:false});if(!box3dController)throw Error();
+ }else{
+ m.innerHTML='<div class="fold-mount" id="fold3d-mount"></div>';fold3dController=createFold3D(m.firstChild,c,input,{autoPlay:false});if(!fold3dController)throw Error();
+ }
+ }catch(e){console.warn(e);clearStage();m.innerHTML=c.geometry.gift?artworkSvgMarkup(c.geometry,c,input):isometricSvg(c,input,"Desk");$("#gestures").textContent="3D 不可用，当前显示静态示意图"}
+}
+let paperMove=null;
+function stopPaperMove(){
+ if(!paperMove)return;
+ paperMove.abort();
+ paperMove=null;
+ const m=$("#model");
+ if(m){
+   m.querySelectorAll(".unfold-layer,.held-sheet").forEach(el=>el.remove());
+   if(m.firstElementChild)m.firstElementChild.style.visibility="";
+   m.removeAttribute("aria-busy");
+ }
+}
+async function switchPreview(button){
+ const next=button.dataset.xmode;
+ if(button.getAttribute("aria-pressed")==="true")return;
+ stopPaperMove();
+ const m=$("#model"),previous=mountedMode;
+ const flat=v=>v==="net"||v==="art";
+ const reverse=flat(previous);
+ const mode=reverse?next:previous, sheet=reverse?previous:next;
+ $$("[data-xmode]").forEach(t=>t.setAttribute("aria-pressed",t===button));
+ studioMode=next;
+ if(!liveRun||!previous||flat(previous)===flat(next)||matchMedia("(prefers-reduced-motion: reduce)").matches){
+   drawDesk();return;
+ }
+ const c=currentPlan(),input=liveRun.input;
+ const art=artworkSvgMarkup(c.geometry,c,input);
+ const output=sheet==="art"?art:svgMarkup(c.geometry,{input,candidate:c,includeLabels:true,standalone:false,palette:SVG_PALETTE,idSuffix:"Desk"});
+ let held;
+ if(reverse){
+   held=m.querySelector("svg");
+   drawDesk();
+   if(mode==="fold")fold3dController?.setProgress(1);
+   if(held){held.classList.add("held-sheet");m.firstElementChild.style.visibility="hidden";m.append(held)}
+ }
+ const controller=mode==="live"?brief3dController:mode==="fold"?fold3dController:box3dController;
+ if(!controller){held?.remove();drawDesk();return}
+ const token=new AbortController();
+ paperMove=token;
+ m.setAttribute("aria-busy","true");
+ $("#gestures").textContent=reverse?"沿压痕折回成品":"沿压痕展开纸盒";
+ try{
+   await paperTransition({mount:m,candidate:c,mode,flat:sheet,source:controller.paperSource(),art,output,reverse,signal:token.signal});
+ }catch(error){console.warn("纸板展开过渡不可用",error)}
+ if(token.signal.aborted||!m.isConnected)return;
+ paperMove=null;
+ held?.remove();
+ m.removeAttribute("aria-busy");
+ if(!reverse)drawDesk();
+ else{
+   if(m.firstElementChild)m.firstElementChild.style.visibility="";
+   $("#gestures").textContent=({live:"拖动旋转 · 滚轮缩放 · 双击复位",open:"拖动开合滑杆查看内部",fold:"点击重播或拖动进度条"})[mode];
+ }
+}
+function bindDesk(){
+ appView.addEventListener("click",e=>{
+ if(state.view!=="brief")return;
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="describe")$("#describeBox").showModal();
+ if(b.id==="dismiss")$("#describeBox").close();
+ if(b.dataset.xmode)switchPreview(b);
+ if(b.dataset.zoom)brief3dController?.adjust(Number(b.dataset.zoom));
+ if(b.dataset.tier){chosenTier=b.dataset.tier;drawDesk()}
+ if(b.dataset.shape){
+   state.form.styleId=b.dataset.shape;state.lastEdited="form";state.runDirty=true;
+   $("#samples").value="";$("#shapeHint").textContent=STRUCTURE_LIBRARY[b.dataset.shape].tagline;
+   $$("[data-shape]").forEach(t=>t.setAttribute("aria-pressed",t===b));refreshDesk();
+ }
+ if(b.dataset.themeId){state.form.artworkTheme=b.dataset.themeId;state.lastEdited="form";state.runDirty=true;$$("[data-theme-id]").forEach(t=>t.setAttribute("aria-pressed",t===b));refreshDesk()}
+ if(b.id==="confirmPlan"&&liveRun&&!b.disabled){
+ state.run=liveRun;state.selectedId=currentPlan().id;state.runDirty=false;state.approval=null;state.ackWarnings=false;state.signoffError="";state.previewMode="dieline";state.view=currentPlan().validation.decision==="veto"?"proposals":"decision";renderAll();scrollToStudio(false);
+ }
+ });
+ appView.addEventListener("input",e=>{if(e.target.dataset.field||e.target.dataset.rangeFor){$("#samples").value="";refreshDesk()}});
+ appView.addEventListener("change",e=>{if(e.target.id==="samples"&&e.target.value){chosenTier="";studioMode="live";loadExample(e.target.value)}else if(e.target.dataset.field)refreshDesk()});
+ appView.addEventListener("toggle",e=>{if(e.target.id==="craft")expanded=e.target.open},true);
+}
+
 
 init();
