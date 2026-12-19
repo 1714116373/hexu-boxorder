@@ -1,5 +1,5 @@
 {
-    "verifiedAt":  "2026-12-19T07:32:34.7192071Z",
+    "verifiedAt":  "2026-12-19T08:52:53.3521474Z",
     "provider":  "GitHub",
     "repository":  "1714116373/hexu-boxorder",
     "url":  "https://github.com/1714116373/hexu-boxorder",
@@ -8,6 +8,34 @@
     "defaultBranch":  "main",
     "accountLogin":  "1714116373",
     "commits":  [
+                    {
+                        "sha":  "860e9f57e0e83b5bb9c45f995870923c6b31d541",
+                        "short":  "860e9f57e0",
+                        "message":  "chore: 发布 v2.2 在线版本并归档90条E2E与16条在线验收",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-19T08:52:39Z"
+                    },
+                    {
+                        "sha":  "3bf723faffa853285d7bbdf919de621457751a2e",
+                        "short":  "3bf723faff",
+                        "message":  "feat: 盒序 v2.2 按8条使用反馈修复——单次动画、2D+3D同步、折叠过程与可回退流程",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-19T08:51:00Z"
+                    },
+                    {
+                        "sha":  "1c9a327afe7b6731e97368e78d8a4f0d39c3cc20",
+                        "short":  "1c9a327afe",
+                        "message":  "docs: 添加 v2.1 改版说明 PDF（给老师的两轮反馈回应）",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-19T07:47:29Z"
+                    },
+                    {
+                        "sha":  "7136c2efa91a7b8183eb5d49eedbba173a47e8d9",
+                        "short":  "7136c2efa9",
+                        "message":  "docs: 记录 v2.1 GitHub 远端验收",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-19T07:32:41Z"
+                    },
                     {
                         "sha":  "503898ae98b4151061bd9d54d62ecaa77f689ab4",
                         "short":  "503898ae98",
@@ -100,7 +128,7 @@
                         "date":  "2026-12-18T10:39:23Z"
                     }
                 ],
-    "commitCount":  13,
+    "commitCount":  17,
     "rootEntries":  [
                         ".gitignore",
                         "CHANGELOG.md",
@@ -125,9 +153,11 @@
                       "drawer.js",
                       "engine.js",
                       "exporters.js",
+                      "fold3d.js",
                       "help.js",
+                      "live3d.js",
                       "rules.js",
                       "zip.js"
                   ],
-    "note":  "v2.1 verified through GitHub REST API after pushing local feature+release trees. GitHub-recreated commit SHAs differ because API author timestamps differ; trees and contents match local commits. Final evidence-bookkeeping commit follows separately. Token stays outside repo."
+    "note":  "v2.2 verified through GitHub REST API after pushing local feature+release trees. GitHub-recreated commit SHAs differ because API author timestamps differ; trees and contents match local commits. Token stays outside repo."
 }
