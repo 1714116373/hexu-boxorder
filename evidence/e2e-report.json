@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-19T09:37:34.770Z",
+  "startedAt": "2026-12-19T09:44:26.528Z",
   "baseUrl": "http://127.0.0.1:4173/",
   "checks": [
     {
@@ -140,7 +140,7 @@
     {
       "name": "看方案页默认进入「折叠过程」：13个真实刀模部件开始折起，进入视口才自动播放一次，工具条不遮模型",
       "status": "pass",
-      "detail": "{\"kind\":\"RTE\",\"parts\":\"13\",\"detail\":\"walls+glue+2lid+2tuck+4dust\",\"pct\":12,\"playing\":\"true\",\"stage\":\"四壁折起 · 粘口内折\",\"controlsOutside\":true}"
+      "detail": "{\"kind\":\"RTE\",\"parts\":\"13\",\"detail\":\"walls+glue+2lid+2tuck+4dust\",\"pct\":11,\"playing\":\"true\",\"stage\":\"四壁折起 · 粘口内折\",\"controlsOutside\":true}"
     },
     {
       "name": "折叠演示可暂停/拖动进度：停到35%并显示「四壁折起 · 粘口内折」阶段",
@@ -230,7 +230,7 @@
     {
       "name": "签核后进入工程交接并生成封存记录号",
       "status": "pass",
-      "detail": "{\"recordId\":\"HX-20261219-173807-33BE\",\"heading\":\"文件可以交给下一位了。\"}"
+      "detail": "{\"recordId\":\"HX-20261219-174459-C3A1\",\"heading\":\"文件可以交给下一位了。\"}"
     },
     {
       "name": "封存记录显示签核人桂盛馨",
@@ -245,7 +245,7 @@
     {
       "name": "第五个工具「版本封存」完成轨迹，共 5 条",
       "status": "pass",
-      "detail": "05 版本封存 版本与文件助手 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-173807-33BE。 已交付"
+      "detail": "05 版本封存 版本与文件助手 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-174459-C3A1。 已交付"
     },
     {
       "name": "交付不是死路：交接页提供「返回做决定 / 重新选择」与「修改需求」，签核记录保留",
@@ -300,12 +300,12 @@
     {
       "name": "打印版规格书可生成真实 PDF",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1640648 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1639672 bytes)"
     },
     {
       "name": "刷新页面后签核记录从 localStorage 恢复",
       "status": "pass",
-      "detail": " HX-20261219-173807-33BE 山见 · 雪松香薰蜡烛 反插管式折叠盒 · 稳固版 · 400 g/m² 白卡纸 · 内尺寸 81×55×85 mm · 300 只 桂桂盛馨设计主理人 · 2026/12/19 17:38 SHA-256b34e323bad0a…1bb8 "
+      "detail": " HX-20261219-174459-C3A1 山见 · 雪松香薰蜡烛 反插管式折叠盒 · 稳固版 · 400 g/m² 白卡纸 · 内尺寸 81×55×85 mm · 300 只 桂桂盛馨设计主理人 · 2026/12/19 17:44 SHA-256b34e323bad0a…1bb8 "
     },
     {
       "name": "记录列表可回下载历史 JSON",
@@ -330,12 +330,12 @@
     {
       "name": "勾选确认后由赵淞以工程复核人签核",
       "status": "pass",
-      "detail": "签核记录 HX-20261219-173821-D739 签核人 赵淞 工程复核人 封存时间 2026/12/19 17:38 SHA-256 设计指纹 baa0fc9882dc853548…fa5987"
+      "detail": "签核记录 HX-20261219-174512-66CF 签核人 赵淞 工程复核人 封存时间 2026/12/19 17:45 SHA-256 设计指纹 baa0fc9882dc853548…fa5987"
     },
     {
       "name": "警示确认后版本封存助手完成签核",
       "status": "pass",
-      "detail": "05 版本封存 版本与文件助手 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-173821-D739。 已交付"
+      "detail": "05 版本封存 版本与文件助手 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-174512-66CF。 已交付"
     },
     {
       "name": "打印规格书使用表单作为依据，不展示过期旧简报",
@@ -395,7 +395,7 @@
     {
       "name": "抽屉礼盒可签核封存并生成 6 类交接文件（DXF/SVG/CMF/CSV/PDF/JSON）",
       "status": "pass",
-      "detail": "{\"ribbon\":\"签核记录 HX-20261219-173839-3006 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 17:38 SHA-256 设计指纹 6c124980f8201013dd…4fbf08\",\"files\":[{\"kind\":\"dxf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.dxf\"},{\"kind\":\"svg\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg\"},{\"kind\":\"artwork\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg\"},{\"kind\":\"csv\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv\"},{\"kind\":\"pdf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf\"},{\"kind\":\"json\",\"code\":"
+      "detail": "{\"ribbon\":\"签核记录 HX-20261219-174531-74E0 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 17:45 SHA-256 设计指纹 6c124980f8201013dd…4fbf08\",\"files\":[{\"kind\":\"dxf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.dxf\"},{\"kind\":\"svg\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg\"},{\"kind\":\"artwork\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg\"},{\"kind\":\"csv\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv\"},{\"kind\":\"pdf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf\"},{\"kind\":\"json\",\"code\":"
     },
     {
       "name": "下载抽屉礼盒 DXF 文件",
@@ -430,7 +430,7 @@
     {
       "name": "抽屉礼盒 A4 规格书（含 CMF 图、核价单）可生成真实 PDF",
       "status": "pass",
-      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf (1622746 bytes)"
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf (1623003 bytes)"
     },
     {
       "name": "空表单直接运行时给出字段级错误而不是崩溃",
@@ -487,14 +487,14 @@
       },
       "pdf": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf",
-        "size": 1640648,
+        "size": 1639672,
         "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf"
       }
     },
     "historyJson": {
-      "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\history\\HEXU_HX-20261219-173807-33BE_雪松香薰蜡烛.json",
+      "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\history\\HEXU_HX-20261219-174459-C3A1_雪松香薰蜡烛.json",
       "size": 49091,
-      "name": "HEXU_HX-20261219-173807-33BE_雪松香薰蜡烛.json"
+      "name": "HEXU_HX-20261219-174459-C3A1_雪松香薰蜡烛.json"
     },
     "drawer": {
       "dxf": {
@@ -529,7 +529,7 @@
       },
       "pdf": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf",
-        "size": 1622746,
+        "size": 1623003,
         "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf"
       }
     }
@@ -714,7 +714,7 @@
       "kind": "RTE",
       "parts": "13",
       "detail": "walls+glue+2lid+2tuck+4dust",
-      "pct": 12,
+      "pct": 11,
       "playing": "true",
       "stage": "四壁折起 · 粘口内折",
       "controlsOutside": true
@@ -750,7 +750,7 @@
       "title": "雪松香薰蜡烛 · 盒序 HÉXÙ",
       "heading": "文件可以交给下一位了。",
       "signer": "桂盛馨 设计主理人",
-      "recordId": "HX-20261219-173807-33BE",
+      "recordId": "HX-20261219-174459-C3A1",
       "files": [
         {
           "kind": "dxf",
@@ -784,7 +784,7 @@
         }
       ],
       "traceCount": 5,
-      "lastTrace": "05 版本封存 版本与文件助手 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-173807-33BE。 已交付",
+      "lastTrace": "05 版本封存 版本与文件助手 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-174459-C3A1。 已交付",
       "backDecision": true,
       "backBrief": true,
       "historyRows": 1,
@@ -800,9 +800,9 @@
       ]
     },
     "warningHandover": {
-      "recordId": "HX-20261219-173821-D739",
-      "ribbon": "签核记录 HX-20261219-173821-D739 签核人 赵淞 工程复核人 封存时间 2026/12/19 17:38 SHA-256 设计指纹 baa0fc9882dc853548…fa5987",
-      "traceLast": "05 版本封存 版本与文件助手 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-173821-D739。 已交付",
+      "recordId": "HX-20261219-174512-66CF",
+      "ribbon": "签核记录 HX-20261219-174512-66CF 签核人 赵淞 工程复核人 封存时间 2026/12/19 17:45 SHA-256 设计指纹 baa0fc9882dc853548…fa5987",
+      "traceLast": "05 版本封存 版本与文件助手 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-174512-66CF。 已交付",
       "historyRows": 2,
       "printBrief": "原始简报 / ORIGINAL BRIEF（以结构化表单为计算依据，未以自然语言简报作为输入）"
     },
@@ -860,7 +860,7 @@
       "overflow": 0
     },
     "drawerHandover": {
-      "ribbon": "签核记录 HX-20261219-173839-3006 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 17:38 SHA-256 设计指纹 6c124980f8201013dd…4fbf08",
+      "ribbon": "签核记录 HX-20261219-174531-74E0 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 17:45 SHA-256 设计指纹 6c124980f8201013dd…4fbf08",
       "files": [
         {
           "kind": "dxf",
@@ -906,7 +906,7 @@
   },
   "externalRequests": [],
   "runtimeErrors": [],
-  "finishedAt": "2026-12-19T09:38:53.136Z",
+  "finishedAt": "2026-12-19T09:45:44.825Z",
   "result": "PASS",
   "totalChecks": 90
 }
