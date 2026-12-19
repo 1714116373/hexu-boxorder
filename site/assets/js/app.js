@@ -928,7 +928,7 @@ function previewCaptionMarkup() {
     const style = state.run?.candidates.find((c) => c.id === state.selectedId)?.geometry.style || state.run?.candidates?.[0]?.geometry.style;
     return style === "DRW"
       ? `<span class="legend-item"><i class="legend-dot three"></i>双件套合演示</span><span class="legend-item">外袖 + 内托 · 可暂停/拖进度</span><span class="legend-item">自动只播一次</span><span class="caption-note">抽屉礼盒演示内托推入外袖的装配关系；不是折盒机运动学。</span>`
-      : `<span class="legend-item"><i class="legend-dot three"></i>从平面到 3D</span><span class="legend-item">主面板铰接折叠 · 可暂停/拖进度</span><span class="legend-item">自动只播一次</span><span class="caption-note">先摊开展开图，再折起四壁并合上顶盖；只示意五块主面板，装饰翼/插舌不在动画里。</span>`;
+      : `<span class="legend-item"><i class="legend-dot three"></i>从平面到 3D · 13部件</span><span class="legend-item">四壁+粘口 / 4片防尘翼 / 上下盖 / 上下插舌</span><span class="legend-item">可暂停/拖进度</span><span class="caption-note">四壁与粘口折成盒管 → 底部防尘翼内折 → 底盖合拢、底插舌上折 → 顶部防尘翼内折 → 顶盖合拢、顶插舌折入。按真实刀模部件铰接，非完整糊盒机运动学。</span>`;
   }
   if (state.previewMode === "3d") return `<span class="legend-item"><i class="legend-dot three"></i>拖动旋转</span><span class="legend-item">开合可暂停在任意角度</span><span class="legend-item">方向键 / 空格 / O</span><span class="caption-note">按真实内尺寸与 CMF 生成 · 内容物为占位体，只用于看装载关系 · 外观不等同实物色样。</span>`;
   if (state.previewMode === "artwork") return `<span class="legend-item"><i class="legend-line cut"></i>刀模叠对</span><span class="legend-item">RGB 概念稿</span><span class="caption-note">${esc(getArtworkTheme(state.run?.input?.artworkTheme, state.run?.input?.stockTone, state.run?.input?.printColors).name)} · 非 CMYK 分色/专色 RIP 文件；正式印刷须确认出血、色样与叠印。</span>`;

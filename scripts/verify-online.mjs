@@ -76,7 +76,7 @@ try {
   })()`);
   report.home = home;
   check("在线 URL 返回并完成浏览器渲染", home.title.includes("盒序") && home.cssLoaded, JSON.stringify(home));
-  check("在线首页大字为「盒序 包装设计助手」；3D 打开演示只播一次并停在100%，底部控件不遮画布", home.cssLoaded && home.h1.includes("包装设计助手") && home.title.includes("包装设计助手") && home.heroState === "ready" && home.heroKind === "lid" && home.heroControls && home.heroOpen === "100" && home.heroPlaying === "false" && home.heroButton.includes("收合") && home.heroOverlap <= 0 && home.view.includes("view-brief-v21") && home.version === "v2.2.0", JSON.stringify(home));
+  check("在线首页大字为「盒序 包装设计助手」；3D 打开演示只播一次并停在100%，底部控件不遮画布", home.cssLoaded && home.h1.includes("包装设计助手") && home.title.includes("包装设计助手") && home.heroState === "ready" && home.heroKind === "lid" && home.heroControls && home.heroOpen === "100" && home.heroPlaying === "false" && home.heroButton.includes("收合") && home.heroOverlap <= 0 && home.view.includes("view-brief-v21") && home.version === "v2.2.1", JSON.stringify(home));
   check("在线初始示例与宿主徽标可识别；内容物装载、常驻3D草模、7案例与4滑块就绪", home.brand === "山见" && home.product === "雪松香薰蜡烛" && home.badge === true && home.structures === 2 && home.themes === 4 && home.agentsOnMain === 0 && home.methodOnMain === false && home.helpLink && home.heroContent.includes("玻璃罐") && home.live3d === "ready" && home.examples === 7 && home.sliders === 4 && home.onboardingVisible === true, JSON.stringify(home));
   check("在线桌面 1440 宽无横向溢出", home.overflow <= 0, `overflow=${home.overflow}`);
   await browser.screenshot(path.join(evidence, "screenshots", "online-live-hero.png"));
@@ -98,9 +98,9 @@ try {
     await sleep(100);
   }
   await sleep(520);
-  const onlineFold = await browser.evaluate(`({kind:document.querySelector('#fold3d-mount')?.dataset.foldKind,pct:Number(document.querySelector('#fold3d-mount')?.dataset.foldPercent),playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,outside:document.querySelector('#fold3d-mount canvas')?.getBoundingClientRect().bottom <= document.querySelector('#fold3d-mount .fold3d-controls')?.getBoundingClientRect().top})`);
+  const onlineFold = await browser.evaluate(`({kind:document.querySelector('#fold3d-mount')?.dataset.foldKind,parts:document.querySelector('#fold3d-mount')?.dataset.foldParts,detail:document.querySelector('#fold3d-mount')?.dataset.foldDetail,pct:Number(document.querySelector('#fold3d-mount')?.dataset.foldPercent),playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,outside:document.querySelector('#fold3d-mount canvas')?.getBoundingClientRect().bottom <= document.querySelector('#fold3d-mount .fold3d-controls')?.getBoundingClientRect().top})`);
   report.fold = onlineFold;
-  check("在线「折叠过程」从展开平面开始折起（RTE），控件不遮模型", onlineFold.kind === "RTE" && onlineFold.playing === "true" && onlineFold.pct > 0 && onlineFold.pct < 100 && onlineFold.stage.includes("折起") && onlineFold.outside, JSON.stringify(onlineFold));
+  check("在线「折叠过程」按13个真实刀模部件开始折起（粘口+防尘翼+盖/插舌），控件不遮模型", onlineFold.kind === "RTE" && onlineFold.parts === "13" && onlineFold.detail === "walls+glue+2lid+2tuck+4dust" && onlineFold.playing === "true" && onlineFold.pct > 0 && onlineFold.pct < 100 && onlineFold.stage.includes("折起") && onlineFold.outside, JSON.stringify(onlineFold));
   await browser.screenshot(path.join(evidence, "screenshots", "online-live-fold.png"));
   await browser.click('[data-action="go-decision"]');
   for (let i = 0; i < 50; i += 1) {

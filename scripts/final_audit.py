@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""盒序 HÉXÙ v2.2 最终交付审计：核对 v2 实用内核、v2.1 打开即用与 v2.2 真实使用反馈修复，不要求旧报告/PPT同步。
+"""盒序 HÉXÙ v2.2.1 最终交付审计：核对 v2 内核、v2.1 体验重构、v2.2 使用反馈修复与13部件细折演示，不要求旧报告/PPT同步。
 
 核对：48 项单元、90 条真实浏览器 E2E、18 项独立格式、16 项在线验收、
 两条结构的真实下载、核心前端文件与关键文档哈希；输出最终清单。
@@ -45,7 +45,7 @@ def main():
     drawer = art["flows"]["drawer"]
     ok("独立验证覆盖 RTE 白卡与抽屉牛皮卡两种结构", rte["styleId"] == "rte" and drawer["styleId"] == "drawer" and rte["designSha256"] != drawer["designSha256"])
     ok("真实下载目录与证据完整", all((EVID / "e2e-downloads" / d).is_dir() for d in ["candle-桂盛馨", "drawer-桂盛馨-kraft", "candle-赵淞-未配内衬"]))
-    ok("v2.2 证据与版本：应用 2.2 / 几何 2.0 / 规则 2.0 / 核价 2.0", art["flows"]["rte"]["appVersion"] == "2.2.0" and art["flows"]["rte"]["quoteVersion"] == "HX-QUOTE-2.0" and e2e["flows"]["v2Decision"]["total"] == "¥843.78")
+    ok("v2.2.1 证据与版本：应用 2.2.1 / 几何 2.0 / 规则 2.0 / 核价 2.0", art["flows"]["rte"]["appVersion"] == "2.2.1" and art["flows"]["rte"]["quoteVersion"] == "HX-QUOTE-2.0" and e2e["flows"]["v2Decision"]["total"] == "¥843.78")
     ok("v2 真实指针拖动 3D 验证", any("3D 视图响应真实鼠标拖动" in c["name"] for c in e2e["checks"]))
     names = [c["name"] for c in e2e["checks"]]
     ok("P0：首页大字明确「包装设计助手」+ 首屏真3D/可暂停/内容物", any("首页大字明确写「包装设计助手」" in n for n in names) and any("首屏开合可暂停" in n for n in names) and any("内容物占位体" in n for n in names))
@@ -56,7 +56,8 @@ def main():
     ok("v2.2：控件独立在底部工具条，不遮挡 hero / 折叠 / 3D 模型", any("不遮挡画布" in n for n in names) and any("不遮模型" in n for n in names) and any("不遮模型" in c["name"] for c in online.get("checks", [])))
     ok("v2.2：拖动尺寸与纸张快捷切换同时更新2D刀模与3D草模", any("2D+3D同时更新" in n for n in names) and any("点击「牛皮卡」" in n for n in names) and online.get("home", {}).get("live3d") == "ready")
     ok("v2.2：生成后停留在Step02看方案，可回退上一步、可回退修改需求并恢复原方案", any("停在独立的 Step02" in n for n in names) and any("看方案可退回修改需求" in n for n in names) and any("不修改可直接返回刚才" in n for n in names) and any("才到 Step03" in n for n in names) and any("交付不是死路" in n for n in names))
-    ok("v2.2：从平面到3D折叠过程可暂停/拖进度/重播，抽屉礼盒有双件套合演示", any("折叠演示可暂停/拖动进度" in n for n in names) and any("展开平面开始折起" in n for n in names) and any("抽屉礼盒也有组装演示" in n for n in names) and online.get("fold", {}).get("kind") == "RTE")
+    ok("v2.2：从平面到3D折叠过程可暂停/拖进度/重播，抽屉礼盒有双件套合演示", any("折叠演示可暂停/拖动进度" in n for n in names) and any("13个真实刀模部件开始折起" in n for n in names) and any("抽屉礼盒也有组装演示" in n for n in names) and online.get("fold", {}).get("kind") == "RTE")
+    ok("v2.2.1：RTE折叠细化到13个真实刀模部件（四壁+粘口+上盖+底盖+上下插舌+四片防尘翼）", e2e["flows"].get("foldMid", {}).get("parts") == "13" and e2e["flows"]["foldMid"].get("detail") == "walls+glue+2lid+2tuck+4dust" and online.get("fold", {}).get("parts") == "13" and online["fold"].get("detail") == "walls+glue+2lid+2tuck+4dust" and any("13个真实刀模部件" in n for n in names))
 
     required = [
         "site/assets/js/drawer.js", "site/assets/js/costing.js", "site/assets/js/artwork.js", "site/assets/js/box3d.js", "site/assets/js/live3d.js", "site/assets/js/fold3d.js",
@@ -82,9 +83,9 @@ def main():
         EVID / "screenshots/online-live-drawer.png",
     ]
     manifest = {
-        "schema": "hexu.system-upgrade-manifest.v22",
+        "schema": "hexu.system-upgrade-manifest.v22.1",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "project": "盒序 HÉXÙ v2.2——包装设计助手 / 单次演示 / 滑块同步2D+3D / 折叠过程 / 可回退看方案",
+        "project": "盒序 HÉXÙ v2.2.1——包装设计助手 / 13部件细折过程 / 滑块同步2D+3D / 单次演示 / 可回退看方案",
         "course": "智能设计理论与应用 · 期末大作业 · 按两轮教师反馈的系统升级",
         "team": [{"name": "桂盛馨", "id": "24121006"}, {"name": "赵淞", "id": "24120985"}],
         "online": {"url": deploy["url"], "provider": deploy["provider"], "version": deploy["version"], "permanent": deploy["permanent"]},
@@ -99,6 +100,7 @@ def main():
             "exports": ["DXF", "SVG", "印刷外观稿.svg", "完整核价 CSV", "A4 三页规格书 PDF", "JSON", "ZIP"],
             "v21UX": ["首屏成果3D+自动开合/暂停", "内容物占位体", "独立帮助页+可跳过引导", "自然语言+浏览器语音主入口", "L/W/H/重量滑块实时形体+范围夹取", "七案例可改", "本地工具命名与能力对齐"],
             "v22Fixes": ["首页明确包装设计助手", "控件独立底部工具条不遮模型", "打开/折叠动画单次播放后停止", "尺寸滑块与纸张切换同步2D刀模+3D草模", "独立Step02看方案停留页", "运行时取消、各阶段回退并保留设计", "RTE主面板铰接折叠与DRW双件套合演示", "仍保留旧报告答辩待同步声明"],
+            "v221FoldDetail": ["四壁+粘口成管", "四片真实梯形防尘翼", "底盖翻合与底插舌上折", "上盖合拢与顶插舌折入", "共13个刀模部件；非完整糊盒机运动学，抽屉仍为双件套合演示"],
         },
         "deferred": ["两份个人独立设计报告", "答辩 PPT / PDF", "答辩讲稿与演示流程"],
         "deferredNote": "按用户本轮要求，先只把系统做好；docs 中上述材料仍为 v1.0，未作为 v2 验收对象。",

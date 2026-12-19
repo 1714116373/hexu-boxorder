@@ -286,18 +286,18 @@ try {
   await waitFor("document.querySelector('#fold3d-mount')?.dataset.foldState === 'ready'", 8000);
   await waitFor("document.querySelector('#fold3d-mount')?.dataset.foldPlaying === 'true'", 3000);
   await sleep(520);
-  const foldMid = await evaluate(`({kind:document.querySelector('#fold3d-mount')?.dataset.foldKind,pct:Number(document.querySelector('#fold3d-mount')?.dataset.foldPercent),playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,controlsOutside:document.querySelector('#fold3d-mount canvas').getBoundingClientRect().bottom <= document.querySelector('#fold3d-mount .fold3d-controls').getBoundingClientRect().top})`);
+  const foldMid = await evaluate(`({kind:document.querySelector('#fold3d-mount')?.dataset.foldKind,parts:document.querySelector('#fold3d-mount')?.dataset.foldParts,detail:document.querySelector('#fold3d-mount')?.dataset.foldDetail,pct:Number(document.querySelector('#fold3d-mount')?.dataset.foldPercent),playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,controlsOutside:document.querySelector('#fold3d-mount canvas').getBoundingClientRect().bottom <= document.querySelector('#fold3d-mount .fold3d-controls').getBoundingClientRect().top})`);
   report.flows.foldMid = foldMid;
-  check("看方案页默认进入「折叠过程」：展开平面开始折起，进入视口才自动播放一次，工具条不遮模型", foldMid.kind === "RTE" && foldMid.playing === "true" && foldMid.pct > 0 && foldMid.pct < 100 && foldMid.stage.includes("折起") && foldMid.controlsOutside, JSON.stringify(foldMid));
+  check("看方案页默认进入「折叠过程」：13个真实刀模部件开始折起，进入视口才自动播放一次，工具条不遮模型", foldMid.kind === "RTE" && foldMid.parts === "13" && foldMid.detail === "walls+glue+2lid+2tuck+4dust" && foldMid.playing === "true" && foldMid.pct > 0 && foldMid.pct < 100 && foldMid.stage.includes("折起") && foldMid.controlsOutside, JSON.stringify(foldMid));
   await browser.screenshot(path.join(SHOTS, "e2e-v22-fold-mid.png"));
   await browser.evaluate(`(() => { const r=document.querySelector('#fold3d-mount .fold-range'); r.value='35'; r.dispatchEvent(new Event('input',{bubbles:true})); })()`);
   await sleep(220);
   const foldPaused = await evaluate("({pct:document.querySelector('#fold3d-mount')?.dataset.foldPercent,playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage})");
-  check("折叠演示可暂停/拖动进度：停到35%并显示「四壁折起」阶段", foldPaused.pct === "35" && foldPaused.playing === "false" && foldPaused.stage === "四壁折起", JSON.stringify(foldPaused));
+  check("折叠演示可暂停/拖动进度：停到35%并显示「四壁折起 · 粘口内折」阶段", foldPaused.pct === "35" && foldPaused.playing === "false" && foldPaused.stage === "四壁折起 · 粘口内折", JSON.stringify(foldPaused));
   await browser.click("#fold3d-mount .fold-play");
   await waitFor("document.querySelector('#fold3d-mount')?.dataset.foldPercent === '100' && document.querySelector('#fold3d-mount')?.dataset.foldPlaying === 'false'", 9000);
   const foldDone = await evaluate("({pct:document.querySelector('#fold3d-mount')?.dataset.foldPercent,playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,button:document.querySelector('#fold3d-mount .fold-play')?.innerText})");
-  check("折叠演示播到100%自动停止在成型完成，不循环；按钮变「重播折叠」", foldDone.pct === "100" && foldDone.playing === "false" && foldDone.stage === "成型完成" && foldDone.button.includes("重播"), JSON.stringify(foldDone));
+  check("折叠演示播到100%自动停止在「顶插舌折入 · 成型完成」，不循环；按钮变「重播折叠」", foldDone.pct === "100" && foldDone.playing === "false" && foldDone.stage === "顶插舌折入 · 成型完成" && foldDone.button.includes("重播"), JSON.stringify(foldDone));
   await browser.screenshot(path.join(SHOTS, "e2e-v22-fold-final.png"));
 
   // —— v2.2：流程可回退。Step02→Step01 保留设计，返回入口可回到同一份方案。

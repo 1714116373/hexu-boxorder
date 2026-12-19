@@ -185,7 +185,7 @@ def main():
 
         # ── JSON 设计记录：v2 快照、完整性、独立重算、篡改检测 ───────────────────
         assert record["schema"] == "hexu.approval.v1"
-        assert record["app"]["version"] == "2.2.0"
+        assert record["app"]["version"] == "2.2.1"
         assert record["approver"] == "桂盛馨" and record["role"] == "设计主理人"
         assert snap["candidate"]["tierId"] == "strong"
         assert snap["candidate"]["styleId"] == ("drawer" if is_drawer else "rte")
