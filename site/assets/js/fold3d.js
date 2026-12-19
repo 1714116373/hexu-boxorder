@@ -15,7 +15,7 @@ const fmtStage = (style, p) => {
   if (p < 0.05) return "展开平面 · 13部件";
   if (p < 0.38) return "四壁折起 · 粘口内折";
   if (p < 0.52) return "底部防尘翼内折";
-  if (p < 0.68) return "底盖合拢 · 底插舌上折";
+  if (p < 0.70) return "底盖合拢 · 底插舌上折";
   if (p < 0.80) return "顶部防尘翼内折";
   if (p < 0.94) return "顶盖合拢";
   if (p < 0.995) return "顶插舌折入";
@@ -83,8 +83,9 @@ export function createFold3D(container, candidate, input, options = {}) {
     backPivot.add(solidPanel(new THREE.BoxGeometry(w, h, t), colorMat(theme.surface), w / 2, h / 2, 0));
     const rightPivot = new THREE.Group(); rightPivot.position.set(w, 0, 0); backPivot.add(rightPivot);
     rightPivot.add(solidPanel(new THREE.BoxGeometry(d, h, t), wallMat, d / 2, h / 2, 0));
-    const gluePivot = new THREE.Group(); gluePivot.position.set(d - t * 0.6, 0, 0); rightPivot.add(gluePivot);
-    gluePivot.add(solidPanel(new THREE.BoxGeometry(glueW, h, t), colorMat(theme.accentSoft, 0.84), glueW / 2, h / 2, 0));
+    const gluePivot = new THREE.Group(); gluePivot.position.set(d, 0, 0); rightPivot.add(gluePivot);
+    // 粘口在盒内比正面纸壁退后略多于一个纸厚，贴合但不与正面板互相穿插。
+    gluePivot.add(solidPanel(new THREE.BoxGeometry(glueW, h, t), colorMat(theme.accentSoft, 0.84), glueW / 2, h / 2, -t * 1.05));
 
     // —— 四片防尘翼：真实梯形轮廓，始终连在左/右侧板上，从展开起就在画面里。 ——
     const wingMat = colorMat(theme.surfaceAlt, 0.8);
@@ -100,7 +101,8 @@ export function createFold3D(container, candidate, input, options = {}) {
     };
     const makeDust = (panelPivot, y, sign) => {
       const pivot = new THREE.Group();
-      pivot.position.set(d / 2, y, sign > 0 ? t * 0.08 : -t * 0.08);
+      // 防尘翼折叠后略低于上盖/略高于底盖，给纸板厚度留出真实净空，避免共面穿插。
+      pivot.position.set(d / 2, y + (sign > 0 ? -t * 1.15 : t * 1.15), 0);
       const mesh = new THREE.Mesh(wingGeometry(sign), wingMat);
       mesh.castShadow = mesh.receiveShadow = true;
       edges(mesh, 0.18);
@@ -116,8 +118,8 @@ export function createFold3D(container, candidate, input, options = {}) {
     // —— 底盖与底插舌：展开时是正面下方的连续纸舌，之后绕底棱翻到盒底、插舌再上折。 ——
     const bottomLidPivot = new THREE.Group(); root.add(bottomLidPivot);
     bottomLidPivot.add(solidPanel(new THREE.BoxGeometry(w, d, t), colorMat(theme.paper), 0, -d / 2, 0));
-    const bottomTuckPivot = new THREE.Group(); bottomTuckPivot.position.set(0, -d, 0); bottomLidPivot.add(bottomTuckPivot);
-    bottomTuckPivot.add(solidPanel(new THREE.BoxGeometry(w - 0.045, tuckLen, t), colorMat(theme.accentSoft, 0.82), 0, -tuckLen / 2, 0));
+    const bottomTuckPivot = new THREE.Group(); bottomTuckPivot.position.set(0, -d + t * 1.15, 0); bottomLidPivot.add(bottomTuckPivot);
+    bottomTuckPivot.add(solidPanel(new THREE.BoxGeometry(w - 0.10, tuckLen, t), colorMat(theme.accentSoft, 0.82), 0, -tuckLen / 2, 0));
 
     // —— 上盖与顶插舌：连在背面顶棱，展开时与背面共面向上伸出；盒管围合后从上方盖下。 ——
     const lidMat = paperMaterial(renderer, w * 100, d * 100, (c, W, H) => { c.fillStyle = theme.surfaceAlt; c.fillRect(0, 0, W, H); emblem(c, W, H, theme, input); });
@@ -128,18 +130,19 @@ export function createFold3D(container, candidate, input, options = {}) {
     lidMesh.position.set(0, d / 2, 0);
     lidMesh.castShadow = lidMesh.receiveShadow = true; edges(lidMesh, 0.22);
     lidPivot.add(lidMesh);
-    const topTuckPivot = new THREE.Group(); topTuckPivot.position.set(0, d - 0.007, 0); lidPivot.add(topTuckPivot);
-    topTuckPivot.add(solidPanel(new THREE.BoxGeometry(w - 0.045, tuckLen, t), colorMat(theme.accentSoft, 0.82), 0, tuckLen / 2, 0));
+    // 顶插舌从正面外侧压下（真实插舌闭合路径），与正面板留出纸厚外侧净空，绝不穿过正面的印刷面。
+    const topTuckPivot = new THREE.Group(); topTuckPivot.position.set(0, d + 0.006, -t * 1.05); lidPivot.add(topTuckPivot);
+    topTuckPivot.add(solidPanel(new THREE.BoxGeometry(w - 0.10, tuckLen, t), colorMat(theme.accentSoft, 0.82), 0, tuckLen / 2, 0));
 
     function applyMotion(p) {
       const wallP = smooth(p / 0.34);
       const glueP = smooth((p - 0.20) / 0.22);
       const bottomWingP = smooth((p - 0.30) / 0.17);
       const bottomLidP = smooth((p - 0.42) / 0.18);
-      const bottomTuckP = smooth((p - 0.55) / 0.11);
+      const bottomTuckP = smooth((p - 0.60) / 0.09);
       const topWingP = smooth((p - 0.62) / 0.16);
       const lidP = smooth((p - 0.76) / 0.16);
-      const topTuckP = smooth((p - 0.90) / 0.095);
+      const topTuckP = smooth((p - 0.92) / 0.075);
       leftPivot.rotation.y = Math.PI / 2 * wallP;
       backPivot.rotation.y = Math.PI / 2 * wallP;
       rightPivot.rotation.y = Math.PI / 2 * wallP;

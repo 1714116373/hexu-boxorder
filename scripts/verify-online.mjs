@@ -76,7 +76,7 @@ try {
   })()`);
   report.home = home;
   check("在线 URL 返回并完成浏览器渲染", home.title.includes("盒序") && home.cssLoaded, JSON.stringify(home));
-  check("在线首页大字为「盒序 包装设计助手」；3D 打开演示只播一次并停在100%，底部控件不遮画布", home.cssLoaded && home.h1.includes("包装设计助手") && home.title.includes("包装设计助手") && home.heroState === "ready" && home.heroKind === "lid" && home.heroControls && home.heroOpen === "100" && home.heroPlaying === "false" && home.heroButton.includes("收合") && home.heroOverlap <= 0 && home.view.includes("view-brief-v21") && home.version === "v2.2.2", JSON.stringify(home));
+  check("在线首页大字为「盒序 包装设计助手」；3D 打开演示只播一次并停在100%，底部控件不遮画布", home.cssLoaded && home.h1.includes("包装设计助手") && home.title.includes("包装设计助手") && home.heroState === "ready" && home.heroKind === "lid" && home.heroControls && home.heroOpen === "100" && home.heroPlaying === "false" && home.heroButton.includes("收合") && home.heroOverlap <= 0 && home.view.includes("view-brief-v21") && home.version === "v2.2.3", JSON.stringify(home));
   check("在线初始示例与宿主徽标可识别；内容物装载、常驻3D草模、7案例与4滑块就绪", home.brand === "山见" && home.product === "雪松香薰蜡烛" && home.badge === true && home.structures === 2 && home.themes === 4 && home.agentsOnMain === 0 && home.methodOnMain === false && home.helpLink && home.heroContent.includes("玻璃罐") && home.live3d === "ready" && home.examples === 7 && home.sliders === 4 && home.onboardingVisible === true, JSON.stringify(home));
   check("在线桌面 1440 宽无横向溢出", home.overflow <= 0, `overflow=${home.overflow}`);
   await browser.screenshot(path.join(evidence, "screenshots", "online-live-hero.png"));
