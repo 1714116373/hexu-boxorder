@@ -1,9 +1,9 @@
 {
   "name": "hexu-boxorder",
-  "version": "2.2.4",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
-  "description": "盒序 HÉXÙ v2.2 — 包装设计助手：从平面折叠成 3D、滑块同步 2D/3D、可回退的看方案→决策→交付工作流",
+  "description": "盒序 HÉXÙ v2.3 — 包装设计助手：更直接的开箱即用、精简文案、舒适排版，以及 2D/3D 实时联动与可回退工作流",
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",

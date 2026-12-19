@@ -1,0 +1,142 @@
+/* ==========================================================================
+   盒序 v2.3 · 文案减负与阅读节奏
+   主要动作优先；少用全大写英文标签、长口号和低对比小字。
+   ========================================================================== */
+
+/* 小标签统一为轻量中文说明，不再像技术海报 */
+.overline,
+.view-kicker,
+.eyebrow,
+.live-preview-badge {
+  font-family: var(--sans);
+  font-weight: 650;
+  letter-spacing: .045em;
+  text-transform: none;
+}
+.overline { font-size: 9.6px; color: #8a6a4f; }
+.view-kicker { font-size: 10.5px; color: #ae4e35; }
+.live-preview-badge { padding: 3px 8px; border-color: rgba(23,47,39,.13); background: rgba(255,253,247,.52); color: #778779; letter-spacing: .02em; font-size: 8.8px; }
+
+/* ————————————————————— 首页：文案更短，工作台更早出现 ————————————————————— */
+.hero-v21 { padding: 25px 0 33px; }
+.hero-v21 .hero-inner { gap: 34px; }
+.hero-v21 h1 { margin: 12px 0 2px; font-size: clamp(39px, 3.9vw, 56px); line-height: 1.14; }
+.hero-tagline { margin-bottom: 12px; font-size: clamp(19px, 1.72vw, 24px); color: #2b5144; }
+.hero-v21 .hero-lead { max-width: 490px; font-size: 14.8px; line-height: 1.78; color: #526a5d; }
+.hero-v21 .hero-actions { margin: 20px 0 22px; }
+.hero-v21 .hero-actions .btn-large { min-height: 48px; padding: 12px 21px; }
+.hero-v21 .hero-stats dt { font-size: 26px; }
+.hero-v21 .hero-stats dd { max-width: 120px; font-size: 10.2px; line-height: 1.55; color: #738277; }
+.hero-3d-stage { height: clamp(420px, 50vh, 520px); }
+.hero-showcase .visual-caption { margin-top: 9px; font-size: 10px; }
+.hero-stage-label { top: 16px; left: 17px; padding: 5px 10px; font-family: var(--sans); font-weight: 600; letter-spacing: .025em; }
+.hero-stage-title strong { font-size: 17px; }
+
+.studio-v21 { padding-top: 29px; padding-bottom: 48px; }
+.studio-v21-heading { margin-bottom: 17px; align-items: flex-end; }
+.studio-v21-heading h2 { font-size: clamp(29px, 2.8vw, 38px); line-height: 1.25; letter-spacing: -.018em; }
+.studio-v21-heading .section-note { max-width: 360px; padding-bottom: 4px; font-size: 12.8px; line-height: 1.72; color: #66796c; }
+
+/* 引导条：从喧闹的深色横幅改成一块轻提示 */
+.onboarding-bar {
+  margin-bottom: 11px;
+  padding: 8px 12px;
+  border: 1px solid rgba(40, 93, 69, .18);
+  border-radius: 12px;
+  background: #edf4e9;
+  color: #365646;
+  box-shadow: none;
+}
+.onboarding-steps { gap: 6px 22px; }
+.onboarding-steps span { font-size: 11px; }
+.onboarding-steps b { width: 17px; height: 17px; background: #214b3d; color: #f7ecd1; font-weight: 650; }
+.onboarding-skip { border-color: rgba(38, 81, 62, .2); background: rgba(255,255,255,.28); color: #436454; }
+.onboarding-skip:hover { background: rgba(35, 78, 59, .08); }
+
+/* ————————————————————— 需求页：标题收一分，表单更安静 ————————————————————— */
+.view-brief-v21 { gap: 13px; }
+.brief-hero-line { align-items: center; padding: 1px 2px 0; }
+.brief-hero-line h3 { margin-top: 2px; font-size: clamp(24px, 2.55vw, 32px); line-height: 1.3; letter-spacing: -.018em; }
+.brief-ease-badge { padding: 4px 10px; border-color: rgba(42, 92, 69, .13); background: #eef3e9; color: #55705f; font-weight: 550; }
+.brief-ease-badge i { background: #77a78a; box-shadow: none; }
+
+.view-brief-v21 .panel-title { letter-spacing: -.01em; }
+.view-brief-v21 .brief-nlp .panel-head { margin-bottom: 7px; }
+.view-brief-v21 .textarea-wrap textarea { line-height: 1.76; padding-top: 14px; }
+.view-brief-v21 .live-hint { line-height: 1.62; }
+.voice-privacy, .brief-live-note, .live-quick-note { color: #879386; }
+.voice-privacy { margin-top: 8px; }
+.brief-nlp-actions { margin-top: 11px; }
+
+.brief-live-head h4 { letter-spacing: -.012em; }
+.live-pane-top { font-weight: 650; letter-spacing: .01em; }
+.live-pane-top small { font-family: var(--sans); letter-spacing: 0; }
+.quick-toggle button { font-weight: 600; }
+
+.brief-cases { padding-top: 15px; padding-bottom: 16px; }
+.brief-cases-head h4 { font-size: 15.8px; letter-spacing: -.01em; }
+.cases-count { font-family: var(--sans); font-size: 9.5px; color: #8b958a; }
+.example-grid-rich .example-card { transition: border-color .16s, box-shadow .16s, transform .16s; }
+.example-grid-rich .example-card:hover { border-color: rgba(23,47,39,.24); box-shadow: 0 5px 14px rgba(31,45,32,.06); }
+
+.refine-panel > summary { padding-top: 12px; padding-bottom: 12px; }
+.refine-summary-main strong { font-weight: 650; }
+.refine-summary-meta { font-size: 10.2px; }
+.refine-origin { border-left-color: #d2b28e; background: #f7f1e5; color: #766b59; }
+.field-label { letter-spacing: .005em; }
+
+/* ————————————————————— 运行态：少写解释，只留正在发生的事 ————————————————————— */
+.processing-intro h3 { font-family: var(--serif); font-size: clamp(28px, 2.8vw, 38px); line-height: 1.28; letter-spacing: -.02em; }
+.processing-intro p, .decision-intro p { max-width: 760px; line-height: 1.75; }
+.pipeline-agent h4 { line-height: 1.35; }
+.processing-foot { color: #65766a; }
+.processing-foot-row { margin-top: 10px; }
+
+/* ————————————————————— 看方案 / 决定：标题与说明更像工作语言 ————————————————————— */
+.decision-intro h3 { font-family: var(--serif); font-size: clamp(29px, 3vw, 40px); line-height: 1.24; letter-spacing: -.022em; }
+.decision-intro p { color: #607266; }
+.drawing-head h4 { letter-spacing: -.01em; }
+.review-head h4 { font-family: var(--serif); font-weight: 650; line-height: 1.32; letter-spacing: -.01em; }
+.production-head h4 { margin-top: 3px; font-family: var(--serif); font-size: clamp(28px, 2.8vw, 37px); line-height: 1.28; letter-spacing: -.02em; }
+.production-head p { max-width: 720px; line-height: 1.68; }
+
+.stage-next-bar { padding: 18px 22px; border-radius: 20px; }
+.stage-next-bar h4 { font-size: clamp(24px, 2.3vw, 30px); letter-spacing: -.01em; }
+.stage-next-bar p { margin-top: 2px; font-size: 11px; }
+.stage-next-bar .overline { color: #df9a7e; }
+.stage-back-row { margin-top: 9px; margin-bottom: 14px; }
+.stage-back-row span { color: #7e8a80; }
+
+.signoff-copy h4 { font-family: var(--serif); font-size: clamp(25px, 2.5vw, 34px); line-height: 1.32; letter-spacing: -.015em; }
+.signoff-copy p { line-height: 1.72; }
+.signoff-safety p { line-height: 1.6; }
+.handover-hero h3 { letter-spacing: -.02em; }
+.handover-hero-main > p { max-width: 680px; line-height: 1.72; }
+.trace-panel .panel-title, .handover-checks .panel-title { letter-spacing: -.01em; }
+
+/* 正文阅读：限制行长，拉开行距 */
+.view p { text-wrap: pretty; }
+.view h3, .view h4 { text-wrap: balance; }
+.candidate-tagline { line-height: 1.55; }
+.candidate-note { line-height: 1.62; }
+.notes-list p, .check-message { line-height: 1.68; }
+
+@media (max-width: 1020px) {
+  .hero-v21 .hero-inner { gap: 25px; }
+  .hero-3d-stage { height: 500px; }
+  .studio-v21-heading .section-note { max-width: 310px; }
+}
+
+@media (max-width: 620px) {
+  .hero-v21 { padding: 21px 0 29px; }
+  .hero-v21 h1 { margin-top: 10px; font-size: clamp(38px, 10.4vw, 51px); }
+  .hero-tagline { font-size: 20px; }
+  .hero-v21 .hero-lead { font-size: 14px; }
+  .hero-3d-stage { height: 405px; }
+  .studio-v21 { padding-top: 23px; }
+  .studio-v21-heading h2 { font-size: 31px; }
+  .onboarding-steps { gap: 5px; }
+  .onboarding-steps span { font-size: 10.2px; }
+  .decision-intro h3 { font-size: 28px; }
+  .stage-next-bar { padding: 16px 14px; }
+}

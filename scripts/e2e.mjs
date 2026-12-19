@@ -254,7 +254,7 @@ try {
   await sleep(180);
   await fill("#field-weight", "350");
   const ownershipHint = await evaluate("document.querySelector('#listener-hint').innerText");
-  check("编辑滑块/数字后明确提示以当前滑块/参数为准（不被旧文字覆盖）", ownershipHint.includes("以当前滑块 / 参数为准"), ownershipHint);
+  check("编辑滑块/数字后明确提示已按当前参数计算（不被旧文字覆盖）", ownershipHint.includes("已按当前参数计算"), ownershipHint);
   await runToDecision("run");
   const soapCards = await candidateInfo();
   const soapLite = soapCards.find((c) => c.id === "candidate-lite");
@@ -463,7 +463,7 @@ try {
   await openRefine();
   await browser.click("#field-liner");
   await sleep(160);
-  const linerOff = await evaluate("document.querySelector('#field-liner').checked === false && document.querySelector('#listener-hint').innerText.includes('以当前滑块 / 参数为准')");
+  const linerOff = await evaluate("document.querySelector('#field-liner').checked === false && document.querySelector('#listener-hint').innerText.includes('已按当前参数计算')");
   check("取消内衬后按结构化表单值计算", linerOff === true);
   await runToDecision("run");
   const warningState = await evaluate(`({

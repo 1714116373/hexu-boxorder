@@ -374,7 +374,7 @@ function renderChrome() {
   $("#workspace-version").textContent = `v${APP_VERSION}`;
   document.title = state.run && state.view !== "brief"
     ? `${name} · 盒序 HÉXÙ`
-    : "盒序 HÉXÙ｜包装设计助手 · 打开即用";
+    : "盒序 HÉXÙ｜包装设计助手 · 折叠纸盒设计";
 }
 
 /* ————————————————————————————————————————————————————————————————
@@ -383,18 +383,18 @@ function renderChrome() {
 
 function listenerHintMarkup() {
   if (state.lastEdited === "form") {
-    return `<span class="hint-orb">${ICON.spark}</span><span><strong>以当前滑块 / 参数为准</strong>　你刚拖动或修改了数值，刀模与 3D 已同步；需要从文字重算时，可再次点「解析并生成方案」。</span>`;
+    return `<span class="hint-orb">${ICON.spark}</span><span><strong>已按当前参数计算</strong>　刀模与 3D 已更新；想从文字重算，再点一次生成。</span>`;
   }
   const parsed = state.parsed || parseBrief(state.briefText);
   if (!String(state.briefText || "").trim()) {
-    return `<span class="hint-orb">${ICON.spark}</span><span>输入一句需求，或点选下方案例；右侧可直接拖尺寸、换纸张，更多工艺在「精修参数」。</span>`;
+    return `<span class="hint-orb">${ICON.spark}</span><span>写一句需求，或选个案例。右侧可直接拖尺寸、换纸张。</span>`;
   }
   if (!parsed.recognized.length) {
     return `<span class="hint-orb">${ICON.spark}</span><span>还没有读到明确字段。试试“品牌「…」、一款「…」、78×52×82 mm、320 g、300 盒、易碎、已配内衬”这样的表述。</span>`;
   }
   const labels = parsed.recognized.map((item) => item.label).join(" · ");
   const notes = parsed.notes.length ? `<span class="hint-note">${parsed.notes.length} 条说明</span>` : "";
-  return `<span class="hint-orb">${ICON.spark}</span><span><strong>听需预览</strong>　已识别 ${parsed.recognized.length} 个要素：${esc(labels)} ${notes}</span>`;
+  return `<span class="hint-orb">${ICON.spark}</span><span><strong>已识别 ${parsed.recognized.length} 项</strong>　${esc(labels)} ${notes}</span>`;
 }
 
 function updateListenerHint() {
@@ -545,15 +545,15 @@ function workspaceBriefTemplate() {
 
   return `<div class="view view-brief view-brief-v21">
     <div class="brief-hero-line">
-      <div><span class="view-kicker">STEP 01 / DESCRIBE</span><h3>说一句话，或点个案例，直接看方案。</h3></div>
-      <span class="brief-ease-badge"><i></i>打开即用 · 全流程本地</span>
+      <div><span class="view-kicker">第 1 步 · 需求</span><h3>要装什么？说一句就行。</h3></div>
+      <span class="brief-ease-badge"><i></i>本地计算</span>
     </div>
     ${errorBox}
     ${state.run && !state.runDirty ? `<div class="resume-run-bar"><span><i></i>已有一份生成好的方案，可继续查看；需要修改就拖右侧参数或改文字，再重新生成。</span><button class="btn btn-outline-strong btn-small" type="button" data-action="go-proposals">返回刚才的方案 →</button></div>` : ""}
     <div class="brief-primary">
       <section class="panel brief-nlp" aria-labelledby="nlp-title">
         <div class="panel-head">
-          <div><span class="overline">DESCRIBE / 说出你的包装</span><label class="panel-title" id="nlp-title" for="brief-text">一句话需求</label></div>
+          <div><span class="overline">需求</span><label class="panel-title" id="nlp-title" for="brief-text">一句话需求</label></div>
           <button class="voice-btn ${state.voiceListening ? "is-listening" : ""}" id="voice-brief-btn" type="button" data-action="voice-brief" aria-pressed="${state.voiceListening}" title="使用浏览器自带语音识别（可能依赖浏览器厂商的服务）；不支持时请用文字或案例。">${actions}<span id="voice-label">${state.voiceListening ? "正在听…" : "语音输入"}</span></button>
         </div>
         <div class="textarea-wrap">
@@ -562,13 +562,13 @@ function workspaceBriefTemplate() {
         </div>
         <div class="live-hint" id="listener-hint" aria-live="polite">${listenerHintMarkup()}</div>
         <div class="brief-nlp-actions">
-          <button class="btn btn-primary btn-large" type="button" data-action="run-from-text">解析并生成方案 ${ICON.arrow}</button>
-          <button class="btn btn-quiet btn-small" type="button" data-action="parse-brief">仅填入参数</button>
+          <button class="btn btn-primary btn-large" type="button" data-action="run-from-text">生成三套方案 ${ICON.arrow}</button>
+          <button class="btn btn-quiet btn-small" type="button" data-action="parse-brief">只填入参数</button>
         </div>
-        <p class="voice-privacy">语音是便捷输入，识别由浏览器提供；常规文字与计算全程不离开本机。</p>
+        <p class="voice-privacy">语音由浏览器识别，可能联网；其余计算在本机完成。</p>
       </section>
       <aside class="panel brief-live" aria-label="实时形体预览">
-        <div class="brief-live-head"><div><span class="overline">LIVE STUDIO / 实时预览</span><h4>拖一下，刀模和 3D 一起变。</h4></div><span class="live-preview-badge">2D + 3D · 同源</span></div>
+        <div class="brief-live-head"><div><span class="overline">实时预览</span><h4>拖一下，刀模和 3D 一起变。</h4></div><span class="live-preview-badge">2D + 3D</span></div>
         <div class="live-pair">
           <section class="live-pane live-pane-2d" aria-label="2D 实时展开刀模">
             <div class="live-pane-top"><span>展开刀模</span><small>实时重算</small></div>
@@ -593,20 +593,20 @@ function workspaceBriefTemplate() {
           ${sliderRow("H", "H", "高", SYSTEM_SCOPE.H.min, SYSTEM_SCOPE.H.max, 1, 60)}
           ${sliderRow("weightG", "g", "单件毛重", 1, 1000, 1, 300, "g")}
         </div>
-        <p class="brief-live-note">拖动时两张预览实时跟随；正式方案仍会比较三档材质与余量。3D 草模只示意尺寸/CMF；开合演示在方案页查看。</p>
+        <p class="brief-live-note">草模只示意尺寸与外观；正式方案会比较三档材质与余量。</p>
       </aside>
     </div>
     <section class="panel brief-cases" id="cases-anchor" aria-labelledby="cases-title">
-      <div class="brief-cases-head"><div><span class="overline">START FROM A CASE / 从案例开始</span><h4 id="cases-title">点一个就进工作台，原案例保持不动。</h4></div><span class="cases-count">${EXAMPLES.length} CASES</span></div>
+      <div class="brief-cases-head"><div><span class="overline">从案例开始</span><h4 id="cases-title">选一个相近的，直接改。</h4></div><span class="cases-count">${EXAMPLES.length} 个案例</span></div>
       <div class="example-grid example-grid-rich">${examples}</div>
     </section>
     <details class="panel refine-panel" id="refine-panel" ${state.refineOpen ? "open" : ""}>
       <summary>
-        <span class="refine-summary-main"><span class="overline">FINE TUNE / 精修</span><strong>精修参数</strong><small>盒型模板 · 纸张 · 印刷工艺 · CMF 外观</small></span>
+        <span class="refine-summary-main"><span class="overline">更多设置</span><strong>精修参数</strong><small>盒型 · 纸张 · 印刷 · 外观</small></span>
         <span class="refine-summary-meta">${selectedStructure.shortName} · ${esc(selectedStock.shortName)} · ${esc(selectedTheme.name)} <b>展开精修</b></span>
       </summary>
       <div class="refine-body">
-        <div class="refine-origin">${activeEx ? `来自案例「${esc(activeEx.label)}」— 直接改，生成的就是你的版本；示例常量保持原样。` : "自定义设计 — 当前参数由你控制。"}</div>
+        <div class="refine-origin">${activeEx ? `来自案例「${esc(activeEx.label)}」。修改后就是你的版本，原案例不变。` : "自定义设计"}</div>
         <div class="form-grid">
           <label class="field"><span class="field-label">品牌 <small>选填</small></span><input id="field-brand" data-field="brand" type="text" maxlength="24" autocomplete="off" value="${esc(f.brand)}" placeholder="例如：山见" /></label>
           <label class="field"><span class="field-label">产品名称</span><input id="field-product" data-field="productName" type="text" maxlength="40" autocomplete="off" value="${esc(f.productName)}" placeholder="例如：雪松香薰蜡烛" /></label>
@@ -658,16 +658,15 @@ function processingTemplate() {
       <div class="pa-top"><span class="pa-order">${agent.order}</span><span class="pa-state"><i></i><span data-agent-status>待命</span></span></div>
       <div class="pa-glyph" aria-hidden="true">${esc(agent.name.slice(0, 1))}</div>
       <h4>${agent.name}<small>${agent.title}</small></h4>
-      <p class="pa-desc">${agent.description}</p>
       <p class="pa-summary" data-agent-summary></p>
     </li>`
   ).join("");
   return `<div class="view view-processing">
     <div class="view-intro processing-intro">
       <div>
-        <span class="view-kicker">STEP 02 / RUNNING</span>
-        <h3>五个本地工具，在同一份设计数据上工作。</h3>
-        <p>解析需求 → 生成结构 → 排版核价 → 规则校验。每一步输出都写入本次运行轨迹。</p>
+        <span class="view-kicker">正在生成</span>
+        <h3>正在生成三套方案。</h3>
+        <p>需求、结构、核价、校验依次完成，每一步都会留在运行记录里。</p>
       </div>
       <div class="processing-meter"><span class="meter-ring" aria-hidden="true"></span><div><strong>本地处理会话</strong><small>不调用任何云端 API</small></div></div>
     </div>
@@ -677,7 +676,7 @@ function processingTemplate() {
         <div class="log-head"><span>实时运行轨迹 <small>LIVE TRACE</small></span><span class="mono" id="processing-runid">INITIALIZING…</span></div>
         <div class="log-list" id="processing-log-list"><p class="log-empty">运行会话已建立，等待第一个工具…</p></div>
       </div>
-      <div class="processing-foot-row"><p class="processing-foot"><span class="pulse-dot"></span>所有计算均在本浏览器内完成。请稍候；完成后会停在「看方案」，不会自动替你签核。</p><button class="btn btn-quiet btn-small" type="button" data-action="cancel-processing">← 取消并返回修改</button></div>
+      <div class="processing-foot-row"><p class="processing-foot"><span class="pulse-dot"></span>所有计算都在本机完成。完成后会停在「看方案」。</p><button class="btn btn-quiet btn-small" type="button" data-action="cancel-processing">← 取消并返回</button></div>
     </div>
   </div>`;
 }
@@ -939,7 +938,7 @@ function previewCaptionMarkup() {
 function productionPanel(c) {
   const p = c.production;
   if (!p?.feasible) {
-    return `<section class="panel production-panel" aria-label="完整成本核价" data-testid="production-panel"><div class="panel-head compact"><div><span class="overline">PRODUCTION ESTIMATE / 完整核价</span><h4 class="panel-title">当前方案暂时无法核价。</h4></div></div><p class="production-unavailable">${esc(p?.reason || c.cost?.reason || "主材排版不可行，请调整尺寸或盒型。")}</p></section>`;
+    return `<section class="panel production-panel" aria-label="完整成本核价" data-testid="production-panel"><div class="panel-head compact"><div><span class="overline">核价估算</span><h4 class="panel-title">当前方案暂时无法核价。</h4></div></div><p class="production-unavailable">${esc(p?.reason || c.cost?.reason || "主材排版不可行，请调整尺寸或盒型。")}</p></section>`;
   }
   const routeFor = (id) => p.printRoutes.find((r) => r.route === id);
   const digital = routeFor("digital");
@@ -954,7 +953,7 @@ function productionPanel(c) {
   };
   return `<section class="panel production-panel" aria-label="完整成本核价" data-testid="production-panel">
     <div class="production-head">
-      <div><span class="overline">PRODUCTION ESTIMATE / 可落地核价 · ${esc(QUOTE_VERSION)}</span><h4>不只算纸价：一张能拿去问工厂的估算单。</h4><p>主材、印刷、表面处理、模切、糊盒、首件打样全部拆开；按当前批量比较数码与胶印。费率透明可查，不是供应商正式报价。</p></div>
+      <div><span class="overline">核价估算 · ${esc(QUOTE_VERSION)}</span><h4>完整核价估算</h4><p>主材、印刷、表面、模切、糊盒、打样逐项列出。按当前批量比较数码与胶印；费率为示例，不是供应商报价。</p></div>
       <div class="production-total"><span>本批综合估算</span><strong>${money(p.totalCny)}</strong><small>${p.quantity} 只 · 单只约 ${money(p.unitTotalCny, p.unitTotalCny < 1 ? 3 : 2)}</small></div>
     </div>
     <div class="production-chips">
@@ -1035,9 +1034,9 @@ function decisionTemplate(stage = "decision") {
   return `<div class="view view-decision ${isReview ? "is-proposals" : "is-decide"}">
     <div class="view-intro decision-intro">
       <div>
-        <span class="view-kicker">${isReview ? "STEP 02 / REVIEW" : "STEP 03 / DECIDE"}</span>
-        <h3>${isReview ? "先看方案：三套候选摆在一起，慢慢比。" : "三个候选，现在由你拍板。"}</h3>
-        <p>${isReview ? "这一步会停留，不会自动跳走。点候选卡切换当前查看，再用展开刀模、折叠演示、3D 或外观稿看细节；看完再进入核价与签核。" : "同一套候选，现在看完整核价与逐条规则，选一个并填写签核人。拿不准就退回「看方案」继续比较。"}</p>
+        <span class="view-kicker">${isReview ? "第 2 步 · 看方案" : "第 3 步 · 决定"}</span>
+        <h3>${isReview ? "先看方案。" : "选一套，然后签核。"}</h3>
+        <p>${isReview ? "三套候选都在这里。点选切换预览，看完再进入核价与签核。" : "核对细节与核价，选定方案并填写签核人。拿不准可以退回「看方案」。"}</p>
       </div>
       <div class="run-stamp"><span>RUN ID</span><strong class="mono">${esc(run.runId)}</strong><small>${esc(product)} · ${input.quantity} 只</small></div>
     </div>
@@ -1045,7 +1044,7 @@ function decisionTemplate(stage = "decision") {
     <div class="decision-workspace">
       <section class="panel drawing-panel" aria-label="当前方案预览">
         <div class="drawing-head">
-          <div><span class="overline">SELECTED SCHEME / 当前查看</span><h4>${esc(product)} <span class="tier-inline">· ${esc(selected.styleName || "")} · ${esc(selected.tierName)}</span></h4></div>
+          <div><span class="overline">当前方案</span><h4>${esc(product)} <span class="tier-inline">· ${esc(selected.styleName || "")} · ${esc(selected.tierName)}</span></h4></div>
           ${previewTabsMarkup()}
         </div>
         <div class="drawing-canvas ${previewModeClass()}" id="drawing-canvas">${preview}</div>
@@ -1061,7 +1060,7 @@ function decisionTemplate(stage = "decision") {
 
       <aside class="panel review-panel" aria-label="独立校验结论">
         <div class="review-head">
-          <div><span class="overline">QUALITY GATE / 独立校验</span><h4>${selected.validation.checks.length} 条检查，逐条有数。</h4></div>
+          <div><span class="overline">规则校验</span><h4>${selected.validation.checks.length} 项检查</h4></div>
           <div class="verdict-badge verdict-${status.cls}"><span class="verdict-glyph">${status.glyph}</span><div><strong>${esc(selected.validation.statusLabel)}</strong><small>${counts.pass} 通过 · ${counts.warn} 提醒 · ${counts.veto} 否决</small></div></div>
         </div>
         <div class="review-product-line"><span>当前对象</span><strong>${esc(selected.tierName)} / ${esc(selected.material.name)}</strong><span class="status-dot ${status.cls}">${status.label}</span></div>
@@ -1070,16 +1069,16 @@ function decisionTemplate(stage = "decision") {
     </div>
 
     ${isReview ? `<section class="panel stage-next-bar" aria-label="下一步">
-      <div><span class="overline">READY FOR DECISION? / 下一步</span><h4>方案看够了，再去核价与签核。</h4><p>当前已选 <strong>${esc(selected.tierName)}</strong>。下一步会展开完整六项核价、印刷路线比选和人工签核；不会自动替你选，也不会自动提交。</p></div>
+      <div><span class="overline">下一步</span><h4>这套可以吗？</h4><p>当前选择：<strong>${esc(selected.tierName)}</strong>。下一步查看核价明细并签核。</p></div>
       <div class="stage-nav-actions"><button class="btn btn-quiet" type="button" data-action="go-brief">← 返回修改需求</button><button class="btn btn-primary btn-large" type="button" data-action="go-decision">进入核价与签核 ${ICON.arrow}</button></div>
     </section>` : `${productionPanel(selected)}
     <div class="stage-back-row"><button class="btn btn-quiet btn-small" type="button" data-action="go-proposals">← 返回看方案</button><button class="btn btn-quiet btn-small" type="button" data-action="go-brief">↩ 修改需求</button><span>退回不会清空当前设计；需要重新运行或重新签核时由你决定。</span></div>
     <section class="panel signoff-panel ${vetoed ? "is-blocked" : ""}" id="signoff-panel">
       <div class="signoff-copy">
-        <span class="overline">HUMAN-IN-THE-LOOP / 人工签核</span>
-        <h4>机器已经给出判断，<br />接下来是你的名字。</h4>
-        <p>签核即冻结当前方案。系统会保存本次设计快照、规则结论与审批人，并生成 SHA-256 设计指纹。</p>
-        <div class="signoff-safety"><span>${ICON.shield}</span><p>不会自动替你选。${vetoed ? "当前方案已被否决，必须改选。" : "只有你确认后，文控才开放工程包。"}</p></div>
+        <span class="overline">人工签核</span>
+        <h4>确认方案，<br />然后签核。</h4>
+        <p>签核会冻结当前方案，保存设计快照、规则结论与审批人，并生成 SHA-256 指纹。</p>
+        <div class="signoff-safety"><span>${ICON.shield}</span><p>${vetoed ? "当前方案已被否决，请改选。" : "需要你主动确认；签核后才会开放工程文件。"}</p></div>
       </div>
       <form class="signoff-form" id="signoff-form" novalidate>
         ${vetoBlock}${warningBlock}
@@ -1135,9 +1134,9 @@ function handoverTemplate() {
   return `<div class="view view-handover">
     <div class="handover-hero">
       <div class="handover-hero-main">
-        <span class="view-kicker">STEP 04 / HANDOVER</span>
+        <span class="view-kicker">第 4 步 · 交付</span>
         <h3>文件可以交给下一位了。</h3>
-        <p>方案已由 <strong>${esc(record.approver)}</strong> 签核封存。下面每一份文件都来自同一个设计快照，不是重新生成的另一版。</p>
+        <p>方案已由 <strong>${esc(record.approver)}</strong> 签核封存。以下文件都来自同一份设计快照。</p>
         <div class="handover-tags"><span>${ICON.check}规则校验完成</span><span>${ICON.check}人工签核完成</span><span>${ICON.check}设计指纹封存</span></div>
         <div class="handover-back"><button class="btn btn-quiet btn-small" type="button" data-action="go-decision">← 返回做决定 / 重新选择</button><button class="btn btn-quiet btn-small" type="button" data-action="go-brief">↩ 修改需求</button><span>已生成的签核记录保留在右上角「签核记录」；返回后可重新比较或再次签核。</span></div>
       </div>
@@ -1158,7 +1157,7 @@ function handoverTemplate() {
     <div class="handover-grid">
       <section class="panel drawing-panel handover-drawing" aria-label="封存方案预览">
         <div class="drawing-head">
-          <div><span class="overline">SEALED SNAPSHOT / 封存快照</span><h4>${esc(product)} <span class="tier-inline">· ${esc(c.styleName || "")} · ${esc(c.tierName)}</span></h4></div>
+          <div><span class="overline">封存快照</span><h4>${esc(product)} <span class="tier-inline">· ${esc(c.styleName || "")} · ${esc(c.tierName)}</span></h4></div>
           ${previewTabsMarkup()}
         </div>
         <div class="drawing-canvas ${previewModeClass()}" id="drawing-canvas">${preview}</div>
@@ -1173,7 +1172,7 @@ function handoverTemplate() {
 
       <section class="panel package-panel" aria-label="工程文件包">
         <div class="package-head">
-          <div><span class="overline">DELIVERABLES / 工程包</span><h4>六类文件，一处交接。</h4></div>
+          <div><span class="overline">工程文件</span><h4>六类文件</h4></div>
           <span class="package-count">6 FILES</span>
         </div>
         <div class="file-list">
@@ -1194,13 +1193,13 @@ function handoverTemplate() {
 
     <div class="handover-lower">
       <section class="panel trace-panel">
-        <div class="panel-head compact"><div><span class="overline">WORKFLOW TRACE / 运行轨迹</span><h4 class="panel-title">五个工具，一条可复盘的链。</h4></div><span class="tiny-tag">${esc(run.runId)}</span></div>
+        <div class="panel-head compact"><div><span class="overline">运行记录</span><h4 class="panel-title">从需求到封存</h4></div><span class="tiny-tag">${esc(run.runId)}</span></div>
         <ol class="trace-list">
           ${trace.map((item) => `<li class="trace-item"><span class="trace-seq">${String(item.seq).padStart(2, "0")}</span><div><strong>${esc(agentName(item.agentId))}<small>${esc(agentTitle(item.agentId))}</small></strong><p>${esc(item.summary)}</p></div><span class="trace-state">${item.status === "done" ? "已交付" : esc(item.status)}</span></li>`).join("")}
         </ol>
       </section>
       <section class="panel handover-checks">
-        <div class="panel-head compact"><div><span class="overline">HANDOVER NOTES / 交接备忘</span><h4 class="panel-title">签字之后，仍然要打样。</h4></div><span class="tiny-tag">${allPass ? "无否决项" : "请注意"}</span></div>
+        <div class="panel-head compact"><div><span class="overline">交接备忘</span><h4 class="panel-title">签字之后，仍然要打样。</h4></div><span class="tiny-tag">${allPass ? "无否决项" : "请注意"}</span></div>
         <ul class="notes-list">
           <li><span>01</span><div><strong>这是一份打样讨论稿，不是最终生产刀版。</strong><p>纸张纹向、实际克重/厚度、模切压痕补偿、出血、印刷色序由刀模厂和印前工程师复核确认。</p></div></li>
           <li><span>02</span><div><strong>先做白样，再谈量产。</strong><p>把产品、内衬与真实包材装进去，检查开合手感、插舌松紧、压痕回弹与运输防护后再定稿。</p></div></li>
