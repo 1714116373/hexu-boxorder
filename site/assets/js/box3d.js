@@ -545,10 +545,10 @@ export function createBox3D(container, candidate, input, options = {}) {
 
   // —— 开合演示：RTE 以背脊为轴掀盖；抽屉沿 Z 轴抽出。可自动播放、暂停在任意角度。 ——
   let openAmount = 0;
+  // v2.2: 只自动播放一次——打开后停在 100%，不再无限循环；用户可随时收合/继续/暂停。
+  const OPEN_DUR = 1.55;
   let playing = !prefersReduced && (options.autoOpen ?? true);
-  const OPEN_START = 0.28, OPEN_DUR = 1.85, HOLD_OPEN = 1.05, CLOSE_DUR = 1.45, HOLD_CLOSED = 0.75;
-  const CYCLE = OPEN_START + OPEN_DUR + HOLD_OPEN + CLOSE_DUR + HOLD_CLOSED;
-  let demoClock = OPEN_START;
+  let animTarget = 1;
   let lastOpenPercent = -1;
   const ui = document.createElement("div");
   ui.className = "box3d-controls";
@@ -565,7 +565,7 @@ export function createBox3D(container, candidate, input, options = {}) {
   const openRange = ui.querySelector(".box3d-open-range");
   const openValue = ui.querySelector(".box3d-open-value");
   function syncPlayUI() {
-    playBtn.textContent = playing ? "⏸ 暂停" : "▶ 开合演示";
+    playBtn.textContent = playing ? "⏸ 暂停" : openAmount >= 0.5 ? "↩ 收合" : "▶ 打开演示";
     playBtn.setAttribute("aria-pressed", String(playing));
     container.dataset.openPlaying = String(playing);
   }
@@ -582,26 +582,28 @@ export function createBox3D(container, candidate, input, options = {}) {
     openAmount = clamp(Number(value) || 0, 0, 1);
     applyOpenAmount(openAmount);
     syncOpenUI();
+    if (!playing) syncPlayUI();
   }
   function setPlaying(next) {
     playing = Boolean(next);
-    if (playing) demoClock = OPEN_START + openAmount * OPEN_DUR;
+    if (playing) animTarget = openAmount >= 0.5 ? 0 : 1;
     syncPlayUI();
   }
   function onOpenInput(event) {
     playing = false;
-    syncPlayUI();
     setOpenAmount(Number(event.target.value) / 100);
+    syncPlayUI();
     container.dataset.userInteracted = "true";
   }
   function onPlayClick(event) {
     event.stopPropagation();
-    setPlaying(!playing);
+    if (playing) { playing = false; syncPlayUI(); }
+    else { animTarget = openAmount >= 0.5 ? 0 : 1; playing = true; syncPlayUI(); }
   }
   openRange.addEventListener("input", onOpenInput);
   playBtn.addEventListener("click", onPlayClick);
-  syncPlayUI();
   setOpenAmount(playing ? 0 : (options.initialOpen ?? 0));
+  syncPlayUI();
   syncOpenUI(true);
   container.dataset.openKind = openKind;
   container.dataset.contentType = contentLabel;
@@ -620,7 +622,7 @@ export function createBox3D(container, candidate, input, options = {}) {
     drag.x = e.clientX; drag.y = e.clientY;
   };
   const onPointerUp = (e) => { if (!drag || e.pointerId === drag.id) { drag = null; canvas.classList.remove("is-grabbing"); } };
-  const reset = () => { yaw = base.y; pitch = base.x; zoom = 1; auto = false; setPlaying(false); demoClock = OPEN_START; setOpenAmount(0); updateCamera(); };
+  const reset = () => { yaw = base.y; pitch = base.x; zoom = 1; auto = false; playing = false; animTarget = 0; setOpenAmount(0); updateCamera(); };
   const onDouble = () => reset();
   const onWheel = (e) => { e.preventDefault(); zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0012), 0.72, 1.55); updateCamera(); auto = false; };
   const onKey = (e) => {
@@ -630,8 +632,8 @@ export function createBox3D(container, candidate, input, options = {}) {
       if (map[e.key][0] === "yaw") yaw += map[e.key][1]; else pitch = clamp(pitch + map[e.key][1], -0.36, 0.64);
     } else if (e.key === "+" || e.key === "=") zoom = clamp(zoom * 1.08, 0.72, 1.55);
     else if (e.key === "-") zoom = clamp(zoom / 1.08, 0.72, 1.55);
-    else if (e.key === " ") { e.preventDefault(); setPlaying(!playing); }
-    else if (e.key === "o" || e.key === "O") { setPlaying(false); setOpenAmount(openAmount > 0.5 ? 0 : 1); }
+    else if (e.key === " ") { e.preventDefault(); if (playing) { playing = false; syncPlayUI(); } else { animTarget = openAmount >= 0.5 ? 0 : 1; playing = true; syncPlayUI(); } }
+    else if (e.key === "o" || e.key === "O") { playing = false; setOpenAmount(openAmount > 0.5 ? 0 : 1); }
     else if (e.key === "Home" || e.key === "0") reset();
   };
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -647,8 +649,12 @@ export function createBox3D(container, candidate, input, options = {}) {
     if (disposed) return;
     const rect = container.getBoundingClientRect();
     const w = Math.max(240, Math.floor(rect.width));
-    const h = Math.max(220, Math.floor(rect.height));
-    renderer.setSize(w, h, false);
+    // 控件独立占据底部工具条，画布只使用上方可用区域，不再让滑杆遮挡模型。
+    const controlsH = Math.ceil(ui.getBoundingClientRect().height || 56);
+    const h = Math.max(190, Math.floor(rect.height - controlsH - 4));
+    renderer.setSize(w, h, true);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     updateCamera();
@@ -667,20 +673,14 @@ export function createBox3D(container, candidate, input, options = {}) {
     lastTime = tm;
     if (auto && !drag) { yaw += dt * 0.11; }
     if (playing) {
-      demoClock = (demoClock + dt) % CYCLE;
-      let p = 0;
-      if (demoClock >= OPEN_START) {
-        if (demoClock < OPEN_START + OPEN_DUR) {
-          const u = (demoClock - OPEN_START) / OPEN_DUR;
-          p = u * u * (3 - 2 * u);
-        } else if (demoClock < OPEN_START + OPEN_DUR + HOLD_OPEN) {
-          p = 1;
-        } else if (demoClock < OPEN_START + OPEN_DUR + HOLD_OPEN + CLOSE_DUR) {
-          const u = (demoClock - OPEN_START - OPEN_DUR - HOLD_OPEN) / CLOSE_DUR;
-          p = 1 - u * u * (3 - 2 * u);
-        }
+      const dir = Math.sign(animTarget - openAmount) || 1;
+      const next = clamp(openAmount + dir * dt / OPEN_DUR, 0, 1);
+      const arrived = dir > 0 ? next >= animTarget : next <= animTarget;
+      setOpenAmount(arrived ? animTarget : next);
+      if (arrived) {
+        playing = false;
+        syncPlayUI();
       }
-      setOpenAmount(p);
     }
     root.rotation.y = yaw;
     root.rotation.x = pitch;
@@ -719,3 +719,6 @@ export function createBox3D(container, candidate, input, options = {}) {
     },
   };
 }
+
+// 供 v2.2 的轻量实时 3D 草图复用同一套 CMF 纹理绘制语言。
+export { hero, emblem, back, side, plain, disposeObject, paperMaterial };

@@ -6,13 +6,14 @@
     <meta name="theme-color" content="#15342c" />
     <meta
       name="description"
-      content="盒序 HÉXÙ v2.1：打开即用的包装设计工作台。先看可开合的 3D 成品，再改结构、尺寸、纸张、印刷与成本。反插盒/抽屉礼盒、完整核价与可交接工程文件。"
+      content="盒序 HÉXÙ 包装设计助手：打开即可使用的折叠纸盒设计工具。从平面折叠成 3D，拖动尺寸和纸张同时更新刀模与 3D，比较方案、核价并交接工程文件。"
     />
-    <title>盒序 HÉXÙ｜打开即用的包装设计工作台</title>
+    <title>盒序 HÉXÙ｜包装设计助手 · 打开即用</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/css/styles.css" />
     <link rel="stylesheet" href="./assets/css/v2.css" />
     <link rel="stylesheet" href="./assets/css/v21.css" />
+    <link rel="stylesheet" href="./assets/css/v22.css" />
     <link rel="stylesheet" href="./assets/css/print.css" />
   </head>
   <body>
@@ -48,10 +49,11 @@
       <section class="hero hero-v21" aria-labelledby="hero-title">
         <div class="hero-inner">
           <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-dot"></span>3D 开合演示 · 案例即起点 · 做完可交接</p>
-            <h1 id="hero-title">先看成品，<br /><em>再动手改。</em></h1>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>包装设计助手 · 3D 开合 · 平面折叠 · 案例即起点</p>
+            <h1 id="hero-title">盒序<br /><em>包装设计助手</em></h1>
+            <p class="hero-tagline">先看成品，再动手改。</p>
             <p class="hero-lead">
-              打开就有可开合的 3D 包装。选个案例，拖两下尺寸，换换纸和印刷，完整成本与工程文件一起给出。
+              说一句需求就能设计纸盒：拖动尺寸或换纸，刀模和 3D 同时跟着变；还能看包装怎样从平面折成成品。完整成本与工程文件一起给出。
             </p>
             <div class="hero-actions">
               <button class="btn btn-primary btn-large" id="hero-start-btn" type="button">
@@ -70,7 +72,7 @@
           <div class="hero-visual hero-showcase" aria-label="盒序 v2.1 交互式 3D 首屏：山见雪松香薰蜡烛反插盒，自动掀盖与装载产品占位体">
             <div class="hero-3d-stage">
               <div id="hero-3d" class="hero-3d-mount" data-testid="hero-three"></div>
-              <div class="hero-stage-label"><i></i>实时 3D · 自动开合</div>
+              <div class="hero-stage-label"><i></i>实时 3D · 打开演示（只播一次）</div>
               <div class="hero-stage-title"><strong>山见 · 雪松香薰蜡烛</strong><span>RTE 反插盒 · 400 g 白卡 · 松烟朱砂</span></div>
               <div class="hero-stage-foot">拖动旋转 · 空格暂停开合 · 双击复位</div>
             </div>
@@ -92,8 +94,8 @@
           <div class="onboarding-bar" id="onboarding" hidden>
             <div class="onboarding-steps">
               <span><b>1</b>写/说一句需求，或点案例</span>
-              <span><b>2</b>拖尺寸滑块，实时形体马上变</span>
-              <span><b>3</b>生成后拖 3D 看开合与核价</span>
+              <span><b>2</b>看方案会停留，随时可回上一步</span>
+              <span><b>3</b>拖尺寸/纸张，刀模与 3D 同时变</span>
             </div>
             <button class="onboarding-skip" id="onboarding-dismiss" type="button">跳过，直接开始 ×</button>
           </div>
@@ -101,11 +103,11 @@
           <div class="studio-window" id="studio-window">
             <div class="window-bar">
               <div class="window-id"><span class="window-mark" aria-hidden="true"></span><strong>HX WORKSPACE</strong><span>/</span><span id="workspace-project-label">未命名设计</span></div>
-              <div class="window-status"><span class="status-light" aria-hidden="true"></span><span id="workspace-status-text">等待输入</span><span class="mono" id="workspace-version">v2.1.0</span></div>
+              <div class="window-status"><span class="status-light" aria-hidden="true"></span><span id="workspace-status-text">等待输入</span><span class="mono" id="workspace-version">v2.2.0</span></div>
             </div>
             <ol class="stepper" id="stepper" aria-label="设计流程">
               <li data-step="1" class="is-current"><span class="step-no">01</span><span class="step-label">说需求<small>DESCRIBE</small></span></li>
-              <li data-step="2"><span class="step-no">02</span><span class="step-label">看方案<small>GENERATE</small></span></li>
+              <li data-step="2"><span class="step-no">02</span><span class="step-label">看方案<small>REVIEW</small></span></li>
               <li data-step="3"><span class="step-no">03</span><span class="step-label">做决定<small>DECIDE</small></span></li>
               <li data-step="4"><span class="step-no">04</span><span class="step-label">交付<small>HANDOVER</small></span></li>
             </ol>
@@ -133,7 +135,7 @@
           <p>《智能设计理论与应用》期末大作业 · 24121006 桂盛馨 · 24120985 赵淞</p>
           <p><a href="./help.html">帮助与说明</a> · <a href="./help.html#boundaries">打样与核价边界</a></p>
         </div>
-        <div class="footer-version"><span>APP v2.1.0</span><span>ENGINE 2.0.0</span></div>
+          <div class="footer-version"><span>APP v2.2.0</span><span>ENGINE 2.0.0</span></div>
       </div>
     </footer>
 

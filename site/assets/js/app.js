@@ -21,6 +21,8 @@ import {
 import { ARTWORK_THEMES, artworkMeta, artworkSvgMarkup, getArtworkTheme } from "./artwork.js";
 import { PRODUCTION_RATES, QUOTE_VERSION, estimateProduction } from "./costing.js";
 import { createBox3D } from "./box3d.js";
+import { createLiveBox3D } from "./live3d.js";
+import { createFold3D } from "./fold3d.js";
 import {
   SVG_PALETTE,
   bomCsv,
@@ -33,7 +35,7 @@ import { createZip } from "./zip.js";
 
 const STORAGE_KEY = "hexu.approvals.v1";
 const MAX_HISTORY = 30;
-const VIEW_STEP = { brief: 1, processing: 2, decision: 3, handover: 4 };
+const VIEW_STEP = { brief: 1, processing: 2, proposals: 2, decision: 3, handover: 4 };
 const DARK_HERO_PALETTE = {
   paper: "#214a3d",
   paperStroke: "#3d6758",
@@ -137,6 +139,7 @@ const state = {
   errors: [],
   processingEvents: [],
   run: null,
+  runDirty: false,
   selectedId: null,
   previewMode: "3d",
   approver: "",
@@ -198,14 +201,27 @@ function mountHeroShowcase() {
 }
 
 let briefPreviewFrame = 0;
+let brief3dController = null;
+let brief3dTimer = 0;
+let lastBrief3dAt = 0;
+
+function briefPreviewModel() {
+  try {
+    const input = normalizeInput({ ...DEFAULT_DESIGN_OPTIONS, ...state.form });
+    const dimsOk = ["L", "W", "H"].every((k) => Number.isFinite(input[k]) && input[k] >= SYSTEM_SCOPE[k].min && input[k] <= SYSTEM_SCOPE[k].max);
+    if (!dimsOk) return null;
+    const candidates = generateCandidates(input);
+    return { input, candidate: candidates.find((c) => c.tierId === "balanced") || candidates[0] };
+  } catch {
+    return null;
+  }
+}
 
 function liveBriefPreviewMarkup() {
-  const raw = { ...DEFAULT_DESIGN_OPTIONS, ...state.form };
-  const input = normalizeInput(raw);
-  const dimsOk = ["L", "W", "H"].every((k) => Number.isFinite(input[k]) && input[k] >= SYSTEM_SCOPE[k].min && input[k] <= SYSTEM_SCOPE[k].max);
-  if (!dimsOk) return `<div class="brief-preview-empty"><span>↔</span><p>填好 L / W / H，这里会立刻显示真实展开形体。</p></div>`;
+  const model = briefPreviewModel();
+  if (!model) return `<div class="brief-preview-empty"><span>↔</span><p>填好 L / W / H，这里会立刻显示真实展开形体。</p></div>`;
   try {
-    const candidate = generateCandidates(input).find((c) => c.tierId === "balanced") || generateCandidates(input)[0];
+    const { input, candidate } = model;
     const stock = STOCK_LIBRARY[input.stockTone] || STOCK_LIBRARY.white;
     const structure = STRUCTURE_LIBRARY[input.styleId] || STRUCTURE_LIBRARY.rte;
     const svg = svgMarkup(candidate.geometry, { input, candidate, includeLabels: false, standalone: false, palette: SVG_PALETTE, idSuffix: "BriefLive" });
@@ -225,6 +241,50 @@ function updateBriefLivePreview() {
   const mount = $("#brief-live-preview");
   if (!mount) return;
   mount.innerHTML = liveBriefPreviewMarkup();
+  const model = briefPreviewModel();
+  if (model) {
+    mount.dataset.inside = `${fmt(model.candidate.inside.L)} × ${fmt(model.candidate.inside.W)} × ${fmt(model.candidate.inside.H)}`;
+    mount.dataset.outline = `${fmt(model.candidate.geometry.bounds.width)} × ${fmt(model.candidate.geometry.bounds.height)}`;
+    mount.dataset.paper = `${model.candidate.material.stock === "kraft" ? "牛皮卡" : "白卡"} · ${model.candidate.material.gsm} g/m² · ${fmt(model.candidate.material.caliperMm, 2)} mm`;
+  } else {
+    delete mount.dataset.inside; delete mount.dataset.outline; delete mount.dataset.paper;
+  }
+}
+
+function disposeBrief3D() {
+  clearTimeout(brief3dTimer);
+  brief3dTimer = 0;
+  if (brief3dController) {
+    try { brief3dController.dispose(); } catch { /* DOM 已被替换，忽略 */ }
+    brief3dController = null;
+  }
+}
+
+function updateBriefLive3D() {
+  if (!brief3dController) return;
+  const model = briefPreviewModel();
+  if (!model) return;
+  try { brief3dController.update(model.candidate, model.input); } catch (error) { brief3dController?.dispose?.(); brief3dController = null; const mount = $("#brief-live-3d"); if (mount) { mount.dataset.live3d = "error"; mount.innerHTML = `<p class="live3d-fallback">3D 草模暂不可用：调整 L/W/H 后重试；2D 刀模仍会实时更新。</p>`; } }
+}
+
+function mountBriefLive3D() {
+  disposeBrief3D();
+  disposeFold3D();
+  const mount = $("#brief-live-3d");
+  if (!mount) return;
+  if (!briefPreviewModel()) { mount.innerHTML = `<div class="live3d-empty"><span>3D</span><small>填好尺寸，这里同步安装模型</small></div>`; return; }
+  try {
+    brief3dController = createLiveBox3D(mount);
+  } catch (error) {
+    mount.dataset.live3d = "error";
+    mount.dataset.live3dError = String(error.message || error);
+    brief3dController = null;
+  }
+  if (!brief3dController) {
+    mount.innerHTML = `<p class="live3d-fallback">当前浏览器未启用 WebGL；2D 工程刀模仍会实时更新，正式生成后可查看外观稿。</p>`;
+    return;
+  }
+  updateBriefLive3D();
 }
 
 function scheduleBriefPreview() {
@@ -233,6 +293,14 @@ function scheduleBriefPreview() {
     briefPreviewFrame = 0;
     updateBriefLivePreview();
   });
+  // 3D 重建纹理比重绘 SVG 昂贵，约 60ms 一次；拖动中持续尾随刷新，不饿死也不卡手。
+  if (!brief3dTimer) {
+    brief3dTimer = setTimeout(() => {
+      brief3dTimer = 0;
+      lastBrief3dAt = performance.now();
+      updateBriefLive3D();
+    }, Math.max(0, 60 - (performance.now() - lastBrief3dAt)));
+  }
 }
 
 function renderAgentBoard() {
@@ -294,6 +362,7 @@ function renderChrome() {
   const statusMap = {
     brief: state.errors.length ? "输入待修正" : "等待输入",
     processing: "工具链计算中",
+    proposals: "方案已生成 · 可停留查看",
     decision: "待人工签核",
     handover: "已封存 · 可交接",
   };
@@ -305,7 +374,7 @@ function renderChrome() {
   $("#workspace-version").textContent = `v${APP_VERSION}`;
   document.title = state.run && state.view !== "brief"
     ? `${name} · 盒序 HÉXÙ`
-    : "盒序 HÉXÙ｜打开即用的包装设计工作台";
+    : "盒序 HÉXÙ｜包装设计助手 · 打开即用";
 }
 
 /* ————————————————————————————————————————————————————————————————
@@ -314,11 +383,11 @@ function renderChrome() {
 
 function listenerHintMarkup() {
   if (state.lastEdited === "form") {
-    return `<span class="hint-orb">${ICON.spark}</span><span><strong>以「精修参数」为准</strong>　你刚拖动或修改了精确值；需要从文字重算时，可再次点「解析并生成方案」。</span>`;
+    return `<span class="hint-orb">${ICON.spark}</span><span><strong>以当前滑块 / 参数为准</strong>　你刚拖动或修改了数值，刀模与 3D 已同步；需要从文字重算时，可再次点「解析并生成方案」。</span>`;
   }
   const parsed = state.parsed || parseBrief(state.briefText);
   if (!String(state.briefText || "").trim()) {
-    return `<span class="hint-orb">${ICON.spark}</span><span>输入一句需求，或点选下方案例；需要精确值时展开「精修参数」。</span>`;
+    return `<span class="hint-orb">${ICON.spark}</span><span>输入一句需求，或点选下方案例；右侧可直接拖尺寸、换纸张，更多工艺在「精修参数」。</span>`;
   }
   if (!parsed.recognized.length) {
     return `<span class="hint-orb">${ICON.spark}</span><span>还没有读到明确字段。试试“品牌「…」、一款「…」、78×52×82 mm、320 g、300 盒、易碎、已配内衬”这样的表述。</span>`;
@@ -480,6 +549,7 @@ function workspaceBriefTemplate() {
       <span class="brief-ease-badge"><i></i>打开即用 · 全流程本地</span>
     </div>
     ${errorBox}
+    ${state.run && !state.runDirty ? `<div class="resume-run-bar"><span><i></i>已有一份生成好的方案，可继续查看；需要修改就拖右侧参数或改文字，再重新生成。</span><button class="btn btn-outline-strong btn-small" type="button" data-action="go-proposals">返回刚才的方案 →</button></div>` : ""}
     <div class="brief-primary">
       <section class="panel brief-nlp" aria-labelledby="nlp-title">
         <div class="panel-head">
@@ -498,9 +568,32 @@ function workspaceBriefTemplate() {
         <p class="voice-privacy">语音是便捷输入，识别由浏览器提供；常规文字与计算全程不离开本机。</p>
       </section>
       <aside class="panel brief-live" aria-label="实时形体预览">
-        <div class="brief-live-head"><div><span class="overline">LIVE SHAPE / 实时形体</span><h4>拖动参数，形体马上变。</h4></div><span class="live-preview-badge">1:1 mm</span></div>
-        <div id="brief-live-preview" class="brief-live-preview" aria-live="polite"></div>
-        <p class="brief-live-note">按当前模板与纸种的中档形体即时重绘；正式结果仍会比较三档材质/余量。</p>
+        <div class="brief-live-head"><div><span class="overline">LIVE STUDIO / 实时预览</span><h4>拖一下，刀模和 3D 一起变。</h4></div><span class="live-preview-badge">2D + 3D · 同源</span></div>
+        <div class="live-pair">
+          <section class="live-pane live-pane-2d" aria-label="2D 实时展开刀模">
+            <div class="live-pane-top"><span>展开刀模</span><small>实时重算</small></div>
+            <div id="brief-live-preview" class="brief-live-preview" aria-live="polite"></div>
+          </section>
+          <section class="live-pane live-pane-3d" aria-label="3D 实时草模">
+            <div class="live-pane-top"><span>3D 草模</span><small>可拖动旋转</small></div>
+            <div id="brief-live-3d" class="brief-live3d-mount" data-live3d="loading"></div>
+          </section>
+        </div>
+        <div class="live-quick-row">
+          <span class="live-quick-label">纸张</span>
+          <div class="quick-toggle" role="group" aria-label="纸张快捷切换">
+            <button type="button" data-action="quick-stock" data-value="white" class="${f.stockTone === "white" ? "is-active" : ""}" aria-pressed="${f.stockTone === "white"}">${esc(STOCK_LIBRARY.white.shortName)}</button>
+            <button type="button" data-action="quick-stock" data-value="kraft" class="${f.stockTone === "kraft" ? "is-active" : ""}" aria-pressed="${f.stockTone === "kraft"}">${esc(STOCK_LIBRARY.kraft.shortName)}</button>
+          </div>
+          <span class="live-quick-note">拖尺寸滑块或换纸，2D 刀模与右侧 3D 草模同时更新</span>
+        </div>
+        <div class="slider-list live-slider-list">
+          ${sliderRow("L", "L", "正面宽", SYSTEM_SCOPE.L.min, SYSTEM_SCOPE.L.max, 1, 80)}
+          ${sliderRow("W", "W", "侧宽 / 深", SYSTEM_SCOPE.W.min, SYSTEM_SCOPE.W.max, 1, 50)}
+          ${sliderRow("H", "H", "高", SYSTEM_SCOPE.H.min, SYSTEM_SCOPE.H.max, 1, 60)}
+          ${sliderRow("weightG", "g", "单件毛重", 1, 1000, 1, 300, "g")}
+        </div>
+        <p class="brief-live-note">拖动时两张预览实时跟随；正式方案仍会比较三档材质与余量。3D 草模只示意尺寸/CMF；开合演示在方案页查看。</p>
       </aside>
     </div>
     <section class="panel brief-cases" id="cases-anchor" aria-labelledby="cases-title">
@@ -509,7 +602,7 @@ function workspaceBriefTemplate() {
     </section>
     <details class="panel refine-panel" id="refine-panel" ${state.refineOpen ? "open" : ""}>
       <summary>
-        <span class="refine-summary-main"><span class="overline">FINE TUNE / 精修</span><strong>精修参数</strong><small>盒型模板 · 纸张 · 印刷 · 尺寸滑块 · CMF</small></span>
+        <span class="refine-summary-main"><span class="overline">FINE TUNE / 精修</span><strong>精修参数</strong><small>盒型模板 · 纸张 · 印刷工艺 · CMF 外观</small></span>
         <span class="refine-summary-meta">${selectedStructure.shortName} · ${esc(selectedStock.shortName)} · ${esc(selectedTheme.name)} <b>展开精修</b></span>
       </summary>
       <div class="refine-body">
@@ -517,15 +610,6 @@ function workspaceBriefTemplate() {
         <div class="form-grid">
           <label class="field"><span class="field-label">品牌 <small>选填</small></span><input id="field-brand" data-field="brand" type="text" maxlength="24" autocomplete="off" value="${esc(f.brand)}" placeholder="例如：山见" /></label>
           <label class="field"><span class="field-label">产品名称</span><input id="field-product" data-field="productName" type="text" maxlength="40" autocomplete="off" value="${esc(f.productName)}" placeholder="例如：雪松香薰蜡烛" /></label>
-          <div class="field field-span slider-field">
-            <span class="field-label">产品外廓尺寸 <small>拖动滑块实时看形体；右侧数字可精确输入</small></span>
-            <div class="slider-list">
-              ${sliderRow("L", "L", "正面宽", SYSTEM_SCOPE.L.min, SYSTEM_SCOPE.L.max, 1, 80)}
-              ${sliderRow("W", "W", "侧宽 / 深", SYSTEM_SCOPE.W.min, SYSTEM_SCOPE.W.max, 1, 50)}
-              ${sliderRow("H", "H", "高", SYSTEM_SCOPE.H.min, SYSTEM_SCOPE.H.max, 1, 60)}
-              ${sliderRow("weightG", "g", "单件毛重", 1, 1000, 1, 300, "g")}
-            </div>
-          </div>
           <div class="field quantity-field"><span class="field-label">预计批量</span><span class="input-unit"><input id="field-qty" data-field="quantity" type="number" inputmode="numeric" min="1" max="50000" step="1" value="${esc(f.quantity)}" /><i>只 / 盒</i></span><div class="quantity-chips">${[100, 300, 500, 1000, 5000].map((n) => `<button type="button" data-action="set-quantity" data-value="${n}" class="${Number(f.quantity) === n ? "is-active" : ""}">${n}</button>`).join("")}</div></div>
           <div class="field-span toggle-grid">
             <label class="toggle-card"><input type="checkbox" id="field-fragile" data-field="fragile" ${f.fragile ? "checked" : ""} /><span class="toggle-track"><i></i></span><span class="toggle-copy"><strong>内容物易碎</strong><small>玻璃、陶瓷等怕磕碰的产品</small></span></label>
@@ -593,7 +677,7 @@ function processingTemplate() {
         <div class="log-head"><span>实时运行轨迹 <small>LIVE TRACE</small></span><span class="mono" id="processing-runid">INITIALIZING…</span></div>
         <div class="log-list" id="processing-log-list"><p class="log-empty">运行会话已建立，等待第一个工具…</p></div>
       </div>
-      <p class="processing-foot"><span class="pulse-dot"></span>所有计算均在本浏览器内完成。请稍候，让校验官把每一条规则算完。</p>
+      <div class="processing-foot-row"><p class="processing-foot"><span class="pulse-dot"></span>所有计算均在本浏览器内完成。请稍候；完成后会停在「看方案」，不会自动替你签核。</p><button class="btn btn-quiet btn-small" type="button" data-action="cancel-processing">← 取消并返回修改</button></div>
     </div>
   </div>`;
 }
@@ -774,12 +858,14 @@ function isometricSvg(c, input, idSuffix = "Iso") {
 
 function previewMarkup(c, input, suffix) {
   if (state.previewMode === "iso") return isometricSvg(c, input, suffix);
+  if (state.previewMode === "fold") return `<div class="fold-mount" id="fold3d-mount"></div>`;
   if (state.previewMode === "3d") return `<div class="three-mount" id="box3d-mount" data-three-mount></div>`;
   if (state.previewMode === "artwork") return `<div class="artwork-preview" id="artwork-preview">${artworkSvgMarkup(c.geometry, c, input)}</div>`;
   return svgMarkup(c.geometry, { input, candidate: c, includeLabels: true, standalone: false, palette: SVG_PALETTE, idSuffix: suffix });
 }
 
 let box3dController = null;
+let fold3dController = null;
 
 function disposeBox3D() {
   if (box3dController) {
@@ -788,15 +874,31 @@ function disposeBox3D() {
   }
 }
 
+function disposeFold3D() {
+  if (fold3dController) {
+    try { fold3dController.dispose(); } catch { /* DOM 已被替换，忽略 */ }
+    fold3dController = null;
+  }
+}
+
 function mountActivePreview() {
   disposeBox3D();
-  if (state.previewMode !== "3d" || !state.run) return;
-  const mount = $("#box3d-mount");
-  if (!mount) return;
+  disposeFold3D();
+  if (!["3d", "fold"].includes(state.previewMode) || !state.run) return;
   let c = null;
-  if (state.view === "decision") c = state.run.candidates.find((item) => item.id === state.selectedId);
+  if (state.view === "proposals" || state.view === "decision") c = state.run.candidates.find((item) => item.id === state.selectedId);
   else if (state.view === "handover" && state.approval) c = state.run.candidates.find((item) => item.id === state.approval.designSnapshot.candidate.id);
   if (!c) return;
+  if (state.previewMode === "fold") {
+    const mount = $("#fold3d-mount");
+    if (!mount) return;
+    try { fold3dController = createFold3D(mount, c, state.run.input, { autoPlay: true }); }
+    catch (error) { mount.dataset.foldState = "error"; mount.dataset.foldError = String(error.message || error); fold3dController = null; }
+    if (!fold3dController) mount.innerHTML = `<div class="three-fallback">${isometricSvg(c, state.run.input, "FoldFallback")}<p>当前浏览器未启用 WebGL，已回退为成型示意；折叠演示需要 WebGL。</p></div>`;
+    return;
+  }
+  const mount = $("#box3d-mount");
+  if (!mount) return;
   try {
     box3dController = createBox3D(mount, c, state.run.input);
   } catch (error) {
@@ -813,11 +915,21 @@ function mountActivePreview() {
 }
 
 function previewTabsMarkup() {
-  const modes = [["dieline", "展开刀模"], ["3d", "3D 实时预览"], ["artwork", "印刷外观稿"]];
+  const modes = [["dieline", "展开刀模"], ["fold", "折叠过程"], ["3d", "3D 预览"], ["artwork", "印刷外观稿"]];
   return `<div class="segmented segmented-preview" role="tablist" aria-label="预览方式">${modes.map(([id, label]) => `<button type="button" role="tab" aria-selected="${state.previewMode === id}" class="${state.previewMode === id ? "is-active" : ""}" data-action="set-preview" data-mode="${id}">${label}</button>`).join("")}</div>`;
 }
 
+function previewModeClass() {
+  return ["3d", "fold", "artwork", "iso"].includes(state.previewMode) ? `is-${state.previewMode}` : "";
+}
+
 function previewCaptionMarkup() {
+  if (state.previewMode === "fold") {
+    const style = state.run?.candidates.find((c) => c.id === state.selectedId)?.geometry.style || state.run?.candidates?.[0]?.geometry.style;
+    return style === "DRW"
+      ? `<span class="legend-item"><i class="legend-dot three"></i>双件套合演示</span><span class="legend-item">外袖 + 内托 · 可暂停/拖进度</span><span class="legend-item">自动只播一次</span><span class="caption-note">抽屉礼盒演示内托推入外袖的装配关系；不是折盒机运动学。</span>`
+      : `<span class="legend-item"><i class="legend-dot three"></i>从平面到 3D</span><span class="legend-item">主面板铰接折叠 · 可暂停/拖进度</span><span class="legend-item">自动只播一次</span><span class="caption-note">先摊开展开图，再折起四壁并合上顶盖；只示意五块主面板，装饰翼/插舌不在动画里。</span>`;
+  }
   if (state.previewMode === "3d") return `<span class="legend-item"><i class="legend-dot three"></i>拖动旋转</span><span class="legend-item">开合可暂停在任意角度</span><span class="legend-item">方向键 / 空格 / O</span><span class="caption-note">按真实内尺寸与 CMF 生成 · 内容物为占位体，只用于看装载关系 · 外观不等同实物色样。</span>`;
   if (state.previewMode === "artwork") return `<span class="legend-item"><i class="legend-line cut"></i>刀模叠对</span><span class="legend-item">RGB 概念稿</span><span class="caption-note">${esc(getArtworkTheme(state.run?.input?.artworkTheme, state.run?.input?.stockTone, state.run?.input?.printColors).name)} · 非 CMYK 分色/专色 RIP 文件；正式印刷须确认出血、色样与叠印。</span>`;
   if (state.previewMode === "iso") return `<span class="caption-note">成型示意仅用于方案沟通，不作为尺寸、结构或印刷依据。</span>`;
@@ -887,7 +999,8 @@ function productionPanel(c) {
   </section>`;
 }
 
-function decisionTemplate() {
+function decisionTemplate(stage = "decision") {
+  const isReview = stage === "proposals";
   const run = state.run;
   const { input, candidates } = run;
   const selected = candidates.find((c) => c.id === state.selectedId) || candidates[0];
@@ -919,12 +1032,12 @@ function decisionTemplate() {
     ? `<div class="signoff-veto"><span class="inline-alert-icon">${ICON.cross}</span><div><strong>此方案已被规则否决，不能进入签核。</strong><p>${esc(selected.validation.checks.find((c) => c.status === "veto")?.message || "")}</p><p>请在上方改选状态为“通过”或“需确认”的方案。</p></div></div>`
     : "";
 
-  return `<div class="view view-decision">
+  return `<div class="view view-decision ${isReview ? "is-proposals" : "is-decide"}">
     <div class="view-intro decision-intro">
       <div>
-        <span class="view-kicker">STEP 03 / DECIDE</span>
-        <h3>三个候选，不替你拍板。</h3>
-        <p>同一盒型模板下，纸种、克重、厚度、装配余量与整套几何逐档重算；再看可拖动的 3D 成型、完整报价与规则结论，比较、质疑，然后选一个。</p>
+        <span class="view-kicker">${isReview ? "STEP 02 / REVIEW" : "STEP 03 / DECIDE"}</span>
+        <h3>${isReview ? "先看方案：三套候选摆在一起，慢慢比。" : "三个候选，现在由你拍板。"}</h3>
+        <p>${isReview ? "这一步会停留，不会自动跳走。点候选卡切换当前查看，再用展开刀模、折叠演示、3D 或外观稿看细节；看完再进入核价与签核。" : "同一套候选，现在看完整核价与逐条规则，选一个并填写签核人。拿不准就退回「看方案」继续比较。"}</p>
       </div>
       <div class="run-stamp"><span>RUN ID</span><strong class="mono">${esc(run.runId)}</strong><small>${esc(product)} · ${input.quantity} 只</small></div>
     </div>
@@ -935,8 +1048,8 @@ function decisionTemplate() {
           <div><span class="overline">SELECTED SCHEME / 当前查看</span><h4>${esc(product)} <span class="tier-inline">· ${esc(selected.styleName || "")} · ${esc(selected.tierName)}</span></h4></div>
           ${previewTabsMarkup()}
         </div>
-        <div class="drawing-canvas ${state.previewMode === "3d" ? "is-3d" : state.previewMode === "artwork" ? "is-artwork" : state.previewMode === "iso" ? "is-iso" : ""}" id="drawing-canvas">${preview}</div>
-        <div class="drawing-caption ${state.previewMode === "3d" ? "is-3d" : state.previewMode === "artwork" ? "is-artwork" : state.previewMode === "iso" ? "is-iso" : ""}">${previewCaptionMarkup()}</div>
+        <div class="drawing-canvas ${previewModeClass()}" id="drawing-canvas">${preview}</div>
+        <div class="drawing-caption ${previewModeClass()}">${previewCaptionMarkup()}</div>
         <dl class="metric-strip">
           <div><dt>设计内尺寸</dt><dd>${fmt(selected.inside.L)} × ${fmt(selected.inside.W)} × ${fmt(selected.inside.H)} <small>mm</small></dd></div>
           <div><dt>展开外廓</dt><dd>${fmt(selected.geometry.bounds.width)} × ${fmt(selected.geometry.bounds.height)} <small>mm</small></dd></div>
@@ -956,8 +1069,11 @@ function decisionTemplate() {
       </aside>
     </div>
 
-    ${productionPanel(selected)}
-
+    ${isReview ? `<section class="panel stage-next-bar" aria-label="下一步">
+      <div><span class="overline">READY FOR DECISION? / 下一步</span><h4>方案看够了，再去核价与签核。</h4><p>当前已选 <strong>${esc(selected.tierName)}</strong>。下一步会展开完整六项核价、印刷路线比选和人工签核；不会自动替你选，也不会自动提交。</p></div>
+      <div class="stage-nav-actions"><button class="btn btn-quiet" type="button" data-action="go-brief">← 返回修改需求</button><button class="btn btn-primary btn-large" type="button" data-action="go-decision">进入核价与签核 ${ICON.arrow}</button></div>
+    </section>` : `${productionPanel(selected)}
+    <div class="stage-back-row"><button class="btn btn-quiet btn-small" type="button" data-action="go-proposals">← 返回看方案</button><button class="btn btn-quiet btn-small" type="button" data-action="go-brief">↩ 修改需求</button><span>退回不会清空当前设计；需要重新运行或重新签核时由你决定。</span></div>
     <section class="panel signoff-panel ${vetoed ? "is-blocked" : ""}" id="signoff-panel">
       <div class="signoff-copy">
         <span class="overline">HUMAN-IN-THE-LOOP / 人工签核</span>
@@ -977,7 +1093,7 @@ function decisionTemplate() {
         </div>
         <div class="signoff-error" id="signoff-error" role="alert">${esc(state.signoffError)}</div>
       </form>
-    </section>
+    </section>`}
   </div>`;
 }
 
@@ -1023,6 +1139,7 @@ function handoverTemplate() {
         <h3>文件可以交给下一位了。</h3>
         <p>方案已由 <strong>${esc(record.approver)}</strong> 签核封存。下面每一份文件都来自同一个设计快照，不是重新生成的另一版。</p>
         <div class="handover-tags"><span>${ICON.check}规则校验完成</span><span>${ICON.check}人工签核完成</span><span>${ICON.check}设计指纹封存</span></div>
+        <div class="handover-back"><button class="btn btn-quiet btn-small" type="button" data-action="go-decision">← 返回做决定 / 重新选择</button><button class="btn btn-quiet btn-small" type="button" data-action="go-brief">↩ 修改需求</button><span>已生成的签核记录保留在右上角「签核记录」；返回后可重新比较或再次签核。</span></div>
       </div>
       <div class="approval-seal" aria-label="已签核封存">
         <span class="seal-top">盒序 HÉXÙ</span>
@@ -1044,8 +1161,8 @@ function handoverTemplate() {
           <div><span class="overline">SEALED SNAPSHOT / 封存快照</span><h4>${esc(product)} <span class="tier-inline">· ${esc(c.styleName || "")} · ${esc(c.tierName)}</span></h4></div>
           ${previewTabsMarkup()}
         </div>
-        <div class="drawing-canvas ${state.previewMode === "3d" ? "is-3d" : state.previewMode === "artwork" ? "is-artwork" : state.previewMode === "iso" ? "is-iso" : ""}" id="drawing-canvas">${preview}</div>
-        <div class="drawing-caption ${state.previewMode === "3d" ? "is-3d" : state.previewMode === "artwork" ? "is-artwork" : state.previewMode === "iso" ? "is-iso" : ""}">${previewCaptionMarkup()}</div>
+        <div class="drawing-canvas ${previewModeClass()}" id="drawing-canvas">${preview}</div>
+        <div class="drawing-caption ${previewModeClass()}">${previewCaptionMarkup()}</div>
         <dl class="metric-strip">
           <div><dt>材质</dt><dd>${c.material.gsm} g/m² <small>${esc(c.material.stock === "kraft" ? "牛皮卡" : "白卡")} · ${fmt(c.material.caliperMm, 2)} mm</small></dd></div>
           <div><dt>内尺寸</dt><dd>${fmt(c.inside.L)} × ${fmt(c.inside.W)} × ${fmt(c.inside.H)} <small>mm</small></dd></div>
@@ -1343,16 +1460,18 @@ function renderView({ preserveRefine = false } = {}) {
   const refine = $("#refine-panel");
   if (refine && !preserveRefine) state.refineOpen = refine.open;
   disposeBox3D();
+  disposeBrief3D();
+  disposeFold3D();
   let html;
   if (state.view === "brief") html = workspaceBriefTemplate();
   else if (state.view === "processing") html = processingTemplate();
-  else if (state.view === "decision") html = decisionTemplate();
+  else if (state.view === "proposals" || state.view === "decision") html = decisionTemplate(state.view);
   else html = handoverTemplate();
   appView.innerHTML = html;
-  if (state.view === "brief") updateBriefLivePreview();
+  if (state.view === "brief") { updateBriefLivePreview(); mountBriefLive3D(); }
   if (state.view === "handover") renderPrintRoot();
   else $("#print-root").innerHTML = "";
-  if ((state.view === "decision" || state.view === "handover") && state.previewMode === "3d") mountActivePreview();
+  if ((state.view === "proposals" || state.view === "decision" || state.view === "handover") && state.previewMode !== "dieline" && state.previewMode !== "artwork") mountActivePreview();
   if (state.view === "processing") {
     const runId = $("#processing-runid");
     if (runId) runId.textContent = "RUN INITIALIZING…";
@@ -1378,6 +1497,7 @@ function loadExample(id) {
   state.signoffError = "";
   state.approval = null;
   state.run = null;
+  state.runDirty = false;
   state.view = "brief";
   state.refineOpen = true;
   state.voiceListening = false;
@@ -1394,6 +1514,7 @@ function fillFromText({ announce = true } = {}) {
     return false;
   }
   state.form = { ...state.form, ...parsed.fields };
+  if (state.run) state.runDirty = true;
   state.parsed = parsed;
   state.activeExample = null;
   state.lastEdited = "brief";
@@ -1422,6 +1543,7 @@ function resetToBlank() {
     errors: [],
     processingEvents: [],
     run: null,
+    runDirty: false,
     selectedId: null,
     previewMode: "3d",
     approver: "",
@@ -1436,8 +1558,11 @@ function resetToBlank() {
   renderAll();
 }
 
+let runToken = 0;
+
 async function handleRun() {
   if (state.view === "processing") return;
+  const token = ++runToken;
   state.errors = [];
   state.processingEvents = [];
   state.isSealing = false;
@@ -1458,6 +1583,7 @@ async function handleRun() {
       form: state.form,
       delayMs: 330,
       onEvent: (event) => {
+        if (token !== runToken) return;
         if (!runIdSet && state.view === "processing") {
           runIdEl && (runIdEl.textContent = "ORCHESTRATING · 5 AGENTS");
           runIdSet = true;
@@ -1467,22 +1593,25 @@ async function handleRun() {
       },
     });
     await new Promise((resolve) => setTimeout(resolve, 480));
+    if (token !== runToken) return;
     run.sourceText = textForRun;
     state.run = run;
+    state.runDirty = false;
     state.form = { ...run.input };
     state.parsed = run.parsed;
     state.activeExample = null;
     state.lastEdited = "both";
     state.selectedId = run.recommendedId || run.candidates.find((c) => c.validation.decision !== "veto")?.id || run.candidates[0].id;
-    state.previewMode = "3d";
+    state.previewMode = "fold";
     state.approver = "";
     state.approverRole = "设计主理人";
     state.ackWarnings = false;
     state.signoffError = "";
-    state.view = "decision";
+    state.view = "proposals";
     renderAll();
     scrollToStudio(false);
   } catch (error) {
+    if (token !== runToken) return;
     state.errors = error instanceof PipelineError ? error.messages : [error.message || "未知错误"];
     state.view = "brief";
     renderAll();
@@ -1729,9 +1858,49 @@ function bindEvents() {
       startVoiceInput();
     } else if (action === "run") {
       handleRun();
+    } else if (action === "cancel-processing") {
+      runToken++;
+      state.view = "brief";
+      state.processingEvents = [];
+      renderAll();
+      scrollToStudio(false);
+      toast("已取消本次生成并回到需求，输入仍保留。", "info");
+    } else if (action === "go-proposals") {
+      if (!state.run || state.runDirty) return;
+      state.view = "proposals";
+      state.signoffError = "";
+      state.ackWarnings = false;
+      renderAll();
+      scrollToStudio(false);
+    } else if (action === "go-decision") {
+      if (!state.run) return;
+      state.view = "decision";
+      state.signoffError = "";
+      renderAll();
+      scrollToStudio(false);
+    } else if (action === "go-brief") {
+      if (state.view === "processing") return;
+      state.view = "brief";
+      state.signoffError = "";
+      renderAll();
+      scrollToStudio(false);
+    } else if (action === "quick-stock") {
+      const tone = ["white", "kraft"].includes(actionEl.dataset.value) ? actionEl.dataset.value : "white";
+      if (state.form.stockTone === tone) return;
+      state.form.stockTone = tone;
+      if (state.run) state.runDirty = true;
+      state.lastEdited = "form";
+      state.activeExample = null;
+      state.errors = [];
+      const sel = $("#field-stock");
+      if (sel) sel.value = tone;
+      renderView();
+      renderChrome();
+      scheduleBriefPreview();
     } else if (action === "set-quantity") {
       const qty = Number(actionEl.dataset.value);
       state.form.quantity = qty;
+      if (state.run) state.runDirty = true;
       const input = $("#field-qty");
       if (input) input.value = String(qty);
       $$("[data-action='set-quantity']").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.value) === qty));
@@ -1750,7 +1919,7 @@ function bindEvents() {
       renderView();
       renderChrome();
     } else if (action === "set-preview") {
-      state.previewMode = ["dieline", "3d", "artwork", "iso"].includes(actionEl.dataset.mode) ? actionEl.dataset.mode : "dieline";
+      state.previewMode = ["dieline", "fold", "3d", "artwork", "iso"].includes(actionEl.dataset.mode) ? actionEl.dataset.mode : "dieline";
       renderView();
     } else if (action === "copy-hash") {
       if (state.approval) copyText(state.approval.designSha256).then((ok) => toast(ok ? "完整 SHA-256 指纹已复制。" : "复制失败，请从下载的 JSON 中查看。", ok ? "success" : "warn"));
@@ -1767,6 +1936,7 @@ function bindEvents() {
     const el = event.target;
     if (el.id === "brief-text") {
       state.briefText = el.value;
+      if (state.run) state.runDirty = true;
       state.lastEdited = "brief";
       if (state.activeExample) {
         state.activeExample = null;
@@ -1778,6 +1948,7 @@ function bindEvents() {
     if (el.dataset && el.dataset.rangeFor) {
       const field = el.dataset.rangeFor;
       state.form[field] = el.value;
+      if (state.run) state.runDirty = true;
       const paired = $(`#app-view [data-field="${field}"]`);
       if (paired) paired.value = el.value;
       state.lastEdited = "form";
@@ -1791,6 +1962,7 @@ function bindEvents() {
     if (el.dataset && el.dataset.field) {
       const field = el.dataset.field;
       state.form[field] = el.type === "checkbox" ? el.checked : el.value;
+      if (state.run) state.runDirty = true;
       state.lastEdited = "form";
       state.activeExample = null;
       state.errors = [];
@@ -1835,6 +2007,7 @@ function bindEvents() {
         }
       }
       state.form[field] = value;
+      if (state.run) state.runDirty = true;
       state.lastEdited = "form";
       state.activeExample = null;
       state.errors = [];

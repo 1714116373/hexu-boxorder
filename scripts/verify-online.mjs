@@ -33,21 +33,29 @@ try {
     if (await browser.evaluate("document.querySelector('#hero-3d')?.dataset.threeState === 'ready'")) break;
     await sleep(100);
   }
+  for (let i = 0; i < 70; i += 1) {
+    if (await browser.evaluate("document.querySelector('#hero-3d')?.dataset.openPercent === '100' && document.querySelector('#hero-3d')?.dataset.openPlaying === 'false'")) break;
+    await sleep(100);
+  }
   for (let i = 0; i < 50; i += 1) {
-    if (await browser.evaluate("Number(document.querySelector('#hero-3d')?.dataset.openPercent) >= 55")) break;
+    if (await browser.evaluate("document.querySelector('#brief-live-3d')?.dataset.live3d === 'ready'")) break;
     await sleep(100);
   }
   const home = await browser.evaluate(`(() => {
     const css = getComputedStyle(document.body);
     return {
       title: document.title,
+      h1: document.querySelector('#hero-title')?.innerText.replace(/\\s+/g,' '),
       view: document.querySelector('#app-view .view')?.className,
       heroState: document.querySelector('#hero-3d')?.dataset.threeState || '',
       heroKind: document.querySelector('#hero-3d')?.dataset.openKind || '',
       heroOpen: document.querySelector('#hero-3d')?.dataset.openPercent || '',
       heroPlaying: document.querySelector('#hero-3d')?.dataset.openPlaying || '',
       heroControls: !!document.querySelector('#hero-3d .box3d-controls'),
+      heroButton: document.querySelector('#hero-3d .box3d-play')?.innerText || '',
+      heroOverlap: Math.round(document.querySelector('#hero-3d canvas').getBoundingClientRect().bottom - document.querySelector('#hero-3d .box3d-controls').getBoundingClientRect().top),
       heroContent: document.querySelector('#hero-3d')?.dataset.contentType || '',
+      live3d: document.querySelector('#brief-live-3d')?.dataset.live3d || '',
       agentsOnMain: document.querySelectorAll('#agent-board .method-agent').length,
       methodOnMain: !!document.querySelector('main #method'),
       examples: document.querySelectorAll('.example-card').length,
@@ -61,29 +69,51 @@ try {
       version: document.querySelector('#workspace-version')?.innerText,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       badge: !!document.querySelector('[data-deed-badge]'),
-      cssLoaded: css.backgroundColor !== 'rgba(0, 0, 0, 0)' && document.styleSheets.length >= 4,
+      cssLoaded: css.backgroundColor !== 'rgba(0, 0, 0, 0)' && document.styleSheets.length >= 5,
       moduleLoaded: document.querySelector('#hero-3d')?.dataset.threeState === 'ready',
       h1Font: getComputedStyle(document.querySelector('#hero-title')).fontFamily
     };
   })()`);
   report.home = home;
   check("在线 URL 返回并完成浏览器渲染", home.title.includes("盒序") && home.cssLoaded, JSON.stringify(home));
-  check("在线首屏即 3D 成品并自动开合；4 样式表与本地 Three.js v2.1 逻辑已加载", home.cssLoaded && home.heroState === "ready" && home.heroKind === "lid" && home.heroControls && home.heroPlaying === "true" && Number(home.heroOpen) >= 55 && home.view.includes("view-brief-v21") && home.version === "v2.1.0", JSON.stringify(home));
-  check("在线初始示例与宿主徽标可识别；主页面说明已精简、内容物装载、7 案例与 4 滑块就绪", home.brand === "山见" && home.product === "雪松香薰蜡烛" && home.badge === true && home.structures === 2 && home.themes === 4 && home.agentsOnMain === 0 && home.methodOnMain === false && home.helpLink && home.heroContent.includes("玻璃罐") && home.examples === 7 && home.sliders === 4 && home.onboardingVisible === true, JSON.stringify(home));
+  check("在线首页大字为「盒序 包装设计助手」；3D 打开演示只播一次并停在100%，底部控件不遮画布", home.cssLoaded && home.h1.includes("包装设计助手") && home.title.includes("包装设计助手") && home.heroState === "ready" && home.heroKind === "lid" && home.heroControls && home.heroOpen === "100" && home.heroPlaying === "false" && home.heroButton.includes("收合") && home.heroOverlap <= 0 && home.view.includes("view-brief-v21") && home.version === "v2.2.0", JSON.stringify(home));
+  check("在线初始示例与宿主徽标可识别；内容物装载、常驻3D草模、7案例与4滑块就绪", home.brand === "山见" && home.product === "雪松香薰蜡烛" && home.badge === true && home.structures === 2 && home.themes === 4 && home.agentsOnMain === 0 && home.methodOnMain === false && home.helpLink && home.heroContent.includes("玻璃罐") && home.live3d === "ready" && home.examples === 7 && home.sliders === 4 && home.onboardingVisible === true, JSON.stringify(home));
   check("在线桌面 1440 宽无横向溢出", home.overflow <= 0, `overflow=${home.overflow}`);
   await browser.screenshot(path.join(evidence, "screenshots", "online-live-hero.png"));
 
   await browser.click('[data-action="run-from-text"]');
   const start = Date.now();
   while (Date.now() - start < 15000) {
-    if (await browser.evaluate("!!document.querySelector('.view-decision')")) break;
+    if (await browser.evaluate("!!document.querySelector('.view-decision.is-proposals')")) break;
     await sleep(110);
   }
   await sleep(350);
-  for (let i = 0; i < 80; i += 1) {
-    if (await browser.evaluate("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'")) break;
+  const proposalsLanding = await browser.evaluate(`({step:document.querySelector('#stepper li.is-current')?.dataset.step,next:!!document.querySelector('[data-action="go-decision"]'),back:!!document.querySelector('[data-action="go-brief"]'),signoff:!!document.querySelector('#signoff-panel'),status:document.querySelector('#workspace-status-text')?.innerText})`);
+  report.proposalsLanding = proposalsLanding;
+  check("在线运行后停在 Step02「看方案」：不会自动跳转，有下一步与回退入口", proposalsLanding.step === "2" && proposalsLanding.next && proposalsLanding.back && !proposalsLanding.signoff && proposalsLanding.status.includes("可停留"), JSON.stringify(proposalsLanding));
+  await browser.evaluate(`(() => { const el=document.querySelector('#drawing-canvas'); const y=el.getBoundingClientRect().top+scrollY-84; const p=document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior='auto'; scrollTo(0,y); document.documentElement.style.scrollBehavior=p; })()`);
+  await sleep(250);
+  for (let i = 0; i < 50; i += 1) {
+    if (await browser.evaluate("document.querySelector('#fold3d-mount')?.dataset.foldState === 'ready' && document.querySelector('#fold3d-mount')?.dataset.foldPlaying === 'true'")) break;
     await sleep(100);
   }
+  await sleep(520);
+  const onlineFold = await browser.evaluate(`({kind:document.querySelector('#fold3d-mount')?.dataset.foldKind,pct:Number(document.querySelector('#fold3d-mount')?.dataset.foldPercent),playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,outside:document.querySelector('#fold3d-mount canvas')?.getBoundingClientRect().bottom <= document.querySelector('#fold3d-mount .fold3d-controls')?.getBoundingClientRect().top})`);
+  report.fold = onlineFold;
+  check("在线「折叠过程」从展开平面开始折起（RTE），控件不遮模型", onlineFold.kind === "RTE" && onlineFold.playing === "true" && onlineFold.pct > 0 && onlineFold.pct < 100 && onlineFold.stage.includes("折起") && onlineFold.outside, JSON.stringify(onlineFold));
+  await browser.screenshot(path.join(evidence, "screenshots", "online-live-fold.png"));
+  await browser.click('[data-action="go-decision"]');
+  for (let i = 0; i < 50; i += 1) {
+    if (await browser.evaluate("!!document.querySelector('.view-decision.is-decide')")) break;
+    await sleep(100);
+  }
+  await sleep(250);
+  await browser.click('[data-action="set-preview"][data-mode="3d"]');
+  for (let i = 0; i < 80; i += 1) {
+    if (await browser.evaluate("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready' && document.querySelector('#box3d-mount')?.dataset.openPercent === '100' && document.querySelector('#box3d-mount')?.dataset.openPlaying === 'false'")) break;
+    await sleep(100);
+  }
+  await sleep(250);
   const cards = await browser.evaluate(`[...document.querySelectorAll('.candidate-card')].map(c=>({id:c.dataset.candidateCard, selected:c.classList.contains('is-selected'), recommended:c.classList.contains('is-recommended'), text:c.innerText.replace(/\\s+/g,' ')}))`);
   report.cards = cards;
   check("在线自然语言主入口实际进入方案决策并返回三候选", cards.length === 3);
@@ -137,11 +167,19 @@ try {
   await browser.click('[data-action="run"]');
   const dStart = Date.now();
   while (Date.now() - dStart < 15000) {
-    if (await browser.evaluate("!!document.querySelector('.view-decision')")) break;
+    if (await browser.evaluate("!!document.querySelector('.view-decision.is-proposals')")) break;
     await sleep(110);
   }
+  await sleep(250);
+  await browser.click('[data-action="set-preview"][data-mode="3d"]');
   for (let i = 0; i < 80; i += 1) {
-    if (await browser.evaluate("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'")) break;
+    if (await browser.evaluate("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready' && document.querySelector('#box3d-mount')?.dataset.openPercent === '100' && document.querySelector('#box3d-mount')?.dataset.openPlaying === 'false'")) break;
+    await sleep(100);
+  }
+  await sleep(250);
+  await browser.click('[data-action="go-decision"]');
+  for (let i = 0; i < 50; i += 1) {
+    if (await browser.evaluate("!!document.querySelector('.view-decision.is-decide')")) break;
     await sleep(100);
   }
   await sleep(350);

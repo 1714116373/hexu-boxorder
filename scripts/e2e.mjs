@@ -73,9 +73,15 @@ try {
     await browser.evaluate(`(() => { const el=document.querySelector(${JSON.stringify(selector)}); if(!el) return; const y=el.getBoundingClientRect().top+window.scrollY-${offset}; const prev=document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior='auto'; window.scrollTo(0, Math.max(0,y)); document.documentElement.style.scrollBehavior=prev; })()`);
     await sleep(180);
   };
-  const runToDecision = async (action = "run-from-text") => {
+  const runToProposals = async (action = "run-from-text") => {
     await browser.click(`[data-action="${action}"]`);
-    await waitFor("document.querySelector('.view-decision')", 15000);
+    await waitFor("document.querySelector('.view-decision.is-proposals')", 15000);
+    await sleep(250);
+  };
+  const runToDecision = async (action = "run-from-text") => {
+    await runToProposals(action);
+    await browser.click('[data-action="go-decision"]');
+    await waitFor("document.querySelector('.view-decision.is-decide')", 6000);
     await sleep(250);
   };
   const candidateInfo = () =>
@@ -102,16 +108,22 @@ try {
   // ——— 01 首页加载与零外部请求 ————————————————————————————————
   await reload(900);
   await waitFor("document.querySelector('#hero-3d')?.dataset.threeState === 'ready'", 10000);
-  await waitFor("Number(document.querySelector('#hero-3d')?.dataset.openPercent) >= 60", 5000);
-  await sleep(140);
+  await waitFor("document.querySelector('#hero-3d')?.dataset.openPercent === '100' && document.querySelector('#hero-3d')?.dataset.openPlaying === 'false'", 7000);
+  await waitFor("document.querySelector('#brief-live-3d')?.dataset.live3d === 'ready'", 5000);
+  await sleep(160);
   const home = await evaluate(`(() => ({
     title: document.title,
+    h1: document.querySelector('#hero-title')?.innerText.replace(/\\s+/g,' '),
     heroState: document.querySelector('#hero-3d')?.dataset.threeState,
     heroOpen: document.querySelector('#hero-3d')?.dataset.openPercent,
     heroPlaying: document.querySelector('#hero-3d')?.dataset.openPlaying,
     heroKind: document.querySelector('#hero-3d')?.dataset.openKind,
     heroControls: !!document.querySelector('#hero-3d .box3d-controls'),
+    heroButton: document.querySelector('#hero-3d .box3d-play')?.innerText || '',
+    heroOverlap: Math.round(document.querySelector('#hero-3d canvas').getBoundingClientRect().bottom - document.querySelector('#hero-3d .box3d-controls').getBoundingClientRect().top),
     heroContent: document.querySelector('#hero-3d')?.dataset.contentType || '',
+    live3d: document.querySelector('#brief-live-3d')?.dataset.live3d || '',
+    live3dCanvas: !!document.querySelector('#brief-live-3d .live3d-canvas'),
     agentCards: document.querySelectorAll('#agent-board .method-agent').length,
     methodOnMain: !!document.querySelector('main #method'),
     helpLink: !!document.querySelector('a[href="./help.html"]'),
@@ -133,12 +145,13 @@ try {
   }))()`);
   report.flows.home = home;
   await browser.screenshot(path.join(SHOTS, "e2e-v21-hero.png"));
-  check("首屏直接呈现可交互 3D 成品（而非平面示意图），自动开合正在播放", home.title.includes("打开即用") && home.heroState === "ready" && home.heroKind === "lid" && home.heroPlaying === "true" && home.heroControls && Number(home.heroOpen) >= 60, JSON.stringify(home));
-  check("首屏 3D 已装入内容物占位体（蜡烛罐），开盒可见", home.heroContent.includes("雪松香薰蜡烛") && home.heroContent.includes("玻璃罐"), home.heroContent);
-  check("长说明已移出主页面：主页面无方法/智能体区，独立帮助链接与记录弹层均在", home.agentCards === 0 && home.methodOnMain === false && home.helpLink && home.recordsDialog && home.title.includes("包装设计工作台"), JSON.stringify(home));
-  check("首次进入显示可跳过的三步引导气泡，基础输入折叠在精修区", home.onboardingVisible === true && home.refineOpen === false);
+  await browser.screenshot(path.join(SHOTS, "e2e-v22-hero.png"));
+  check("首页大字明确写「包装设计助手」；3D 打开演示只播一次并停在100%（不循环）", home.h1.includes("包装设计助手") && home.title.includes("包装设计助手") && home.heroState === "ready" && home.heroOpen === "100" && home.heroPlaying === "false" && home.heroButton.includes("收合") && home.heroControls, JSON.stringify(home));
+  check("首屏 3D 已装入内容物占位体（蜡烛罐）；播放控件独立在底部工具条，不遮挡画布", home.heroContent.includes("雪松香薰蜡烛") && home.heroContent.includes("玻璃罐") && home.heroOverlap <= 0, `overlap=${home.heroOverlap}`);
+  check("长说明已移出主页面：主页面无方法/智能体区，独立帮助链接与记录弹层均在", home.agentCards === 0 && home.methodOnMain === false && home.helpLink && home.recordsDialog && home.title.includes("包装设计助手"), JSON.stringify(home));
+  check("需求页已有常驻 3D 草模；首次进入显示可跳过三步引导气泡，高级工艺仍折叠", home.live3d === "ready" && home.live3dCanvas && home.onboardingVisible === true && home.refineOpen === false, JSON.stringify(home));
   check("初始为需求简报视图并载入示例", home.view.includes("view-brief") && home.brand === "山见" && home.product === "雪松香薰蜡烛");
-  check("v2.1 入口：4 条实时滑块、7 个可改案例、2 盒型 / 4 CMF / 2 纸种 / 4 色数 / 3 表面", home.sliders === 4 && home.examples === 7 && home.structures === 2 && home.themes === 4 && home.stockOptions === 2 && home.printColorOptions === 4 && home.finishOptions === 3, JSON.stringify(home));
+  check("v2.2 入口：4 条实时滑块、7 个可改案例、2 盒型 / 4 CMF / 2 纸种 / 4 色数 / 3 表面", home.sliders === 4 && home.examples === 7 && home.structures === 2 && home.themes === 4 && home.stockOptions === 2 && home.printColorOptions === 4 && home.finishOptions === 3, JSON.stringify(home));
   check("桌面 1440×1020 无横向溢出", home.overflow <= 0, `overflow=${home.overflow}`);
   const requestUrls = [...new Set(browser.events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => e.params.request.url))];
   const external = requestUrls.filter((url) => !url.startsWith(BASE.replace(/\/$/, "")) && !url.startsWith("blob:") && !url.startsWith("data:"));
@@ -190,11 +203,20 @@ try {
 
   // 滑块：拖动 L 实时更新数字与展开形体；越界数字自动夹到允许范围。
   await openRefine();
-  const sliderBefore = await evaluate(`({v:document.querySelector('#field-L').value, box:document.querySelector('#brief-live-preview svg')?.getAttribute('viewBox') || '', meta:document.querySelector('#brief-live-preview')?.innerText.replace(/\\s+/g,' ')})`);
+  await waitFor("document.querySelector('#brief-live-3d')?.dataset.live3d === 'ready'", 5000);
+  const sliderBefore = await evaluate(`({v:document.querySelector('#field-L').value, box:document.querySelector('#brief-live-preview svg')?.getAttribute('viewBox') || '', inside:document.querySelector('#brief-live-preview')?.dataset.inside || '', rev:document.querySelector('#brief-live-3d')?.dataset.live3dRev || '', slidersInLive:document.querySelectorAll('.brief-live .live-slider-list .slider-row').length})`);
   await browser.evaluate(`(() => { const el=document.querySelector('#range-L'); el.value='110'; el.dispatchEvent(new Event('input',{bubbles:true})); })()`);
-  await sleep(350);
-  const sliderAfter = await evaluate(`({v:document.querySelector('#field-L').value, box:document.querySelector('#brief-live-preview svg')?.getAttribute('viewBox') || '', meta:document.querySelector('#brief-live-preview')?.innerText.replace(/\\s+/g,' '), hint:document.querySelector('#listener-hint')?.innerText || ''})`);
-  check("拖动 L 滑块 → 数字框同步为 110、实时形体 viewBox 改变、设计内尺寸从 80 变为 112 mm", sliderAfter.v === "110" && sliderAfter.box !== sliderBefore.box && sliderAfter.meta.includes("112 × 54 × 84") && sliderBefore.meta.includes("80 × 54 × 84"), `${sliderBefore.meta} → ${sliderAfter.meta}`);
+  await sleep(650);
+  const sliderAfter = await evaluate(`({v:document.querySelector('#field-L').value, box:document.querySelector('#brief-live-preview svg')?.getAttribute('viewBox') || '', inside:document.querySelector('#brief-live-preview')?.dataset.inside || '', rev:document.querySelector('#brief-live-3d')?.dataset.live3dRev || '', hint:document.querySelector('#listener-hint')?.innerText || ''})`);
+  report.flows.liveSlider = { before: sliderBefore, after: sliderAfter };
+  check("滑块常驻需求页：拖 L 78→110 时，数字同步、2D viewBox 改变，设计内尺寸 80→112 mm，且 3D 草模 rev 增长（2D+3D同时更新）", sliderBefore.slidersInLive === 4 && sliderAfter.v === "110" && sliderAfter.box !== sliderBefore.box && sliderAfter.inside === "112 × 54 × 84" && sliderBefore.inside === "80 × 54 × 84" && Number(sliderAfter.rev) > Number(sliderBefore.rev), `${JSON.stringify(sliderBefore)} → ${JSON.stringify(sliderAfter)}`);
+  await browser.click('[data-action="quick-stock"][data-value="kraft"]');
+  await waitFor("document.querySelector('#field-stock')?.value === 'kraft' && document.querySelector('#brief-live-3d')?.dataset.live3dStock === 'kraft' && document.querySelector('#brief-live-3d')?.dataset.live3d === 'ready'", 5000);
+  await sleep(600);
+  const paperLive = await evaluate(`({active:document.querySelector('.quick-toggle button.is-active')?.innerText || '', stock:document.querySelector('#field-stock')?.value, liveStock:document.querySelector('#brief-live-3d')?.dataset.live3dStock, paper:document.querySelector('#brief-live-preview')?.dataset.paper || '', liveCanvas:!!document.querySelector('#brief-live-3d .live3d-canvas')})`);
+  report.flows.livePaper = paperLive;
+  check("点击「牛皮卡」：纸张选项与 3D 草模同时切为 kraft，纸板信息变为牛皮卡·对应克重/卡尺", paperLive.active === "牛皮卡" && paperLive.stock === "kraft" && paperLive.liveStock === "kraft" && paperLive.paper.includes("牛皮卡") && paperLive.liveCanvas, JSON.stringify(paperLive));
+  await browser.screenshot(path.join(SHOTS, "e2e-v22-brief-live.png"));
   await browser.evaluate(`(() => { const el=document.querySelector('#field-H'); const s=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set; s.call(el,'9999'); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
   await sleep(180);
   const clampedH = await evaluate("document.querySelector('#field-H').value");
@@ -232,7 +254,7 @@ try {
   await sleep(180);
   await fill("#field-weight", "350");
   const ownershipHint = await evaluate("document.querySelector('#listener-hint').innerText");
-  check("编辑滑块/数字后明确提示以「精修参数」为准（不被旧文字覆盖）", ownershipHint.includes("以「精修参数」为准"), ownershipHint);
+  check("编辑滑块/数字后明确提示以当前滑块/参数为准（不被旧文字覆盖）", ownershipHint.includes("以当前滑块 / 参数为准"), ownershipHint);
   await runToDecision("run");
   const soapCards = await candidateInfo();
   const soapLite = soapCards.find((c) => c.id === "candidate-lite");
@@ -246,8 +268,11 @@ try {
   await sleep(760);
   const processingMid = await evaluate(`({view: document.querySelector('#app-view .view')?.className, done: document.querySelectorAll('.pipeline-agent.is-done').length, running: document.querySelectorAll('.pipeline-agent.is-running').length, logs: document.querySelectorAll('.log-row').length})`);
   check("自然语言主入口直接生成方案：本地工具链运行中可见状态与日志", processingMid.logs >= 2 && processingMid.done + processingMid.running >= 2, JSON.stringify(processingMid));
-  await waitFor("document.querySelector('.view-decision')", 15000);
+  await waitFor("document.querySelector('.view-decision.is-proposals')", 15000);
   await sleep(300);
+  const proposalsLanding = await evaluate(`({view:document.querySelector('#app-view .view')?.className,step:document.querySelector('#stepper li.is-current')?.dataset.step,next:!!document.querySelector('[data-action="go-decision"]'),backBrief:!!document.querySelector('[data-action="go-brief"]'),hasSignoff:!!document.querySelector('#signoff-panel'),hasCost:!!document.querySelector('[data-testid="production-panel"]'),mode:document.querySelector('.segmented-preview .is-active')?.dataset.mode,status:document.querySelector('#workspace-status-text')?.innerText})`);
+  report.flows.proposals = proposalsLanding;
+  check("运行结束停在独立的 Step02「看方案」，不会自动跳到决策/签核", proposalsLanding.view.includes("is-proposals") && proposalsLanding.step === "2" && proposalsLanding.next && proposalsLanding.backBrief && !proposalsLanding.hasSignoff && !proposalsLanding.hasCost && proposalsLanding.mode === "fold" && proposalsLanding.status.includes("可停留"), JSON.stringify(proposalsLanding));
   const candleCards = await candidateInfo();
   report.flows.candle = { cards: candleCards };
   check("香薰蜡烛输出三套候选", candleCards.length === 3);
@@ -256,8 +281,49 @@ try {
   check("稳固档为系统推荐且默认选中", candleCards.find((c) => c.id === "candidate-strong").recommended && candleCards.find((c) => c.id === "candidate-strong").selected);
   const traceSummary = await evaluate("[...document.querySelectorAll('.check-item')].map(x=>x.innerText.replace(/\\s+/g,' ').slice(0,90))");
   report.flows.candle.visibleChecks = traceSummary;
+  // —— v2.2：折叠演示在真正进入视口时启动；只播一次，可拖进度/暂停/重播。
+  await scrollToSelector("#drawing-canvas");
+  await waitFor("document.querySelector('#fold3d-mount')?.dataset.foldState === 'ready'", 8000);
+  await waitFor("document.querySelector('#fold3d-mount')?.dataset.foldPlaying === 'true'", 3000);
+  await sleep(520);
+  const foldMid = await evaluate(`({kind:document.querySelector('#fold3d-mount')?.dataset.foldKind,pct:Number(document.querySelector('#fold3d-mount')?.dataset.foldPercent),playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,controlsOutside:document.querySelector('#fold3d-mount canvas').getBoundingClientRect().bottom <= document.querySelector('#fold3d-mount .fold3d-controls').getBoundingClientRect().top})`);
+  report.flows.foldMid = foldMid;
+  check("看方案页默认进入「折叠过程」：展开平面开始折起，进入视口才自动播放一次，工具条不遮模型", foldMid.kind === "RTE" && foldMid.playing === "true" && foldMid.pct > 0 && foldMid.pct < 100 && foldMid.stage.includes("折起") && foldMid.controlsOutside, JSON.stringify(foldMid));
+  await browser.screenshot(path.join(SHOTS, "e2e-v22-fold-mid.png"));
+  await browser.evaluate(`(() => { const r=document.querySelector('#fold3d-mount .fold-range'); r.value='35'; r.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+  await sleep(220);
+  const foldPaused = await evaluate("({pct:document.querySelector('#fold3d-mount')?.dataset.foldPercent,playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage})");
+  check("折叠演示可暂停/拖动进度：停到35%并显示「四壁折起」阶段", foldPaused.pct === "35" && foldPaused.playing === "false" && foldPaused.stage === "四壁折起", JSON.stringify(foldPaused));
+  await browser.click("#fold3d-mount .fold-play");
+  await waitFor("document.querySelector('#fold3d-mount')?.dataset.foldPercent === '100' && document.querySelector('#fold3d-mount')?.dataset.foldPlaying === 'false'", 9000);
+  const foldDone = await evaluate("({pct:document.querySelector('#fold3d-mount')?.dataset.foldPercent,playing:document.querySelector('#fold3d-mount')?.dataset.foldPlaying,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,button:document.querySelector('#fold3d-mount .fold-play')?.innerText})");
+  check("折叠演示播到100%自动停止在成型完成，不循环；按钮变「重播折叠」", foldDone.pct === "100" && foldDone.playing === "false" && foldDone.stage === "成型完成" && foldDone.button.includes("重播"), JSON.stringify(foldDone));
+  await browser.screenshot(path.join(SHOTS, "e2e-v22-fold-final.png"));
+
+  // —— v2.2：流程可回退。Step02→Step01 保留设计，返回入口可回到同一份方案。
+  await browser.click('[data-action="go-brief"]');
+  await waitFor("document.querySelector('.view-brief-v21')", 5000);
+  await sleep(700);
+  const backFromProposals = await evaluate("({step:document.querySelector('#stepper li.is-current')?.dataset.step,resume:!!document.querySelector('.resume-run-bar [data-action=\"go-proposals\"]'),sameL:document.querySelector('#field-L')?.value,live:document.querySelector('#brief-live-3d')?.dataset.live3d})");
+  check("看方案可退回修改需求：Step01高亮、设计保留、出现「返回刚才的方案」且需求页3D恢复", backFromProposals.step === "1" && backFromProposals.resume && backFromProposals.sameL === "78" && backFromProposals.live === "ready", JSON.stringify(backFromProposals));
+  await browser.click('.resume-run-bar [data-action="go-proposals"]');
+  await waitFor("document.querySelector('.view-decision.is-proposals')", 5000);
+  await sleep(220);
+  check("不修改可直接返回刚才的三套候选（无需重算）", (await evaluate("document.querySelector('#stepper li.is-current')?.dataset.step")) === "2");
+  await browser.click('[data-action="go-decision"]');
+  await waitFor("document.querySelector('.view-decision.is-decide')", 6000);
+  await sleep(300);
+  const decisionLanding = await evaluate("({step:document.querySelector('#stepper li.is-current')?.dataset.step,signoff:!!document.querySelector('#signoff-panel'),backProposals:!!document.querySelector('[data-action=\"go-proposals\"]'),backBrief:!!document.querySelector('[data-action=\"go-brief\"]')})");
+  check("点「进入核价与签核」才到 Step03：签核面板出现，并保留退回看方案/修改需求两个入口", decisionLanding.step === "3" && decisionLanding.signoff && decisionLanding.backProposals && decisionLanding.backBrief, JSON.stringify(decisionLanding));
+  await browser.click('[data-action="go-proposals"]');
+  await waitFor("document.querySelector('.view-decision.is-proposals')", 5000);
+  await browser.click('[data-action="go-decision"]');
+  await waitFor("document.querySelector('.view-decision.is-decide')", 5000);
+  await sleep(240);
+  await browser.click('[data-action="set-preview"][data-mode="3d"]');
   await waitFor("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'", 8000);
-  await sleep(450);
+  await waitFor("document.querySelector('#box3d-mount')?.dataset.openPercent === '100' && document.querySelector('#box3d-mount')?.dataset.openPlaying === 'false'", 7000);
+  await sleep(250);
   const v2Decision = await evaluate(`({
     productionLines: document.querySelectorAll('.cost-line').length,
     routeCards: document.querySelectorAll('.route-card').length,
@@ -269,12 +335,16 @@ try {
     threeStyle: document.querySelector('#box3d-mount')?.dataset.threeStyle || '',
     canvasWidth: document.querySelector('#box3d-mount .box3d-canvas')?.width || 0,
     canvasHeight: document.querySelector('#box3d-mount .box3d-canvas')?.height || 0,
+    openPercent: document.querySelector('#box3d-mount')?.dataset.openPercent || '',
+    openPlaying: document.querySelector('#box3d-mount')?.dataset.openPlaying || '',
+    controlsOverlap: Math.round((document.querySelector('#box3d-mount .box3d-canvas')?.getBoundingClientRect().bottom || 0) - (document.querySelector('#box3d-mount .box3d-controls')?.getBoundingClientRect().top || 0)),
     title: document.querySelector('.drawing-head h4')?.innerText.replace(/\\s+/g,' ') || ''
   })`);
   report.flows.v2Decision = v2Decision;
   check("候选卡升级为含印刷/表面/后道的综合成本估算", v2Decision.strongCard.includes("综合成本估算") && v2Decision.strongCard.includes("¥843.78") && v2Decision.strongCard.includes("数码印刷"), v2Decision.strongCard.slice(0, 260));
   check("完整核价面板：6 个成本项、2 条印刷路线、小批量推荐数码、综合 ¥843.78", v2Decision.productionLines === 6 && v2Decision.routeCards === 2 && v2Decision.total === "¥843.78" && v2Decision.winner.includes("数码印刷") && v2Decision.warningChips >= 4, JSON.stringify(v2Decision));
   check("本地 Three.js 3D 预览真实初始化（RTE、WebGL canvas 有像素尺寸）", v2Decision.threeState === "ready" && v2Decision.threeStyle === "RTE" && v2Decision.canvasWidth > 500 && v2Decision.canvasHeight > 300 && v2Decision.title.includes("反插管式折叠盒"), JSON.stringify(v2Decision));
+  check("方案页 3D 打开演示也只播一次停在100%，且底部工具条不遮模型", v2Decision.openPercent === "100" && v2Decision.openPlaying === "false" && v2Decision.controlsOverlap <= 0, JSON.stringify({ percent: v2Decision.openPercent, playing: v2Decision.openPlaying, overlap: v2Decision.controlsOverlap }));
   await scrollToSelector(".drawing-panel");
   await sleep(260);
   await browser.screenshot(path.join(SHOTS, "e2e-v2-3d-rte.png"));
@@ -341,6 +411,8 @@ try {
     files: [...document.querySelectorAll('.file-row')].map(x=>({kind:x.dataset.export, text:x.innerText.replace(/\\s+/g,' '), code:x.querySelector('code')?.innerText})),
     traceCount: document.querySelectorAll('.trace-item').length,
     lastTrace: document.querySelector('.trace-item:last-child')?.innerText.replace(/\\s+/g,' '),
+    backDecision: !!document.querySelector('.view-handover [data-action="go-decision"]'),
+    backBrief: !!document.querySelector('.view-handover [data-action="go-brief"]'),
     historyRows: document.querySelectorAll('.record-row').length,
     printReady: !!document.querySelector('#print-root .print-doc'),
     overflow: document.documentElement.scrollWidth - window.innerWidth
@@ -350,6 +422,7 @@ try {
   check("封存记录显示签核人桂盛馨", handover.signer.includes("桂盛馨"));
   check("六类工程文件全部就绪（新增印刷外观稿）", handover.files.length === 6 && ["dxf", "svg", "artwork", "csv", "pdf", "json"].every((k) => handover.files.some((f) => f.kind === k)) && handover.files.some((f) => f.kind === "csv" && f.text.includes("完整核价")));
   check("第五个工具「版本封存」完成轨迹，共 5 条", handover.traceCount === 5 && handover.lastTrace.includes("版本封存"), handover.lastTrace);
+  check("交付不是死路：交接页提供「返回做决定 / 重新选择」与「修改需求」，签核记录保留", handover.backDecision && handover.backBrief);
   check("签核记录同步写入本地列表", handover.historyRows >= 1);
   check("A4 规格书打印 DOM 已准备", handover.printReady);
   check("交接视图无横向溢出", handover.overflow <= 0, `overflow=${handover.overflow}`);
@@ -389,7 +462,7 @@ try {
   await openRefine();
   await browser.click("#field-liner");
   await sleep(160);
-  const linerOff = await evaluate("document.querySelector('#field-liner').checked === false && document.querySelector('#listener-hint').innerText.includes('以「精修参数」为准')");
+  const linerOff = await evaluate("document.querySelector('#field-liner').checked === false && document.querySelector('#listener-hint').innerText.includes('以当前滑块 / 参数为准')");
   check("取消内衬后按结构化表单值计算", linerOff === true);
   await runToDecision("run");
   const warningState = await evaluate(`({
@@ -466,8 +539,18 @@ try {
   await browser.click('input[name="artworkTheme"][value="maisui"]');
   await sleep(240);
   await runToDecision("run");
+  await scrollToSelector("#drawing-canvas");
+  await waitFor("document.querySelector('#fold3d-mount')?.dataset.foldState === 'ready'", 8000);
+  await waitFor("document.querySelector('#fold3d-mount')?.dataset.foldPlaying === 'true'", 3000);
+  await sleep(520);
+  const drawerFold = await evaluate("({kind:document.querySelector('#fold3d-mount')?.dataset.foldKind,stage:document.querySelector('#fold3d-mount')?.dataset.foldStage,pct:Number(document.querySelector('#fold3d-mount')?.dataset.foldPercent)})");
+  report.flows.drawerFold = drawerFold;
+  check("抽屉礼盒也有组装演示：默认「双件套合」，内托正在推入外袖", drawerFold.kind === "DRW" && drawerFold.stage === "内托推入外袖" && drawerFold.pct > 0 && drawerFold.pct < 100, JSON.stringify(drawerFold));
+  await browser.screenshot(path.join(SHOTS, "e2e-v22-fold-drawer.png"));
+  await browser.click('[data-action="set-preview"][data-mode="3d"]');
   await waitFor("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'", 8000);
-  await sleep(450);
+  await waitFor("document.querySelector('#box3d-mount')?.dataset.openPercent === '100' && document.querySelector('#box3d-mount')?.dataset.openPlaying === 'false'", 7000);
+  await sleep(250);
   const drawerDecision = await evaluate(`({
     cards: document.querySelectorAll('.candidate-card').length,
     recommended: document.querySelector('.candidate-card.is-recommended')?.dataset.candidateCard || '',

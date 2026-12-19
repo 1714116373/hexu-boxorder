@@ -1,9 +1,9 @@
 {
   "name": "hexu-boxorder",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
-  "description": "盒序 HÉXÙ v2.1 — 打开即用、可开合 3D、自然语言与语音输入、实时滑块的包装设计工作台",
+  "description": "盒序 HÉXÙ v2.2 — 包装设计助手：从平面折叠成 3D、滑块同步 2D/3D、可回退的看方案→决策→交付工作流",
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
