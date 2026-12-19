@@ -1,21 +1,21 @@
 {
-  "startedAt": "2026-12-19T09:21:14.531Z",
+  "startedAt": "2026-12-19T09:32:24.685Z",
   "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
   "checks": [
     {
       "name": "在线 URL 返回并完成浏览器渲染",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.2\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.3\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
       "name": "在线首页大字为「盒序 包装设计助手」；3D 打开演示只播一次并停在100%，底部控件不遮画布",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.2\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.3\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
       "name": "在线初始示例与宿主徽标可识别；内容物装载、常驻3D草模、7案例与4滑块就绪",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.2\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.3\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
       "name": "在线桌面 1440 宽无横向溢出",
@@ -50,7 +50,7 @@
     {
       "name": "在线完成签核并进入工程交接：6 类文件与 5 条文控轨迹",
       "status": "pass",
-      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-172131-EC0D\",\"files\":6,\"trace\":5}"
+      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-173240-A257\",\"files\":6,\"trace\":5}"
     },
     {
       "name": "在线下载的 DXF 可打开且与本地验收版本字节级哈希一致",
@@ -80,7 +80,7 @@
     {
       "name": "在线发布地址 HTTP 200 且为已签名版本",
       "status": "pass",
-      "detail": "{\"status\":200,\"version\":\"v8\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
+      "detail": "{\"status\":200,\"version\":\"v9\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
     }
   ],
   "home": {
@@ -106,7 +106,7 @@
     "product": "雪松香薰蜡烛",
     "structures": 2,
     "themes": 4,
-    "version": "v2.2.2",
+    "version": "v2.2.3",
     "overflow": 0,
     "badge": true,
     "cssLoaded": true,
@@ -160,7 +160,7 @@
   },
   "handover": {
     "view": "view view-handover",
-    "recordId": "HX-20261219-172131-EC0D",
+    "recordId": "HX-20261219-173240-A257",
     "files": 6,
     "trace": 5
   },
@@ -197,12 +197,12 @@
   "runtimeErrors": [],
   "http": {
     "status": 200,
-    "version": "v8",
+    "version": "v9",
     "cache": "MISS",
     "server": "cloudflare",
     "hsts": "max-age=63072000"
   },
-  "finishedAt": "2026-12-19T09:21:47.594Z",
+  "finishedAt": "2026-12-19T09:32:56.311Z",
   "result": "PASS",
   "totalChecks": 16
 }
