@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="297.5mm" height="234mm" viewBox="-6 -6 297.5 234" role="img" aria-labelledby="hexu-titleDownload hexu-descDownload">
   <title id="hexu-titleDownload">山见 · 雪松香薰蜡烛 · 稳固版展开刀模</title>
-  <desc id="hexu-descDownload">反插管式折叠盒，内尺寸 81×55×85 mm，纸板厚度 0.5 mm，展开外廓 285.5×222 mm。红线为切割线，蓝虚线为压痕线。</desc>
-  <metadata>generator=HEXU 1.0.0; ruleset=HX-RULES-1.0; units=mm; layers=cut:CUT,crease:CREASE,glue:HATCH</metadata>
+  <desc id="hexu-descDownload">反插管式折叠盒（RTE），内尺寸 81×55×85 mm，纸板厚度 0.5 mm，展开外廓 285.5×222 mm。红线为切割线，蓝虚线为压痕线。</desc>
+  <metadata>generator=HEXU 2.0.0; ruleset=HX-RULES-2.0; units=mm; layers=cut:CUT,crease:CREASE,glue:HATCH</metadata>
   <defs>
     <pattern id="glueHatchDownload" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="3.2" height="3.2" fill="#f3d6b9" />

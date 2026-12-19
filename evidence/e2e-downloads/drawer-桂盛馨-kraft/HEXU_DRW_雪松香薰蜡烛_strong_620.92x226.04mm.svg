@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="632.92mm" height="238.04mm" viewBox="-6 -6 632.92 238.04" role="img" aria-labelledby="hexu-titleDownload hexu-descDownload">
+  <title id="hexu-titleDownload">山见 · 雪松香薰蜡烛 · 稳固版展开刀模</title>
+  <desc id="hexu-descDownload">折叠抽屉礼盒（外袖 + 内托）（2 件：外袖 + 内托），内尺寸 81×55×85 mm，纸板厚度 0.52 mm，展开外廓 620.92×226.04 mm。红线为切割线，蓝虚线为压痕线。多件分图：外袖 / 内托。</desc>
+  <metadata>generator=HEXU 2.0.0; ruleset=HX-RULES-2.0; units=mm; layers=cut:CUT,crease:CREASE,glue:HATCH</metadata>
+  <defs>
+    <pattern id="glueHatchDownload" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="3.2" height="3.2" fill="#f3d6b9" />
+      <line x1="0" y1="0" x2="0" y2="3.2" stroke="#d7a37b" stroke-width="0.45" opacity="0.75" />
+    </pattern>
+  </defs>
+  <rect x="-6" y="-6" width="632.92" height="238.04" fill="#ffffff" />
+  <g id="dieline" transform="translate(0 226.04) scale(1 -1)">
+      <g id="paper-fills" aria-hidden="true">
+      <polygon data-part="sleeve-front" points="0,0 83.86,0 83.86,56.69 0,56.69" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="sleeve-left" points="83.86,0 170.7,0 170.7,56.69 83.86,56.69" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="sleeve-back" points="170.7,0 254.56,0 254.56,56.69 170.7,56.69" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="sleeve-right" points="254.56,0 340.88,0 340.88,56.69 254.56,56.69" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="sleeve-glue" points="340.88,0 352.88,3.36 352.88,53.33 340.88,56.69" fill="url(#glueHatchDownload)" stroke="#d7a37b" stroke-width="0.18" />
+      <polygon data-part="tray-bottom" points="454.4,85.52 535.4,85.52 535.4,140.52 454.4,140.52" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="tray-front" points="454.4,0 535.4,0 535.4,85.52 454.4,85.52" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="tray-back" points="454.4,140.52 535.4,140.52 535.4,226.04 454.4,226.04" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="tray-left" points="368.88,85.52 454.4,85.52 454.4,140.52 368.88,140.52" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="tray-right" points="535.4,85.52 620.92,85.52 620.92,140.52 535.4,140.52" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="tray-tabLF" points="368.88,69.52 454.4,69.52 454.4,85.52 368.88,85.52" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="tray-tabLB" points="368.88,140.52 454.4,140.52 454.4,156.52 368.88,156.52" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="tray-tabRF" points="535.4,69.52 620.92,69.52 620.92,85.52 535.4,85.52" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      <polygon data-part="tray-tabRB" points="535.4,140.52 620.92,140.52 620.92,156.52 535.4,156.52" fill="#fbf6e9" stroke="#b8a992" stroke-width="0.18" />
+      </g>
+      <g id="cut" data-layer="CUT" fill="none" stroke="#d94b2d" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 0 0 L 83.86 0 M 83.86 56.69 L 0 56.69 M 0 56.69 L 0 0 M 83.86 0 L 170.7 0 M 170.7 56.69 L 83.86 56.69 M 170.7 0 L 254.56 0 M 254.56 56.69 L 170.7 56.69 M 254.56 0 L 340.88 0 M 340.88 56.69 L 254.56 56.69 M 340.88 0 L 352.88 3.36 M 352.88 3.36 L 352.88 53.33 M 352.88 53.33 L 340.88 56.69 M 454.4 0 L 535.4 0 M 535.4 0 L 535.4 85.52 M 454.4 85.52 L 454.4 0 M 535.4 140.52 L 535.4 226.04 M 535.4 226.04 L 454.4 226.04 M 454.4 226.04 L 454.4 140.52 M 368.88 140.52 L 368.88 85.52 M 620.92 85.52 L 620.92 140.52 M 368.88 69.52 L 454.4 69.52 M 454.4 69.52 L 454.4 85.52 M 368.88 85.52 L 368.88 69.52 M 454.4 140.52 L 454.4 156.52 M 454.4 156.52 L 368.88 156.52 M 368.88 156.52 L 368.88 140.52 M 535.4 69.52 L 620.92 69.52 M 620.92 69.52 L 620.92 85.52 M 535.4 85.52 L 535.4 69.52 M 620.92 140.52 L 620.92 156.52 M 620.92 156.52 L 535.4 156.52 M 535.4 156.52 L 535.4 140.52" />
+      </g>
+      <g id="crease" data-layer="CREASE" fill="none" stroke="#197b88" stroke-width="0.36" stroke-dasharray="2.6 1.7" stroke-linecap="round">
+        <path d="M 83.86 0 L 83.86 56.69 M 170.7 0 L 170.7 56.69 M 254.56 0 L 254.56 56.69 M 340.88 0 L 340.88 56.69 M 454.4 85.52 L 535.4 85.52 M 454.4 140.52 L 535.4 140.52 M 454.4 85.52 L 454.4 140.52 M 535.4 85.52 L 535.4 140.52 M 368.88 85.52 L 454.4 85.52 M 368.88 140.52 L 454.4 140.52 M 535.4 85.52 L 620.92 85.52 M 535.4 140.52 L 620.92 140.52" />
+      </g>
+  </g>
+  <g id="part-labels" aria-hidden="true">
+      <text data-label="sleeve-front" x="41.93" y="198.94" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="3.5" font-weight="600" fill="#284238">外袖·主展示面</text>
+      <text data-label="sleeve-left" x="127.28" y="198.95" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="3.5" font-weight="600" fill="#284238">外袖·侧壁 A</text>
+      <text data-label="sleeve-back" x="212.63" y="198.95" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="3.5" font-weight="600" fill="#284238">外袖·底背面</text>
+      <text data-label="sleeve-right" x="297.72" y="198.94" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="3.5" font-weight="600" fill="#284238">外袖·侧壁 B</text>
+      <text data-label="sleeve-glue" x="346.75" y="198.95" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="2.55" font-weight="400" fill="#6c7a68">粘口</text>
+      <text data-label="tray-bottom" x="494.9" y="114.27" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="3.4" font-weight="600" fill="#284238">内托·底板</text>
+      <text data-label="tray-front" x="494.9" y="184.53" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="3" font-weight="600" fill="#284238">内托·前壁</text>
+      <text data-label="tray-back" x="494.9" y="44.01" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="3" font-weight="600" fill="#284238">内托·后壁</text>
+      <text data-label="tray-left" x="411.64" y="114.27" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="3" font-weight="600" fill="#284238">内托·左壁</text>
+      <text data-label="tray-right" x="578.16" y="114.27" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="3" font-weight="600" fill="#284238">内托·右壁</text>
+      <text data-label="tray-tabLF" x="411.64" y="149.42" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="2.35" font-weight="400" fill="#6c7a68">粘舌</text>
+      <text data-label="tray-tabLB" x="411.64" y="78.42" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="2.35" font-weight="400" fill="#6c7a68">粘舌</text>
+      <text data-label="tray-tabRF" x="578.16" y="149.42" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="2.35" font-weight="400" fill="#6c7a68">粘舌</text>
+      <text data-label="tray-tabRB" x="578.16" y="78.42" text-anchor="middle" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="2.35" font-weight="400" fill="#6c7a68">粘舌</text>
+  </g>
+  
+</svg>

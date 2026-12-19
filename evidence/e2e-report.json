@@ -1,11 +1,11 @@
 {
-  "startedAt": "2026-12-18T10:36:50.804Z",
+  "startedAt": "2026-12-19T05:45:57.621Z",
   "baseUrl": "http://127.0.0.1:4173/",
   "checks": [
     {
       "name": "首页标题与首屏模块加载",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"hero\":true,\"heroParts\":13,\"agentCards\":5,\"view\":\"view view-brief\",\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"overflow\":0,\"records\":0}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"hero\":true,\"heroParts\":13,\"agentCards\":5,\"view\":\"view view-brief\",\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"stockOptions\":2,\"printColorOptions\":4,\"finishOptions\":3,\"overflow\":0,\"records\":0}"
     },
     {
       "name": "首屏渲染真实几何：13 个部件",
@@ -18,6 +18,11 @@
       "detail": ""
     },
     {
+      "name": "v2 简报可选：2 盒型模板 / 4 CMF 主题 / 白卡+牛皮卡 / 4 色数档 / 3 表面处理",
+      "status": "pass",
+      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"hero\":true,\"heroParts\":13,\"agentCards\":5,\"view\":\"view view-brief\",\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"stockOptions\":2,\"printColorOptions\":4,\"finishOptions\":3,\"overflow\":0,\"records\":0}"
+    },
+    {
       "name": "桌面 1440×1020 无横向溢出",
       "status": "pass",
       "detail": "overflow=0"
@@ -25,7 +30,7 @@
     {
       "name": "全程仅加载本地静态资源，无外部 API 请求",
       "status": "pass",
-      "detail": "[\"http://127.0.0.1:4173/\",\"http://127.0.0.1:4173/assets/css/styles.css\",\"http://127.0.0.1:4173/assets/css/print.css\",\"http://127.0.0.1:4173/assets/js/app.js\",\"http://127.0.0.1:4173/assets/js/engine.js\",\"http://127.0.0.1:4173/assets/js/brief.js\",\"http://127.0.0.1:4173/assets/js/agents.js\",\"http://127.0.0.1:4173/assets/js/rules.js\",\"http://127.0.0.1:4173/assets/js/exporters.js\",\"http://127.0.0.1:4173/assets/js/zip.js\",\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='7' viewBox='0 0 52 7'%3E%3Cpath d='M1 4.5c8-4 11 2.6 19 .3 7-2.2 9-3 16 .1 5 2.3 8 1.5 15-1.5' fill='none' stroke='%23db5735' stroke-width='1.8' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E\",\"http://127.0.0.1:4173/favicon.svg\"]"
+      "detail": "[\"http://127.0.0.1:4173/\",\"http://127.0.0.1:4173/assets/css/styles.css\",\"http://127.0.0.1:4173/assets/css/v2.css\",\"http://127.0.0.1:4173/assets/css/print.css\",\"http://127.0.0.1:4173/assets/js/app.js\",\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='7' viewBox='0 0 52 7'%3E%3Cpath d='M1 4.5c8-4 11 2.6 19 .3 7-2.2 9-3 16 .1 5 2.3 8 1.5 15-1.5' fill='none' stroke='%23db5735' stroke-width='1.8' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E\",\"http://127.0.0.1:4173/assets/js/engine.js\",\"http://127.0.0.1:4173/assets/js/brief.js\",\"http://127.0.0.1:4173/assets/js/agents.js\",\"http://127.0.0.1:4173/assets/js/rules.js\",\"http://127.0.0.1:4173/assets/js/artwork.js\",\"http://127.0.0.1:4173/assets/js/costing.js\",\"http://127.0.0.1:4173/assets/js/box3d.js\",\"http://127.0.0.1:4173/assets/js/exporters.js\",\"http://127.0.0.1:4173/assets/js/zip.js\",\"http://127.0.0.1:4173/assets/js/drawer.js\",\"http://127.0.0.1:4173/assets/vendor/three.module.js\",\"http://127.0.0.1:4173/assets/vendor/three.core.js\",\"http://127.0.0.1:4173/favicon.svg\"]"
     },
     {
       "name": "听需解析结果写回表单并可继续编辑",
@@ -73,6 +78,26 @@
       "detail": ""
     },
     {
+      "name": "候选卡升级为含印刷/表面/后道的综合成本估算",
+      "status": "pass",
+      "detail": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥843.78 约 ¥2.81 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看"
+    },
+    {
+      "name": "完整核价面板：6 个成本项、2 条印刷路线、小批量推荐数码、综合 ¥843.78",
+      "status": "pass",
+      "detail": "{\"productionLines\":6,\"routeCards\":2,\"total\":\"¥843.78\",\"winner\":\"数码印刷 本批推荐 ¥226.00 开机 ¥18 · 按张计费，无印版\",\"warningChips\":4,\"strongCard\":\"03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥843.78 约 ¥2.81 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看\",\"threeState\":\"ready\",\"threeStyle\":\"RTE\",\"canvasWidth\":679,\"canvasHeight\":518,\"title\":\"山见 · 雪松香薰蜡烛 · 反插管式折叠盒 · 稳固版\"}"
+    },
+    {
+      "name": "本地 Three.js 3D 预览真实初始化（RTE、WebGL canvas 有像素尺寸）",
+      "status": "pass",
+      "detail": "{\"productionLines\":6,\"routeCards\":2,\"total\":\"¥843.78\",\"winner\":\"数码印刷 本批推荐 ¥226.00 开机 ¥18 · 按张计费，无印版\",\"warningChips\":4,\"strongCard\":\"03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥843.78 约 ¥2.81 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看\",\"threeState\":\"ready\",\"threeStyle\":\"RTE\",\"canvasWidth\":679,\"canvasHeight\":518,\"title\":\"山见 · 雪松香薰蜡烛 · 反插管式折叠盒 · 稳固版\"}"
+    },
+    {
+      "name": "3D 视图响应真实鼠标拖动（可旋转查看外观）",
+      "status": "pass",
+      "detail": ""
+    },
+    {
       "name": "选择被否决方案时签核按钮禁用并解释原因",
       "status": "pass",
       "detail": "{\"btn\":true,\"veto\":\"此方案已被规则否决，不能进入签核。\\n\\n300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。\\n\\n请在上方改选状态为“通过”或“需确认”的方案。\",\"checks\":[\"× R03 · 克重—毛重匹配 否决 毛重 320 g / 建议上限 300 g 300 g/m² 纸板的经验上限为 300 g，装不下 3\",\"× R04 · 易碎防护匹配 否决 易碎 · 已配内衬 · 300 g/m² 易碎品不建议使用 300 g/m² 轻量纸板，请升档或改用缓冲\",\"✓ R01 · 适用范围 通过 78×52×82 mm · 320 g 产品尺寸位于本版反插盒生成器的适用范围内。 看判定标准\",\"✓ R02 · 坯料可排版 通过 277.14 × 215.12 mm 可采用大度全开，每张产出 15 只盒坯。 看判定标准\"]}"
@@ -88,9 +113,14 @@
       "detail": ""
     },
     {
-      "name": "成型示意可切换且标注非尺寸依据",
+      "name": "展开刀模可切回：13 个真实部件、CUT/CREASE 图层与图例齐全",
       "status": "pass",
       "detail": ""
+    },
+    {
+      "name": "CMF 印刷外观稿模式：主题稿与刀模叠对层同时可查看，并标注 RGB 概念稿边界",
+      "status": "pass",
+      "detail": "{\"svg\":true,\"art\":true,\"overlay\":true,\"hero\":true,\"text\":true,\"caption\":\"刀模叠对\\nRGB 概念稿\\n松烟朱砂 · 非 CMYK 分色/专色 RIP 文件；正式印刷须确认出血、色样与叠印。\"}"
     },
     {
       "name": "未填签核人时被拦截",
@@ -105,7 +135,7 @@
     {
       "name": "签核后进入工程交接并生成封存记录号",
       "status": "pass",
-      "detail": "{\"recordId\":\"HX-20261218-183700-B41C\",\"heading\":\"文件可以交给下一位了。\"}"
+      "detail": "{\"recordId\":\"HX-20261219-134610-BBDB\",\"heading\":\"文件可以交给下一位了。\"}"
     },
     {
       "name": "封存记录显示签核人桂盛馨",
@@ -113,14 +143,14 @@
       "detail": ""
     },
     {
-      "name": "五类工程文件全部就绪",
+      "name": "六类工程文件全部就绪（新增印刷外观稿）",
       "status": "pass",
       "detail": ""
     },
     {
       "name": "第五个智能体文控完成轨迹，共 5 条",
       "status": "pass",
-      "detail": "05 文控 签核与文档智能体 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261218-183700-B41C。 已交付"
+      "detail": "05 文控 签核与文档智能体 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-134610-BBDB。 已交付"
     },
     {
       "name": "签核记录同步写入本地列表",
@@ -145,32 +175,37 @@
     {
       "name": "下载 SVG 文件",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg (7457 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg (7466 bytes)"
+    },
+    {
+      "name": "下载 ARTWORK 文件",
+      "status": "pass",
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_印刷外观稿.svg (9847 bytes)"
     },
     {
       "name": "下载 CSV 文件",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv (766 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv (2449 bytes)"
     },
     {
       "name": "下载 JSON 文件",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json (14822 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json (49091 bytes)"
     },
     {
       "name": "下载 ZIP 文件",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip (31207 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip (77996 bytes)"
     },
     {
       "name": "打印版规格书可生成真实 PDF",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1360105 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1640709 bytes)"
     },
     {
       "name": "刷新页面后签核记录从 localStorage 恢复",
       "status": "pass",
-      "detail": "HX-20261218-183700-B41C 山见 · 雪松香薰蜡烛 稳固版 · 400 g/m² 白卡纸 · 内尺寸 81×55×85 mm · 300 只 桂 桂盛馨 设计主理人 · 2026/12/18 18:37 SHA-256 b0fce39bc6df…c2d6"
+      "detail": "HX-20261219-134610-BBDB 山见 · 雪松香薰蜡烛 反插管式折叠盒 · 稳固版 · 400 g/m² 白卡纸 · 内尺寸 81×55×85 mm · 300 只 桂 桂盛馨 设计主理人 · 2026/12/19 13:46 SHA-256 b34e323bad0a…1bb8"
     },
     {
       "name": "记录列表可回下载历史 JSON",
@@ -195,12 +230,12 @@
     {
       "name": "勾选确认后由赵淞以工程复核人签核",
       "status": "pass",
-      "detail": "签核记录 HX-20261218-183711-7C5C 签核人 赵淞 工程复核人 封存时间 2026/12/18 18:37 SHA-256 设计指纹 c41736e6e8c2048e77…e111c6"
+      "detail": "签核记录 HX-20261219-134623-39DF 签核人 赵淞 工程复核人 封存时间 2026/12/19 13:46 SHA-256 设计指纹 baa0fc9882dc853548…fa5987"
     },
     {
       "name": "警示确认后文控完成封存",
       "status": "pass",
-      "detail": "05 文控 签核与文档智能体 已由 赵淞（工程复核人）签核，封存版本 HX-20261218-183711-7C5C。 已交付"
+      "detail": "05 文控 签核与文档智能体 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-134623-39DF。 已交付"
     },
     {
       "name": "打印规格书使用表单作为依据，不展示过期旧简报",
@@ -226,6 +261,71 @@
       "name": "680 g 粗陶杯：仅稳固档通过并推荐",
       "status": "pass",
       "detail": ""
+    },
+    {
+      "name": "盒型模板真实切换为抽屉礼盒（选中态与范围戳同步）",
+      "status": "pass",
+      "detail": "{\"scope\":\"当前盒型家族 DRW 折叠抽屉礼盒\",\"checked\":true}"
+    },
+    {
+      "name": "抽屉礼盒产出三档并推荐稳固版；展开为两件（外袖/内托）实算几何",
+      "status": "pass",
+      "detail": "山见 · 雪松香薰蜡烛 · 折叠抽屉礼盒 · 稳固版"
+    },
+    {
+      "name": "牛皮卡 + 过哑油 + 抽屉双件按不同面积重算：6 项核价含 2 副刀模、推荐数码印刷",
+      "status": "pass",
+      "detail": "PRODUCTION ESTIMATE / 可落地核价 · HX-QUOTE-2.0 不只算纸价：一张能拿去问工厂的估算单。 主材、印刷、表面处理、模切、糊盒、首件打样全部拆开；按当前批量比较数码与胶印。费率透明可查，不是供应商正式报价。 本批综合估算 ¥1108.86 300 只 · 单只约 ¥3.70 推荐 数码印刷 用纸 29 张 一次性投入 ¥683.00 经常性成本约 ¥1.42/只 成本拆解 按本批 300 只估算 纸张主材 ¥71.166.4% 400 g/m² 牛皮卡纸 · 29 张 · 含 5% 损耗 印刷（推荐数码印刷） ¥319.6028.8% 四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比 表面处理（过哑油） ¥81.107.3% 29 张 × ¥0.9/张 + 开机 ¥55 模切（2 副刀模） ¥372.0033.5% 刀模 ¥180/副 × 2 + 模切工价 ¥0.02/只/副 糊盒与外袖粘口 / 内托粘角 ¥145.0013.1% 2 道胶合工序 × ¥65 开机 + ¥0.025/只/工序 首件白样 / 打样确认 ¥120.0010.8% 每单一次性；确认装配与色样后再批量 印刷路线比选 四色印刷（CMYK） × 1 面 数码印刷 本批推荐 ¥319.60 开机 ¥18 · 按张计费，无印版 胶印 备选 ¥578.56 制版+校准 ¥140/色/面 · 走量更省 本批推荐 数码印刷：印刷费 ¥319.60，比另一条路线少 ¥258.96。适合继续走量的平衡点：按当前纸张利用率折算，约 575 只以上胶印更省；实际以印厂阶梯价为准。"
+    },
+    {
+      "name": "抽屉礼盒 3D 预览按外袖+内托结构渲染（DRW，WebGL）",
+      "status": "pass",
+      "detail": "{\"state\":\"ready\",\"style\":\"DRW\",\"overflow\":0}"
+    },
+    {
+      "name": "抽屉礼盒印刷外观稿同时映射外袖主展示面、内托各壁与 4 个粘舌",
+      "status": "pass",
+      "detail": "{\"sleeve\":true,\"tray\":true,\"tabs\":4,\"text\":true}"
+    },
+    {
+      "name": "抽屉礼盒可签核封存并生成 6 类交接文件（DXF/SVG/CMF/CSV/PDF/JSON）",
+      "status": "pass",
+      "detail": "{\"ribbon\":\"签核记录 HX-20261219-134637-EB95 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 13:46 SHA-256 设计指纹 6c124980f8201013dd…4fbf08\",\"files\":[{\"kind\":\"dxf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.dxf\"},{\"kind\":\"svg\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg\"},{\"kind\":\"artwork\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg\"},{\"kind\":\"csv\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv\"},{\"kind\":\"pdf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf\"},{\"kind\":\"json\",\"code\":"
+    },
+    {
+      "name": "下载抽屉礼盒 DXF 文件",
+      "status": "pass",
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.dxf (4989 bytes)"
+    },
+    {
+      "name": "下载抽屉礼盒 SVG 文件",
+      "status": "pass",
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg (7986 bytes)"
+    },
+    {
+      "name": "下载抽屉礼盒 ARTWORK 文件",
+      "status": "pass",
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg (13117 bytes)"
+    },
+    {
+      "name": "下载抽屉礼盒 CSV 文件",
+      "status": "pass",
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv (2698 bytes)"
+    },
+    {
+      "name": "下载抽屉礼盒 JSON 文件",
+      "status": "pass",
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_设计记录.json (54900 bytes)"
+    },
+    {
+      "name": "下载抽屉礼盒 ZIP 文件",
+      "status": "pass",
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip (87513 bytes)"
+    },
+    {
+      "name": "抽屉礼盒 A4 规格书（含 CMF 图、核价单）可生成真实 PDF",
+      "status": "pass",
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf (1622518 bytes)"
     },
     {
       "name": "空表单直接运行时给出字段级错误而不是崩溃",
@@ -257,34 +357,76 @@
       },
       "svg": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg",
-        "size": 7457,
+        "size": 7466,
         "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg"
+      },
+      "artwork": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_印刷外观稿.svg",
+        "size": 9847,
+        "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_印刷外观稿.svg"
       },
       "csv": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv",
-        "size": 766,
+        "size": 2449,
         "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv"
       },
       "json": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json",
-        "size": 14822,
+        "size": 49091,
         "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json"
       },
       "zip": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip",
-        "size": 31207,
+        "size": 77996,
         "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip"
       },
       "pdf": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf",
-        "size": 1360105,
+        "size": 1640709,
         "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf"
       }
     },
     "historyJson": {
-      "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\history\\HEXU_HX-20261218-183700-B41C_雪松香薰蜡烛.json",
-      "size": 14822,
-      "name": "HEXU_HX-20261218-183700-B41C_雪松香薰蜡烛.json"
+      "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\history\\HEXU_HX-20261219-134610-BBDB_雪松香薰蜡烛.json",
+      "size": 49091,
+      "name": "HEXU_HX-20261219-134610-BBDB_雪松香薰蜡烛.json"
+    },
+    "drawer": {
+      "dxf": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.dxf",
+        "size": 4989,
+        "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.dxf"
+      },
+      "svg": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg",
+        "size": 7986,
+        "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg"
+      },
+      "artwork": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg",
+        "size": 13117,
+        "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg"
+      },
+      "csv": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv",
+        "size": 2698,
+        "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv"
+      },
+      "json": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_设计记录.json",
+        "size": 54900,
+        "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_设计记录.json"
+      },
+      "zip": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip",
+        "size": 87513,
+        "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip"
+      },
+      "pdf": {
+        "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf",
+        "size": 1622518,
+        "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf"
+      }
     }
   },
   "flows": {
@@ -296,6 +438,11 @@
       "view": "view view-brief",
       "brand": "山见",
       "product": "雪松香薰蜡烛",
+      "structures": 2,
+      "themes": 4,
+      "stockOptions": 2,
+      "printColorOptions": 4,
+      "finishOptions": 3,
       "overflow": 0,
       "records": 0
     },
@@ -316,7 +463,7 @@
       "candidates": [
         {
           "id": "candidate-lite",
-          "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 77 × 49 × 29 mm 装配余量 +1 mm 总余量 主材估算 ¥44.94 约 ¥0.090 / 只 10 通过 1 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 350 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
+          "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 77 × 49 × 29 mm 装配余量 +1 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥896.84 约 ¥1.79 / 只 · 数码印刷 10 通过 1 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 350 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
           "classes": "candidate-card tier-lite  ",
           "selected": false,
           "recommended": false,
@@ -324,7 +471,7 @@
         },
         {
           "id": "candidate-balanced",
-          "text": "02 / 均衡版 系统推荐 通过 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 78 × 50 × 30 mm 装配余量 +2 mm 总余量 主材估算 ¥55.24 约 ¥0.110 / 只 11 通过 共 11 项 毛重超过轻量档上限，均衡档在保护与用纸之间更稳妥。 当前查看",
+          "text": "02 / 均衡版 系统推荐 通过 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 78 × 50 × 30 mm 装配余量 +2 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥907.14 约 ¥1.81 / 只 · 数码印刷 11 通过 共 11 项 毛重超过轻量档上限，均衡档在保护与用纸之间更稳妥。 当前查看",
           "classes": "candidate-card tier-balanced is-selected is-recommended",
           "selected": true,
           "recommended": true,
@@ -332,7 +479,7 @@
         },
         {
           "id": "candidate-strong",
-          "text": "03 / 稳固版 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 79 × 51 × 31 mm 装配余量 +3 mm 总余量 主材估算 ¥66.34 约 ¥0.133 / 只 11 通过 共 11 项 易碎、较重或需要更从容装配的产品 查看并比较此方案",
+          "text": "03 / 稳固版 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 79 × 51 × 31 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥918.24 约 ¥1.84 / 只 · 数码印刷 11 通过 共 11 项 易碎、较重或需要更从容装配的产品 查看并比较此方案",
           "classes": "candidate-card tier-strong  ",
           "selected": false,
           "recommended": false,
@@ -344,7 +491,7 @@
       "cards": [
         {
           "id": "candidate-lite",
-          "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 79 × 53 × 83 mm 装配余量 +1 mm 总余量 主材估算 ¥37.45 约 ¥0.125 / 只 9 通过 2 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
+          "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 79 × 53 × 83 mm 装配余量 +1 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥825.95 约 ¥2.75 / 只 · 数码印刷 9 通过 2 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
           "classes": "candidate-card tier-lite  ",
           "selected": false,
           "recommended": false,
@@ -352,7 +499,7 @@
         },
         {
           "id": "candidate-balanced",
-          "text": "02 / 均衡版 通过 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 80 × 54 × 84 mm 装配余量 +2 mm 总余量 主材估算 ¥46.03 约 ¥0.153 / 只 11 通过 共 11 项 多数日用品的默认选择 查看并比较此方案",
+          "text": "02 / 均衡版 通过 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 80 × 54 × 84 mm 装配余量 +2 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥834.53 约 ¥2.78 / 只 · 数码印刷 11 通过 共 11 项 多数日用品的默认选择 查看并比较此方案",
           "classes": "candidate-card tier-balanced  ",
           "selected": false,
           "recommended": false,
@@ -360,7 +507,7 @@
         },
         {
           "id": "candidate-strong",
-          "text": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 主材估算 ¥55.28 约 ¥0.184 / 只 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
+          "text": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥843.78 约 ¥2.81 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
           "classes": "candidate-card tier-strong is-selected is-recommended",
           "selected": true,
           "recommended": true,
@@ -377,9 +524,22 @@
         "✓ R07 · 防尘翼避让 通过 翼高 35.2 mm，两翼间净距 10.6 mm 左右防尘翼折入后仍留有中央间隙。 看判定标准",
         "✓ R08 · 粘口宽度 通过 12.00 mm，端部导入倒角 3.36 mm 粘口宽度与倒角均在设计规则内。 看判定标准",
         "✓ R09 · 插舌啮合深度 通过 13.75 mm 顶、底插舌深度均在设定工艺窗口内。 看判定标准",
-        "✓ R10 · 细高比例提醒 通过 高 / 最大底边 = 1.05 盒型比例处于常见反插盒范围。 看判定标准",
+        "✓ R10 · 细高比例提醒 通过 高 / 最大底边 = 1.05 盒型比例处于常见折叠纸盒范围。 看判定标准",
         "✓ G00 · 几何自检 通过 13 个部件 / 12 条压痕线 部件两两无内部重叠，所有压痕线均在有效范围内。 看判定标准"
       ]
+    },
+    "v2Decision": {
+      "productionLines": 6,
+      "routeCards": 2,
+      "total": "¥843.78",
+      "winner": "数码印刷 本批推荐 ¥226.00 开机 ¥18 · 按张计费，无印版",
+      "warningChips": 4,
+      "strongCard": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥843.78 约 ¥2.81 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
+      "threeState": "ready",
+      "threeStyle": "RTE",
+      "canvasWidth": 679,
+      "canvasHeight": 518,
+      "title": "山见 · 雪松香薰蜡烛 · 反插管式折叠盒 · 稳固版"
     },
     "vetoInspection": {
       "btn": true,
@@ -395,7 +555,7 @@
       "title": "雪松香薰蜡烛 · 盒序 HÉXÙ",
       "heading": "文件可以交给下一位了。",
       "signer": "桂盛馨 设计主理人",
-      "recordId": "HX-20261218-183700-B41C",
+      "recordId": "HX-20261219-134610-BBDB",
       "files": [
         {
           "kind": "dxf",
@@ -408,13 +568,18 @@
           "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg"
         },
         {
+          "kind": "artwork",
+          "text": "CMF 印刷外观概念稿（SVG） 松烟朱砂 · 四色印刷（CMYK） · 覆哑膜；含品牌文案、主题色与刀模叠对层。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_印刷外观稿.svg 下载",
+          "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_印刷外观稿.svg"
+        },
+        {
           "kind": "csv",
-          "text": "CSV 主材 BOM 与成本估算 20 张 大度全开；仅白卡纸主材，含演示假设。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv 下载",
+          "text": "CSV 物料 BOM 与完整核价 主材 20 张；综合 ¥843.78，含印刷路线对比与逐项口径。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv 下载",
           "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv"
         },
         {
           "kind": "pdf",
-          "text": "PDF 工程规格书与校验单 含刀模图、尺寸、11 条校验、BOM 与签核指纹。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf 打印 / 存PDF",
+          "text": "PDF 工程规格书、核价单与校验 含刀模、CMF 外观稿、11 条校验、完整成本拆解与签核指纹。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf 打印 / 存PDF",
           "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf"
         },
         {
@@ -424,7 +589,7 @@
         }
       ],
       "traceCount": 5,
-      "lastTrace": "05 文控 签核与文档智能体 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261218-183700-B41C。 已交付",
+      "lastTrace": "05 文控 签核与文档智能体 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-134610-BBDB。 已交付",
       "historyRows": 1,
       "printReady": true,
       "overflow": 0
@@ -438,9 +603,9 @@
       ]
     },
     "warningHandover": {
-      "recordId": "HX-20261218-183711-7C5C",
-      "ribbon": "签核记录 HX-20261218-183711-7C5C 签核人 赵淞 工程复核人 封存时间 2026/12/18 18:37 SHA-256 设计指纹 c41736e6e8c2048e77…e111c6",
-      "traceLast": "05 文控 签核与文档智能体 已由 赵淞（工程复核人）签核，封存版本 HX-20261218-183711-7C5C。 已交付",
+      "recordId": "HX-20261219-134623-39DF",
+      "ribbon": "签核记录 HX-20261219-134623-39DF 签核人 赵淞 工程复核人 封存时间 2026/12/19 13:46 SHA-256 设计指纹 baa0fc9882dc853548…fa5987",
+      "traceLast": "05 文控 签核与文档智能体 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-134623-39DF。 已交付",
       "historyRows": 2,
       "printBrief": "原始简报 / ORIGINAL BRIEF（以结构化表单为计算依据，未以自然语言简报作为输入）"
     },
@@ -456,7 +621,7 @@
       "cards": [
         {
           "id": "candidate-lite",
-          "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 119 × 93 × 103 mm 装配余量 +1 mm 总余量 主材估算 ¥45.48 约 ¥0.379 / 只 9 通过 2 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 680 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
+          "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 119 × 93 × 103 mm 装配余量 +1 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥961.88 约 ¥8.02 / 只 · 数码印刷 9 通过 2 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 680 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
           "classes": "candidate-card tier-lite  ",
           "selected": false,
           "recommended": false,
@@ -464,7 +629,7 @@
         },
         {
           "id": "candidate-balanced",
-          "text": "02 / 均衡版 否决 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 120 × 94 × 104 mm 装配余量 +2 mm 总余量 主材估算 ¥55.90 约 ¥0.466 / 只 10 通过 1 否决 共 11 项 350 g/m² 纸板的经验上限为 600 g，装不下 680 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
+          "text": "02 / 均衡版 否决 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 120 × 94 × 104 mm 装配余量 +2 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥972.30 约 ¥8.10 / 只 · 数码印刷 10 通过 1 否决 共 11 项 350 g/m² 纸板的经验上限为 600 g，装不下 680 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因",
           "classes": "candidate-card tier-balanced  ",
           "selected": false,
           "recommended": false,
@@ -472,13 +637,56 @@
         },
         {
           "id": "candidate-strong",
-          "text": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 121 × 95 × 105 mm 装配余量 +3 mm 总余量 主材估算 ¥67.14 约 ¥0.560 / 只 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
+          "text": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 121 × 95 × 105 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥983.54 约 ¥8.20 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
           "classes": "candidate-card tier-strong is-selected is-recommended",
           "selected": true,
           "recommended": true,
           "notes": "易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。"
         }
       ]
+    },
+    "drawerDecision": {
+      "cards": 3,
+      "recommended": "candidate-strong",
+      "title": "山见 · 雪松香薰蜡烛 · 折叠抽屉礼盒 · 稳固版",
+      "selectedText": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 牛皮卡纸 厚 0.52 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 过哑油 综合成本估算 ¥1108.86 约 ¥3.70 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
+      "productionLines": 6,
+      "productionText": "PRODUCTION ESTIMATE / 可落地核价 · HX-QUOTE-2.0 不只算纸价：一张能拿去问工厂的估算单。 主材、印刷、表面处理、模切、糊盒、首件打样全部拆开；按当前批量比较数码与胶印。费率透明可查，不是供应商正式报价。 本批综合估算 ¥1108.86 300 只 · 单只约 ¥3.70 推荐 数码印刷 用纸 29 张 一次性投入 ¥683.00 经常性成本约 ¥1.42/只 成本拆解 按本批 300 只估算 纸张主材 ¥71.166.4% 400 g/m² 牛皮卡纸 · 29 张 · 含 5% 损耗 印刷（推荐数码印刷） ¥319.6028.8% 四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比 表面处理（过哑油） ¥81.107.3% 29 张 × ¥0.9/张 + 开机 ¥55 模切（2 副刀模） ¥372.0033.5% 刀模 ¥180/副 × 2 + 模切工价 ¥0.02/只/副 糊盒与外袖粘口 / 内托粘角 ¥145.0013.1% 2 道胶合工序 × ¥65 开机 + ¥0.025/只/工序 首件白样 / 打样确认 ¥120.0010.8% 每单一次性；确认装配与色样后再批量 印刷路线比选 四色印刷（CMYK） × 1 面 数码印刷 本批推荐 ¥319.60 开机 ¥18 · 按张计费，无印版 胶印 备选 ¥578.56 制版+校准 ¥140/色/面 · 走量更省 本批推荐 数码印刷：印刷费 ¥319.60，比另一条路线少 ¥258.96。适合继续走量的平衡点：按当前纸张利用率折算，约 575 只以上胶印更省；实际以印厂阶梯价为准。 一次性投入（本批） ¥683.00 刀模、开机校准、首件打样等；换款会重新发生 经常性成本（本批） ¥425.86 约 ¥1.42/只；随数量和工艺线性变化 查看透明核价假设（示例工厂费率，非正式报价）",
+      "metric": "设计内尺寸 81 × 55 × 85 mm 展开外廓 620.9 × 226 mm 盒坯面积 531.5 cm² 切割 / 压痕 1898 / 841 mm 排版方式 外袖 36 件/张 · 内托 15 件/张",
+      "threeState": "ready",
+      "threeStyle": "DRW",
+      "overflow": 0
+    },
+    "drawerHandover": {
+      "ribbon": "签核记录 HX-20261219-134637-EB95 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 13:46 SHA-256 设计指纹 6c124980f8201013dd…4fbf08",
+      "files": [
+        {
+          "kind": "dxf",
+          "code": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.dxf"
+        },
+        {
+          "kind": "svg",
+          "code": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg"
+        },
+        {
+          "kind": "artwork",
+          "code": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg"
+        },
+        {
+          "kind": "csv",
+          "code": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv"
+        },
+        {
+          "kind": "pdf",
+          "code": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf"
+        },
+        {
+          "kind": "json",
+          "code": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_设计记录.json"
+        }
+      ],
+      "heading": "山见 · 雪松香薰蜡烛 · 折叠抽屉礼盒 · 稳固版",
+      "exportNote": "PDF 由浏览器“打印 → 另存为 PDF”生成；请开启背景图形以保留刀模色层。"
     },
     "invalidInput": "设计输入还需要修正 请填写有效的正面宽 L（mm） 请填写有效的侧宽 W（mm） 请填写有效的高 H（mm） 请填写有效的单件毛重（g） 请填写有效的预计批量（只）",
     "mobile": {
@@ -496,7 +704,7 @@
   },
   "externalRequests": [],
   "runtimeErrors": [],
-  "finishedAt": "2026-12-18T10:37:25.942Z",
+  "finishedAt": "2026-12-19T05:46:50.645Z",
   "result": "PASS",
-  "totalChecks": 49
+  "totalChecks": 69
 }

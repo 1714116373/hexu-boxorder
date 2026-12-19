@@ -1,21 +1,21 @@
 {
-  "startedAt": "2026-12-18T10:37:31.867Z",
+  "startedAt": "2026-12-19T05:49:39.819Z",
   "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
   "checks": [
     {
       "name": "在线 URL 返回并完成浏览器渲染",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"view\":\"view view-brief\",\"hero\":13,\"agents\":5,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"view\":\"view view-brief\",\"hero\":13,\"agents\":5,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.0.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
-      "name": "在线页面已加载 2 个样式表与 ES 模块逻辑",
+      "name": "在线页面已加载 3 个样式表、Three.js 本地模块与 v2 应用逻辑",
       "status": "pass",
       "detail": ""
     },
     {
-      "name": "在线初始示例与宿主徽标可识别",
+      "name": "在线初始示例与宿主徽标可识别；出现 2 盒型 / 4 CMF 主题新控件",
       "status": "pass",
-      "detail": ""
+      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"view\":\"view view-brief\",\"hero\":13,\"agents\":5,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.0.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
       "name": "在线桌面 1440 宽无横向溢出",
@@ -33,14 +33,24 @@
       "detail": ""
     },
     {
-      "name": "在线完成签核并进入工程交接",
+      "name": "在线 v2 真实渲染 Three.js 3D 与综合成本估算",
       "status": "pass",
-      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261218-183739-566F\",\"files\":5,\"trace\":5}"
+      "detail": "{\"three\":\"ready\",\"threeStyle\":\"RTE\",\"costLines\":6,\"routes\":2,\"total\":\"¥843.78\",\"winner\":\"数码印刷 本批推荐 ¥226.00 开机 ¥18 · 按张计费，无印版\",\"candidateText\":\"03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥843.78 约 ¥2.81 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看\"}"
+    },
+    {
+      "name": "在线完成签核并进入工程交接：6 类文件与 5 条文控轨迹",
+      "status": "pass",
+      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-134950-4B20\",\"files\":6,\"trace\":5}"
     },
     {
       "name": "在线下载的 DXF 可打开且与本地验收版本字节级哈希一致",
       "status": "pass",
       "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.dxf sha256=c8251db7d6fcb73b3cea79937afd991ea572682d82bb70442b0587e2e061357f"
+    },
+    {
+      "name": "在线可切换抽屉礼盒 + 牛皮卡：出三候选、推荐稳固、3D=DRW、双件核价",
+      "status": "pass",
+      "detail": "{\"title\":\"山见 · 雪松香薰蜡烛 · 折叠抽屉礼盒 · 稳固版\",\"cards\":3,\"recommended\":\"candidate-strong\",\"selectedText\":\"03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 牛皮卡纸 厚 0.52 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥1240.56 约 ¥4.13 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看\",\"productionLines\":6,\"prodText\":\"PRODUCTION ESTIMATE / 可落地核价 · HX-QUOTE-2.0 不只算纸价：一张能拿去问工厂的估算单。 主材、印刷、表面处理、模切、糊盒、首件打样全部拆开；按当前批量比较数码与胶印。费率透明可查，不是供应商正式报价。 本批综合估算 ¥1240.56 300 只 · 单只约 ¥4.13 推荐 数码印刷 用纸 29 张 一次性投入 ¥748.00 经常性成本约 ¥1.64/只 成本拆解 按本批 300 只估算 纸张主材 ¥71.165.7% 400 g/m² 牛皮卡纸 · 29 张 · 含 5% 损耗 印刷（推荐数码印刷） ¥319.6025.8% 四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比 表面处理（覆哑膜） ¥212.8017.2% 29 张 × ¥3."
     },
     {
       "name": "在线流程的应用资源全部来自本静态站点；任何额外请求仅来自托管平台注入的 Cloudflare 信标（本地 E2E 已验证应用源码零外部请求）",
@@ -55,7 +65,7 @@
     {
       "name": "在线发布地址 HTTP 200 且为已签名版本",
       "status": "pass",
-      "detail": "{\"status\":200,\"version\":\"v3\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
+      "detail": "{\"status\":200,\"version\":\"v4\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
     }
   ],
   "home": {
@@ -65,6 +75,9 @@
     "agents": 5,
     "brand": "山见",
     "product": "雪松香薰蜡烛",
+    "structures": 2,
+    "themes": 4,
+    "version": "v2.0.0",
     "overflow": 0,
     "badge": true,
     "cssLoaded": true,
@@ -76,25 +89,34 @@
       "id": "candidate-lite",
       "selected": false,
       "recommended": false,
-      "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 79 × 53 × 83 mm 装配余量 +1 mm 总余量 主材估算 ¥37.45 约 ¥0.125 / 只 9 通过 2 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因"
+      "text": "01 / 轻量版 否决 轻量版 300 g/m² 够用就好，成本优先 纸板 300 g/m² 白卡纸 厚 0.38 mm 设计内尺寸 79 × 53 × 83 mm 装配余量 +1 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥825.95 约 ¥2.75 / 只 · 数码印刷 9 通过 2 否决 共 11 项 300 g/m² 纸板的经验上限为 300 g，装不下 320 g 的单件重量，建议升档或改用瓦楞结构。 查看否决原因"
     },
     {
       "id": "candidate-balanced",
       "selected": false,
       "recommended": false,
-      "text": "02 / 均衡版 通过 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 80 × 54 × 84 mm 装配余量 +2 mm 总余量 主材估算 ¥46.03 约 ¥0.153 / 只 11 通过 共 11 项 多数日用品的默认选择 查看并比较此方案"
+      "text": "02 / 均衡版 通过 均衡版 350 g/m² 保护与成本，取中间值 纸板 350 g/m² 白卡纸 厚 0.44 mm 设计内尺寸 80 × 54 × 84 mm 装配余量 +2 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥834.53 约 ¥2.78 / 只 · 数码印刷 11 通过 共 11 项 多数日用品的默认选择 查看并比较此方案"
     },
     {
       "id": "candidate-strong",
       "selected": true,
       "recommended": true,
-      "text": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 主材估算 ¥55.28 约 ¥0.184 / 只 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看"
+      "text": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥843.78 约 ¥2.81 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看"
     }
   ],
+  "v2": {
+    "three": "ready",
+    "threeStyle": "RTE",
+    "costLines": 6,
+    "routes": 2,
+    "total": "¥843.78",
+    "winner": "数码印刷 本批推荐 ¥226.00 开机 ¥18 · 按张计费，无印版",
+    "candidateText": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 白卡纸 厚 0.5 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥843.78 约 ¥2.81 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看"
+  },
   "handover": {
     "view": "view view-handover",
-    "recordId": "HX-20261218-183739-566F",
-    "files": 5,
+    "recordId": "HX-20261219-134950-4B20",
+    "files": 6,
     "trace": 5
   },
   "onlineDxf": {
@@ -102,6 +124,17 @@
     "bytes": 5381,
     "sha256": "c8251db7d6fcb73b3cea79937afd991ea572682d82bb70442b0587e2e061357f",
     "localHash": "c8251db7d6fcb73b3cea79937afd991ea572682d82bb70442b0587e2e061357f"
+  },
+  "drawer": {
+    "title": "山见 · 雪松香薰蜡烛 · 折叠抽屉礼盒 · 稳固版",
+    "cards": 3,
+    "recommended": "candidate-strong",
+    "selectedText": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 牛皮卡纸 厚 0.52 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥1240.56 约 ¥4.13 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
+    "productionLines": 6,
+    "prodText": "PRODUCTION ESTIMATE / 可落地核价 · HX-QUOTE-2.0 不只算纸价：一张能拿去问工厂的估算单。 主材、印刷、表面处理、模切、糊盒、首件打样全部拆开；按当前批量比较数码与胶印。费率透明可查，不是供应商正式报价。 本批综合估算 ¥1240.56 300 只 · 单只约 ¥4.13 推荐 数码印刷 用纸 29 张 一次性投入 ¥748.00 经常性成本约 ¥1.64/只 成本拆解 按本批 300 只估算 纸张主材 ¥71.165.7% 400 g/m² 牛皮卡纸 · 29 张 · 含 5% 损耗 印刷（推荐数码印刷） ¥319.6025.8% 四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比 表面处理（覆哑膜） ¥212.8017.2% 29 张 × ¥3.2/张 + 开机 ¥120 模切（2 副刀模） ¥372.0030% 刀模 ¥180/副 × 2 + 模切工价 ¥0.02/只/副 糊盒与外袖粘口 / 内托粘角 ¥145.0011.7% 2 道胶合工序 × ¥65 开机 + ¥0.025/只/工序 首件白样 / 打样确认 ¥120.009.7% 每单一次性；确认装配与色样后再批量 印刷路线比选 四色印刷（CMYK） × 1 面 数码印刷 本批推荐 ¥319.60 开机 ¥18 · 按张计费，无印版 胶印 备选 ¥578.56 制版+校准 ¥140/色/面 · 走量更省 本批推荐 数码印刷：印刷费 ¥319.60，比另一条路线少 ¥258.96。适合继续走量的平衡点：按当前纸张利用率折算，约 575 只以上胶印更省；实际以印厂阶梯价为准。 一次性投入（本批） ¥748.00 刀模、开机校准、首件打样等；换款会重新发生 经常性成本（本批） ¥492.56 约 ¥1.64/只；随数量和工艺线性变化 查看透明核价假设（示例工厂费率，非正式报价）",
+    "three": "ready",
+    "threeStyle": "DRW",
+    "overflow": 0
   },
   "requestHosts": [
     "hexu-boxorder-24121006-24120985.deed.page",
@@ -112,12 +145,12 @@
   "runtimeErrors": [],
   "http": {
     "status": 200,
-    "version": "v3",
+    "version": "v4",
     "cache": "MISS",
     "server": "cloudflare",
     "hsts": "max-age=63072000"
   },
-  "finishedAt": "2026-12-18T10:37:44.874Z",
+  "finishedAt": "2026-12-19T05:50:01.977Z",
   "result": "PASS",
-  "totalChecks": 11
+  "totalChecks": 13
 }

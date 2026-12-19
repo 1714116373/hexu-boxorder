@@ -1,17 +1,17 @@
 {
   "schema": "hexu.approval.v1",
-  "recordId": "HX-20261218-183700-B41C",
-  "runId": "RUN-20261218-183656-ZCYI",
-  "approvedAt": "2026-12-18T10:37:00.233Z",
+  "recordId": "HX-20261219-134610-BBDB",
+  "runId": "RUN-20261219-134603-B2P1",
+  "approvedAt": "2026-12-19T05:46:10.571Z",
   "approver": "桂盛馨",
   "role": "设计主理人",
   "acknowledgedWarningIds": [],
-  "designSha256": "b0fce39bc6df0a1d769bd53d4240280049064a1b7becbc0d2d5553a3a728c2d6",
+  "designSha256": "b34e323bad0a8813fe8f404b5118cbfc5bae8651f3a47bc82cba7479958a1bb8",
   "app": {
     "name": "盒序 HÉXÙ",
-    "version": "1.0.0",
-    "engineVersion": "1.0.0",
-    "rulesetVersion": "HX-RULES-1.0"
+    "version": "2.0.0",
+    "engineVersion": "2.0.0",
+    "rulesetVersion": "HX-RULES-2.0"
   },
   "designSnapshot": {
     "input": {
@@ -23,7 +23,13 @@
       "weightG": 320,
       "quantity": 300,
       "fragile": true,
-      "hasLiner": true
+      "hasLiner": true,
+      "styleId": "rte",
+      "stockTone": "white",
+      "printColors": 4,
+      "printSides": 1,
+      "surfaceFinish": "matte",
+      "artworkTheme": "songyan"
     },
     "candidate": {
       "id": "candidate-strong",
@@ -35,6 +41,9 @@
       "gsm": 400,
       "caliperMm": 0.5,
       "allowanceMm": 3,
+      "styleId": "rte",
+      "styleName": "反插管式折叠盒",
+      "stockTone": "white",
       "inside": {
         "L": 81,
         "W": 55,
@@ -93,7 +102,7 @@
       }
     },
     "validation": {
-      "rulesetVersion": "HX-RULES-1.0",
+      "rulesetVersion": "HX-RULES-2.0",
       "decision": "ready",
       "statusLabel": "通过",
       "checks": [
@@ -110,7 +119,7 @@
           "title": "坯料可排版",
           "status": "pass",
           "measured": "285.5 × 222 mm",
-          "criterion": "至少一种全开纸可容纳完整盒坯",
+          "criterion": "每种盒坯至少有一种全开纸可排版",
           "message": "可采用大度全开，每张产出 15 只盒坯。"
         },
         {
@@ -175,7 +184,7 @@
           "status": "pass",
           "measured": "高 / 最大底边 = 1.05",
           "criterion": "高不超过最大底边的 2.2 倍（经验提醒）",
-          "message": "盒型比例处于常见反插盒范围。"
+          "message": "盒型比例处于常见折叠纸盒范围。"
         },
         {
           "id": "G00",
@@ -205,14 +214,241 @@
         "sheetWeightKg": 0.4246,
         "totalSheetMassKg": 8.492,
         "materialCostCny": 55.28,
+        "pieceId": "main",
+        "pieceName": "盒坯",
         "unitCostCny": 0.184,
         "wasteRatePct": 5,
         "pricePerKg": 6.2,
         "assumptionsNote": "仅估算白卡纸主材成本；印刷、模切、糊盒、打样、税运费与内衬均未计入。"
       },
+      "production": {
+        "version": "HX-QUOTE-2.0",
+        "currency": "CNY",
+        "quantity": 300,
+        "feasible": true,
+        "sheets": 20,
+        "componentCount": 1,
+        "colors": 4,
+        "sides": 1,
+        "colorLabel": "四色印刷（CMYK）",
+        "finishId": "matte",
+        "finishLabel": "覆哑膜",
+        "materialCostCny": 55.28,
+        "printRoutes": [
+          {
+            "route": "digital",
+            "name": "数码印刷",
+            "totalCny": 226,
+            "fixedCny": 18,
+            "variableCny": 208,
+            "perUnitPrintCny": 0.753,
+            "lines": [
+              {
+                "name": "上机准备",
+                "detail": "一次",
+                "amountCny": 18
+              },
+              {
+                "name": "数码印刷 4 色 × 20 面次",
+                "detail": "¥10.40 / 面次",
+                "amountCny": 208
+              }
+            ]
+          },
+          {
+            "route": "offset",
+            "name": "胶印",
+            "totalCny": 572.8,
+            "fixedCny": 560,
+            "variableCny": 12.8,
+            "perUnitPrintCny": 1.909,
+            "lines": [
+              {
+                "name": "CTP 预涂版 4 色 × 1 面",
+                "detail": "4 张 × ¥85 / 张",
+                "amountCny": 340
+              },
+              {
+                "name": "胶印换版/墨色校准",
+                "detail": "4 面次 × ¥55",
+                "amountCny": 220
+              },
+              {
+                "name": "胶印走纸工价",
+                "detail": "20 张 × 4 色面 × ¥0.16",
+                "amountCny": 12.8
+              }
+            ]
+          }
+        ],
+        "recommendedPrintRoute": "digital",
+        "recommendedPrintLabel": "数码印刷",
+        "printCostCny": 226,
+        "printSavingsCny": 346.8,
+        "otherPrintCostCny": 572.8,
+        "finishCostCny": 184,
+        "dieCutCostCny": 186,
+        "gluingCostCny": 72.5,
+        "sampleCostCny": 120,
+        "lines": [
+          {
+            "key": "material",
+            "label": "纸张主材",
+            "amountCny": 55.28,
+            "note": "400 g/m² 白卡纸 · 20 张 · 含 5% 损耗",
+            "recurring": true
+          },
+          {
+            "key": "print",
+            "label": "印刷（推荐数码印刷）",
+            "amountCny": 226,
+            "note": "四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比",
+            "recurring": true
+          },
+          {
+            "key": "finish",
+            "label": "表面处理（覆哑膜）",
+            "amountCny": 184,
+            "note": "20 张 × ¥3.2/张 + 开机 ¥120",
+            "recurring": true
+          },
+          {
+            "key": "die",
+            "label": "模切（1 副刀模）",
+            "amountCny": 186,
+            "note": "刀模 ¥180/副 × 1 + 模切工价 ¥0.02/只/副",
+            "recurring": true
+          },
+          {
+            "key": "glue",
+            "label": "糊盒",
+            "amountCny": 72.5,
+            "note": "1 道胶合工序 × ¥65 开机 + ¥0.025/只/工序",
+            "recurring": true
+          },
+          {
+            "key": "sample",
+            "label": "首件白样 / 打样确认",
+            "amountCny": 120,
+            "note": "每单一次性；确认装配与色样后再批量",
+            "recurring": false
+          }
+        ],
+        "recurringItems": [
+          {
+            "key": "material",
+            "label": "纸张主材",
+            "amountCny": 55.28,
+            "note": "400 g/m² 白卡纸 · 20 张 · 含 5% 损耗",
+            "recurring": true
+          },
+          {
+            "key": "print",
+            "label": "印刷（推荐数码印刷）",
+            "amountCny": 226,
+            "note": "四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比",
+            "recurring": true
+          },
+          {
+            "key": "finish",
+            "label": "表面处理（覆哑膜）",
+            "amountCny": 184,
+            "note": "20 张 × ¥3.2/张 + 开机 ¥120",
+            "recurring": true
+          },
+          {
+            "key": "die",
+            "label": "模切（1 副刀模）",
+            "amountCny": 186,
+            "note": "刀模 ¥180/副 × 1 + 模切工价 ¥0.02/只/副",
+            "recurring": true
+          },
+          {
+            "key": "glue",
+            "label": "糊盒",
+            "amountCny": 72.5,
+            "note": "1 道胶合工序 × ¥65 开机 + ¥0.025/只/工序",
+            "recurring": true
+          }
+        ],
+        "oneTimeItems": [
+          {
+            "key": "sample",
+            "label": "首件白样 / 打样确认",
+            "amountCny": 120,
+            "note": "每单一次性；确认装配与色样后再批量",
+            "recurring": false
+          }
+        ],
+        "recurringCny": 340.78,
+        "oneTimeCny": 503,
+        "totalCny": 843.78,
+        "unitTotalCny": 2.813,
+        "unitRecurringCny": 1.136,
+        "sharesPct": {
+          "material": 6.6,
+          "print": 26.8,
+          "finish": 21.8,
+          "die": 22,
+          "glue": 8.6,
+          "sample": 14.2
+        },
+        "breakEven": {
+          "sheets": 55.5,
+          "unitsApprox": 833,
+          "note": "按当前纸张利用率折算，约 833 只以上胶印更省；实际以印厂阶梯价为准。"
+        },
+        "assumptionsNote": "示例工厂费率（CNY，2026 课程原型假设）；用于方案比选与预算量级，不是供应商报价，不含税、运费、刀版修改与正式材质测试。",
+        "rates": {
+          "currency": "CNY",
+          "digital": {
+            "setupCny": 18,
+            "perSheetSideBaseCny": 4.2,
+            "perSheetSidePerColorCny": 1.55
+          },
+          "offset": {
+            "plateCnyPerColorSide": 85,
+            "makeReadyCnyPerColorSide": 55,
+            "impressionCnyPerColorSheetSide": 0.16
+          },
+          "finish": {
+            "none": {
+              "setupCny": 0,
+              "perSheetCny": 0
+            },
+            "varnish": {
+              "setupCny": 55,
+              "perSheetCny": 0.9
+            },
+            "matte": {
+              "setupCny": 120,
+              "perSheetCny": 3.2
+            }
+          },
+          "die": {
+            "plateCnyPerComponent": 180,
+            "runCnyPerUnitPerComponent": 0.02
+          },
+          "gluing": {
+            "setupCnyPerComponent": 65,
+            "runCnyPerUnitPerComponent": 0.025
+          },
+          "sample": {
+            "feeCny": 120
+          },
+          "materialWasteRate": 0.05,
+          "note": "示例工厂费率（CNY，2026 课程原型假设）；用于方案比选与预算量级，不是供应商报价，不含税、运费、刀版修改与正式材质测试。"
+        }
+      },
       "assumptions": {
-        "priceKind": "演示假设，仅供相对比较"
+        "priceKind": "透明示例工厂费率，仅供方案比选与预算量级"
       }
+    },
+    "artwork": {
+      "themeId": "songyan",
+      "printColors": 4,
+      "printSides": 1,
+      "surfaceFinish": "matte"
     },
     "recommended": true
   },
@@ -296,32 +532,40 @@
             "weightG": 320,
             "quantity": 300,
             "fragile": true,
-            "hasLiner": true
+            "hasLiner": true,
+            "styleId": "rte",
+            "stockTone": "white",
+            "printColors": 4,
+            "printSides": 1,
+            "surfaceFinish": "matte",
+            "artworkTheme": "songyan"
           }
         },
-        "at": "2026-12-18T10:36:56.987Z",
-        "durationMs": 338
+        "at": "2026-12-19T05:46:04.061Z",
+        "durationMs": 345
       },
       {
         "seq": 2,
         "agentId": "designer",
         "status": "done",
-        "summary": "固定 RTE 盒型，生成轻量、均衡、稳固 3 套真实几何；展开外廓 277.14×215.12 / 281.32×218.56 / 285.5×222 mm。",
+        "summary": "按「反插管式折叠盒」模板重新推导轻量、均衡、稳固 3 套真实几何；1 件结构、13 个部件；展开外廓 277.14×215.12 / 281.32×218.56 / 285.5×222 mm。",
         "detail": {
           "candidateIds": [
             "candidate-lite",
             "candidate-balanced",
             "candidate-strong"
-          ]
+          ],
+          "styleId": "rte",
+          "componentCount": 1
         },
-        "at": "2026-12-18T10:36:57.322Z",
-        "durationMs": 673
+        "at": "2026-12-19T05:46:04.395Z",
+        "durationMs": 679
       },
       {
         "seq": 3,
         "agentId": "cost",
         "status": "done",
-        "summary": "完成三种候选的主材排版与成本估算；3/3 可排版。",
+        "summary": "按 白卡与 4 色/1 面/覆哑膜核价：3/3 可排版；三档综合约 ¥2.75–2.81/只（含主材、印工、表面、模切、糊盒、打样，推荐数码印刷）。",
         "detail": {
           "plans": [
             {
@@ -344,10 +588,231 @@
                 "sheetWeightKg": 0.3184,
                 "totalSheetMassKg": 6.369,
                 "materialCostCny": 37.45,
+                "pieceId": "main",
+                "pieceName": "盒坯",
                 "unitCostCny": 0.125,
                 "wasteRatePct": 5,
                 "pricePerKg": 5.6,
                 "assumptionsNote": "仅估算白卡纸主材成本；印刷、模切、糊盒、打样、税运费与内衬均未计入。"
+              },
+              "production": {
+                "version": "HX-QUOTE-2.0",
+                "currency": "CNY",
+                "quantity": 300,
+                "feasible": true,
+                "sheets": 20,
+                "componentCount": 1,
+                "colors": 4,
+                "sides": 1,
+                "colorLabel": "四色印刷（CMYK）",
+                "finishId": "matte",
+                "finishLabel": "覆哑膜",
+                "materialCostCny": 37.45,
+                "printRoutes": [
+                  {
+                    "route": "digital",
+                    "name": "数码印刷",
+                    "totalCny": 226,
+                    "fixedCny": 18,
+                    "variableCny": 208,
+                    "perUnitPrintCny": 0.753,
+                    "lines": [
+                      {
+                        "name": "上机准备",
+                        "detail": "一次",
+                        "amountCny": 18
+                      },
+                      {
+                        "name": "数码印刷 4 色 × 20 面次",
+                        "detail": "¥10.40 / 面次",
+                        "amountCny": 208
+                      }
+                    ]
+                  },
+                  {
+                    "route": "offset",
+                    "name": "胶印",
+                    "totalCny": 572.8,
+                    "fixedCny": 560,
+                    "variableCny": 12.8,
+                    "perUnitPrintCny": 1.909,
+                    "lines": [
+                      {
+                        "name": "CTP 预涂版 4 色 × 1 面",
+                        "detail": "4 张 × ¥85 / 张",
+                        "amountCny": 340
+                      },
+                      {
+                        "name": "胶印换版/墨色校准",
+                        "detail": "4 面次 × ¥55",
+                        "amountCny": 220
+                      },
+                      {
+                        "name": "胶印走纸工价",
+                        "detail": "20 张 × 4 色面 × ¥0.16",
+                        "amountCny": 12.8
+                      }
+                    ]
+                  }
+                ],
+                "recommendedPrintRoute": "digital",
+                "recommendedPrintLabel": "数码印刷",
+                "printCostCny": 226,
+                "printSavingsCny": 346.8,
+                "otherPrintCostCny": 572.8,
+                "finishCostCny": 184,
+                "dieCutCostCny": 186,
+                "gluingCostCny": 72.5,
+                "sampleCostCny": 120,
+                "lines": [
+                  {
+                    "key": "material",
+                    "label": "纸张主材",
+                    "amountCny": 37.45,
+                    "note": "300 g/m² 白卡纸 · 20 张 · 含 5% 损耗",
+                    "recurring": true
+                  },
+                  {
+                    "key": "print",
+                    "label": "印刷（推荐数码印刷）",
+                    "amountCny": 226,
+                    "note": "四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比",
+                    "recurring": true
+                  },
+                  {
+                    "key": "finish",
+                    "label": "表面处理（覆哑膜）",
+                    "amountCny": 184,
+                    "note": "20 张 × ¥3.2/张 + 开机 ¥120",
+                    "recurring": true
+                  },
+                  {
+                    "key": "die",
+                    "label": "模切（1 副刀模）",
+                    "amountCny": 186,
+                    "note": "刀模 ¥180/副 × 1 + 模切工价 ¥0.02/只/副",
+                    "recurring": true
+                  },
+                  {
+                    "key": "glue",
+                    "label": "糊盒",
+                    "amountCny": 72.5,
+                    "note": "1 道胶合工序 × ¥65 开机 + ¥0.025/只/工序",
+                    "recurring": true
+                  },
+                  {
+                    "key": "sample",
+                    "label": "首件白样 / 打样确认",
+                    "amountCny": 120,
+                    "note": "每单一次性；确认装配与色样后再批量",
+                    "recurring": false
+                  }
+                ],
+                "recurringItems": [
+                  {
+                    "key": "material",
+                    "label": "纸张主材",
+                    "amountCny": 37.45,
+                    "note": "300 g/m² 白卡纸 · 20 张 · 含 5% 损耗",
+                    "recurring": true
+                  },
+                  {
+                    "key": "print",
+                    "label": "印刷（推荐数码印刷）",
+                    "amountCny": 226,
+                    "note": "四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比",
+                    "recurring": true
+                  },
+                  {
+                    "key": "finish",
+                    "label": "表面处理（覆哑膜）",
+                    "amountCny": 184,
+                    "note": "20 张 × ¥3.2/张 + 开机 ¥120",
+                    "recurring": true
+                  },
+                  {
+                    "key": "die",
+                    "label": "模切（1 副刀模）",
+                    "amountCny": 186,
+                    "note": "刀模 ¥180/副 × 1 + 模切工价 ¥0.02/只/副",
+                    "recurring": true
+                  },
+                  {
+                    "key": "glue",
+                    "label": "糊盒",
+                    "amountCny": 72.5,
+                    "note": "1 道胶合工序 × ¥65 开机 + ¥0.025/只/工序",
+                    "recurring": true
+                  }
+                ],
+                "oneTimeItems": [
+                  {
+                    "key": "sample",
+                    "label": "首件白样 / 打样确认",
+                    "amountCny": 120,
+                    "note": "每单一次性；确认装配与色样后再批量",
+                    "recurring": false
+                  }
+                ],
+                "recurringCny": 322.95,
+                "oneTimeCny": 503,
+                "totalCny": 825.95,
+                "unitTotalCny": 2.753,
+                "unitRecurringCny": 1.077,
+                "sharesPct": {
+                  "material": 4.5,
+                  "print": 27.4,
+                  "finish": 22.3,
+                  "die": 22.5,
+                  "glue": 8.8,
+                  "sample": 14.5
+                },
+                "breakEven": {
+                  "sheets": 55.5,
+                  "unitsApprox": 833,
+                  "note": "按当前纸张利用率折算，约 833 只以上胶印更省；实际以印厂阶梯价为准。"
+                },
+                "assumptionsNote": "示例工厂费率（CNY，2026 课程原型假设）；用于方案比选与预算量级，不是供应商报价，不含税、运费、刀版修改与正式材质测试。",
+                "rates": {
+                  "currency": "CNY",
+                  "digital": {
+                    "setupCny": 18,
+                    "perSheetSideBaseCny": 4.2,
+                    "perSheetSidePerColorCny": 1.55
+                  },
+                  "offset": {
+                    "plateCnyPerColorSide": 85,
+                    "makeReadyCnyPerColorSide": 55,
+                    "impressionCnyPerColorSheetSide": 0.16
+                  },
+                  "finish": {
+                    "none": {
+                      "setupCny": 0,
+                      "perSheetCny": 0
+                    },
+                    "varnish": {
+                      "setupCny": 55,
+                      "perSheetCny": 0.9
+                    },
+                    "matte": {
+                      "setupCny": 120,
+                      "perSheetCny": 3.2
+                    }
+                  },
+                  "die": {
+                    "plateCnyPerComponent": 180,
+                    "runCnyPerUnitPerComponent": 0.02
+                  },
+                  "gluing": {
+                    "setupCnyPerComponent": 65,
+                    "runCnyPerUnitPerComponent": 0.025
+                  },
+                  "sample": {
+                    "feeCny": 120
+                  },
+                  "materialWasteRate": 0.05,
+                  "note": "示例工厂费率（CNY，2026 课程原型假设）；用于方案比选与预算量级，不是供应商报价，不含税、运费、刀版修改与正式材质测试。"
+                }
               }
             },
             {
@@ -370,10 +835,231 @@
                 "sheetWeightKg": 0.3715,
                 "totalSheetMassKg": 7.43,
                 "materialCostCny": 46.03,
+                "pieceId": "main",
+                "pieceName": "盒坯",
                 "unitCostCny": 0.153,
                 "wasteRatePct": 5,
                 "pricePerKg": 5.9,
                 "assumptionsNote": "仅估算白卡纸主材成本；印刷、模切、糊盒、打样、税运费与内衬均未计入。"
+              },
+              "production": {
+                "version": "HX-QUOTE-2.0",
+                "currency": "CNY",
+                "quantity": 300,
+                "feasible": true,
+                "sheets": 20,
+                "componentCount": 1,
+                "colors": 4,
+                "sides": 1,
+                "colorLabel": "四色印刷（CMYK）",
+                "finishId": "matte",
+                "finishLabel": "覆哑膜",
+                "materialCostCny": 46.03,
+                "printRoutes": [
+                  {
+                    "route": "digital",
+                    "name": "数码印刷",
+                    "totalCny": 226,
+                    "fixedCny": 18,
+                    "variableCny": 208,
+                    "perUnitPrintCny": 0.753,
+                    "lines": [
+                      {
+                        "name": "上机准备",
+                        "detail": "一次",
+                        "amountCny": 18
+                      },
+                      {
+                        "name": "数码印刷 4 色 × 20 面次",
+                        "detail": "¥10.40 / 面次",
+                        "amountCny": 208
+                      }
+                    ]
+                  },
+                  {
+                    "route": "offset",
+                    "name": "胶印",
+                    "totalCny": 572.8,
+                    "fixedCny": 560,
+                    "variableCny": 12.8,
+                    "perUnitPrintCny": 1.909,
+                    "lines": [
+                      {
+                        "name": "CTP 预涂版 4 色 × 1 面",
+                        "detail": "4 张 × ¥85 / 张",
+                        "amountCny": 340
+                      },
+                      {
+                        "name": "胶印换版/墨色校准",
+                        "detail": "4 面次 × ¥55",
+                        "amountCny": 220
+                      },
+                      {
+                        "name": "胶印走纸工价",
+                        "detail": "20 张 × 4 色面 × ¥0.16",
+                        "amountCny": 12.8
+                      }
+                    ]
+                  }
+                ],
+                "recommendedPrintRoute": "digital",
+                "recommendedPrintLabel": "数码印刷",
+                "printCostCny": 226,
+                "printSavingsCny": 346.8,
+                "otherPrintCostCny": 572.8,
+                "finishCostCny": 184,
+                "dieCutCostCny": 186,
+                "gluingCostCny": 72.5,
+                "sampleCostCny": 120,
+                "lines": [
+                  {
+                    "key": "material",
+                    "label": "纸张主材",
+                    "amountCny": 46.03,
+                    "note": "350 g/m² 白卡纸 · 20 张 · 含 5% 损耗",
+                    "recurring": true
+                  },
+                  {
+                    "key": "print",
+                    "label": "印刷（推荐数码印刷）",
+                    "amountCny": 226,
+                    "note": "四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比",
+                    "recurring": true
+                  },
+                  {
+                    "key": "finish",
+                    "label": "表面处理（覆哑膜）",
+                    "amountCny": 184,
+                    "note": "20 张 × ¥3.2/张 + 开机 ¥120",
+                    "recurring": true
+                  },
+                  {
+                    "key": "die",
+                    "label": "模切（1 副刀模）",
+                    "amountCny": 186,
+                    "note": "刀模 ¥180/副 × 1 + 模切工价 ¥0.02/只/副",
+                    "recurring": true
+                  },
+                  {
+                    "key": "glue",
+                    "label": "糊盒",
+                    "amountCny": 72.5,
+                    "note": "1 道胶合工序 × ¥65 开机 + ¥0.025/只/工序",
+                    "recurring": true
+                  },
+                  {
+                    "key": "sample",
+                    "label": "首件白样 / 打样确认",
+                    "amountCny": 120,
+                    "note": "每单一次性；确认装配与色样后再批量",
+                    "recurring": false
+                  }
+                ],
+                "recurringItems": [
+                  {
+                    "key": "material",
+                    "label": "纸张主材",
+                    "amountCny": 46.03,
+                    "note": "350 g/m² 白卡纸 · 20 张 · 含 5% 损耗",
+                    "recurring": true
+                  },
+                  {
+                    "key": "print",
+                    "label": "印刷（推荐数码印刷）",
+                    "amountCny": 226,
+                    "note": "四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比",
+                    "recurring": true
+                  },
+                  {
+                    "key": "finish",
+                    "label": "表面处理（覆哑膜）",
+                    "amountCny": 184,
+                    "note": "20 张 × ¥3.2/张 + 开机 ¥120",
+                    "recurring": true
+                  },
+                  {
+                    "key": "die",
+                    "label": "模切（1 副刀模）",
+                    "amountCny": 186,
+                    "note": "刀模 ¥180/副 × 1 + 模切工价 ¥0.02/只/副",
+                    "recurring": true
+                  },
+                  {
+                    "key": "glue",
+                    "label": "糊盒",
+                    "amountCny": 72.5,
+                    "note": "1 道胶合工序 × ¥65 开机 + ¥0.025/只/工序",
+                    "recurring": true
+                  }
+                ],
+                "oneTimeItems": [
+                  {
+                    "key": "sample",
+                    "label": "首件白样 / 打样确认",
+                    "amountCny": 120,
+                    "note": "每单一次性；确认装配与色样后再批量",
+                    "recurring": false
+                  }
+                ],
+                "recurringCny": 331.53,
+                "oneTimeCny": 503,
+                "totalCny": 834.53,
+                "unitTotalCny": 2.782,
+                "unitRecurringCny": 1.105,
+                "sharesPct": {
+                  "material": 5.5,
+                  "print": 27.1,
+                  "finish": 22,
+                  "die": 22.3,
+                  "glue": 8.7,
+                  "sample": 14.4
+                },
+                "breakEven": {
+                  "sheets": 55.5,
+                  "unitsApprox": 833,
+                  "note": "按当前纸张利用率折算，约 833 只以上胶印更省；实际以印厂阶梯价为准。"
+                },
+                "assumptionsNote": "示例工厂费率（CNY，2026 课程原型假设）；用于方案比选与预算量级，不是供应商报价，不含税、运费、刀版修改与正式材质测试。",
+                "rates": {
+                  "currency": "CNY",
+                  "digital": {
+                    "setupCny": 18,
+                    "perSheetSideBaseCny": 4.2,
+                    "perSheetSidePerColorCny": 1.55
+                  },
+                  "offset": {
+                    "plateCnyPerColorSide": 85,
+                    "makeReadyCnyPerColorSide": 55,
+                    "impressionCnyPerColorSheetSide": 0.16
+                  },
+                  "finish": {
+                    "none": {
+                      "setupCny": 0,
+                      "perSheetCny": 0
+                    },
+                    "varnish": {
+                      "setupCny": 55,
+                      "perSheetCny": 0.9
+                    },
+                    "matte": {
+                      "setupCny": 120,
+                      "perSheetCny": 3.2
+                    }
+                  },
+                  "die": {
+                    "plateCnyPerComponent": 180,
+                    "runCnyPerUnitPerComponent": 0.02
+                  },
+                  "gluing": {
+                    "setupCnyPerComponent": 65,
+                    "runCnyPerUnitPerComponent": 0.025
+                  },
+                  "sample": {
+                    "feeCny": 120
+                  },
+                  "materialWasteRate": 0.05,
+                  "note": "示例工厂费率（CNY，2026 课程原型假设）；用于方案比选与预算量级，不是供应商报价，不含税、运费、刀版修改与正式材质测试。"
+                }
               }
             },
             {
@@ -396,16 +1082,237 @@
                 "sheetWeightKg": 0.4246,
                 "totalSheetMassKg": 8.492,
                 "materialCostCny": 55.28,
+                "pieceId": "main",
+                "pieceName": "盒坯",
                 "unitCostCny": 0.184,
                 "wasteRatePct": 5,
                 "pricePerKg": 6.2,
                 "assumptionsNote": "仅估算白卡纸主材成本；印刷、模切、糊盒、打样、税运费与内衬均未计入。"
+              },
+              "production": {
+                "version": "HX-QUOTE-2.0",
+                "currency": "CNY",
+                "quantity": 300,
+                "feasible": true,
+                "sheets": 20,
+                "componentCount": 1,
+                "colors": 4,
+                "sides": 1,
+                "colorLabel": "四色印刷（CMYK）",
+                "finishId": "matte",
+                "finishLabel": "覆哑膜",
+                "materialCostCny": 55.28,
+                "printRoutes": [
+                  {
+                    "route": "digital",
+                    "name": "数码印刷",
+                    "totalCny": 226,
+                    "fixedCny": 18,
+                    "variableCny": 208,
+                    "perUnitPrintCny": 0.753,
+                    "lines": [
+                      {
+                        "name": "上机准备",
+                        "detail": "一次",
+                        "amountCny": 18
+                      },
+                      {
+                        "name": "数码印刷 4 色 × 20 面次",
+                        "detail": "¥10.40 / 面次",
+                        "amountCny": 208
+                      }
+                    ]
+                  },
+                  {
+                    "route": "offset",
+                    "name": "胶印",
+                    "totalCny": 572.8,
+                    "fixedCny": 560,
+                    "variableCny": 12.8,
+                    "perUnitPrintCny": 1.909,
+                    "lines": [
+                      {
+                        "name": "CTP 预涂版 4 色 × 1 面",
+                        "detail": "4 张 × ¥85 / 张",
+                        "amountCny": 340
+                      },
+                      {
+                        "name": "胶印换版/墨色校准",
+                        "detail": "4 面次 × ¥55",
+                        "amountCny": 220
+                      },
+                      {
+                        "name": "胶印走纸工价",
+                        "detail": "20 张 × 4 色面 × ¥0.16",
+                        "amountCny": 12.8
+                      }
+                    ]
+                  }
+                ],
+                "recommendedPrintRoute": "digital",
+                "recommendedPrintLabel": "数码印刷",
+                "printCostCny": 226,
+                "printSavingsCny": 346.8,
+                "otherPrintCostCny": 572.8,
+                "finishCostCny": 184,
+                "dieCutCostCny": 186,
+                "gluingCostCny": 72.5,
+                "sampleCostCny": 120,
+                "lines": [
+                  {
+                    "key": "material",
+                    "label": "纸张主材",
+                    "amountCny": 55.28,
+                    "note": "400 g/m² 白卡纸 · 20 张 · 含 5% 损耗",
+                    "recurring": true
+                  },
+                  {
+                    "key": "print",
+                    "label": "印刷（推荐数码印刷）",
+                    "amountCny": 226,
+                    "note": "四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比",
+                    "recurring": true
+                  },
+                  {
+                    "key": "finish",
+                    "label": "表面处理（覆哑膜）",
+                    "amountCny": 184,
+                    "note": "20 张 × ¥3.2/张 + 开机 ¥120",
+                    "recurring": true
+                  },
+                  {
+                    "key": "die",
+                    "label": "模切（1 副刀模）",
+                    "amountCny": 186,
+                    "note": "刀模 ¥180/副 × 1 + 模切工价 ¥0.02/只/副",
+                    "recurring": true
+                  },
+                  {
+                    "key": "glue",
+                    "label": "糊盒",
+                    "amountCny": 72.5,
+                    "note": "1 道胶合工序 × ¥65 开机 + ¥0.025/只/工序",
+                    "recurring": true
+                  },
+                  {
+                    "key": "sample",
+                    "label": "首件白样 / 打样确认",
+                    "amountCny": 120,
+                    "note": "每单一次性；确认装配与色样后再批量",
+                    "recurring": false
+                  }
+                ],
+                "recurringItems": [
+                  {
+                    "key": "material",
+                    "label": "纸张主材",
+                    "amountCny": 55.28,
+                    "note": "400 g/m² 白卡纸 · 20 张 · 含 5% 损耗",
+                    "recurring": true
+                  },
+                  {
+                    "key": "print",
+                    "label": "印刷（推荐数码印刷）",
+                    "amountCny": 226,
+                    "note": "四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比",
+                    "recurring": true
+                  },
+                  {
+                    "key": "finish",
+                    "label": "表面处理（覆哑膜）",
+                    "amountCny": 184,
+                    "note": "20 张 × ¥3.2/张 + 开机 ¥120",
+                    "recurring": true
+                  },
+                  {
+                    "key": "die",
+                    "label": "模切（1 副刀模）",
+                    "amountCny": 186,
+                    "note": "刀模 ¥180/副 × 1 + 模切工价 ¥0.02/只/副",
+                    "recurring": true
+                  },
+                  {
+                    "key": "glue",
+                    "label": "糊盒",
+                    "amountCny": 72.5,
+                    "note": "1 道胶合工序 × ¥65 开机 + ¥0.025/只/工序",
+                    "recurring": true
+                  }
+                ],
+                "oneTimeItems": [
+                  {
+                    "key": "sample",
+                    "label": "首件白样 / 打样确认",
+                    "amountCny": 120,
+                    "note": "每单一次性；确认装配与色样后再批量",
+                    "recurring": false
+                  }
+                ],
+                "recurringCny": 340.78,
+                "oneTimeCny": 503,
+                "totalCny": 843.78,
+                "unitTotalCny": 2.813,
+                "unitRecurringCny": 1.136,
+                "sharesPct": {
+                  "material": 6.6,
+                  "print": 26.8,
+                  "finish": 21.8,
+                  "die": 22,
+                  "glue": 8.6,
+                  "sample": 14.2
+                },
+                "breakEven": {
+                  "sheets": 55.5,
+                  "unitsApprox": 833,
+                  "note": "按当前纸张利用率折算，约 833 只以上胶印更省；实际以印厂阶梯价为准。"
+                },
+                "assumptionsNote": "示例工厂费率（CNY，2026 课程原型假设）；用于方案比选与预算量级，不是供应商报价，不含税、运费、刀版修改与正式材质测试。",
+                "rates": {
+                  "currency": "CNY",
+                  "digital": {
+                    "setupCny": 18,
+                    "perSheetSideBaseCny": 4.2,
+                    "perSheetSidePerColorCny": 1.55
+                  },
+                  "offset": {
+                    "plateCnyPerColorSide": 85,
+                    "makeReadyCnyPerColorSide": 55,
+                    "impressionCnyPerColorSheetSide": 0.16
+                  },
+                  "finish": {
+                    "none": {
+                      "setupCny": 0,
+                      "perSheetCny": 0
+                    },
+                    "varnish": {
+                      "setupCny": 55,
+                      "perSheetCny": 0.9
+                    },
+                    "matte": {
+                      "setupCny": 120,
+                      "perSheetCny": 3.2
+                    }
+                  },
+                  "die": {
+                    "plateCnyPerComponent": 180,
+                    "runCnyPerUnitPerComponent": 0.02
+                  },
+                  "gluing": {
+                    "setupCnyPerComponent": 65,
+                    "runCnyPerUnitPerComponent": 0.025
+                  },
+                  "sample": {
+                    "feeCny": 120
+                  },
+                  "materialWasteRate": 0.05,
+                  "note": "示例工厂费率（CNY，2026 课程原型假设）；用于方案比选与预算量级，不是供应商报价，不含税、运费、刀版修改与正式材质测试。"
+                }
               }
             }
           ]
         },
-        "at": "2026-12-18T10:36:57.654Z",
-        "durationMs": 1005
+        "at": "2026-12-19T05:46:04.742Z",
+        "durationMs": 1026
       },
       {
         "seq": 4,
@@ -437,20 +1344,20 @@
             }
           ]
         },
-        "at": "2026-12-18T10:36:57.987Z",
-        "durationMs": 1338
+        "at": "2026-12-19T05:46:05.078Z",
+        "durationMs": 1362
       },
       {
         "seq": 5,
         "agentId": "controller",
         "status": "done",
-        "summary": "已由 桂盛馨（设计主理人）签核，封存版本 HX-20261218-183700-B41C。",
+        "summary": "已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-134610-BBDB。",
         "detail": {
-          "recordId": "HX-20261218-183700-B41C",
-          "designSha256": "b0fce39bc6df0a1d769bd53d4240280049064a1b7becbc0d2d5553a3a728c2d6"
+          "recordId": "HX-20261219-134610-BBDB",
+          "designSha256": "b34e323bad0a8813fe8f404b5118cbfc5bae8651f3a47bc82cba7479958a1bb8"
         },
-        "at": "2026-12-18T10:37:00.233Z",
-        "durationMs": 1340
+        "at": "2026-12-19T05:46:10.571Z",
+        "durationMs": 1364
       }
     ],
     "parsedNotes": [
@@ -458,8 +1365,8 @@
     ],
     "sourceText": "为品牌「山见」设计一款「雪松香薰蜡烛」的小批量纸盒。成品尺寸 78×52×82 mm，单件毛重 320 g，首批 300 盒；玻璃杯身易碎，已配 EVA 内托。",
     "evidence": {
-      "engineVersion": "1.0.0",
-      "rulesetVersion": "HX-RULES-1.0"
+      "engineVersion": "2.0.0",
+      "rulesetVersion": "HX-RULES-2.0"
     }
   }
 }

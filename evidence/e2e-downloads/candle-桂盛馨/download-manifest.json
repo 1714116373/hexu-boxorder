@@ -6,27 +6,32 @@
   },
   "svg": {
     "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg",
-    "size": 7457,
+    "size": 7466,
     "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg"
+  },
+  "artwork": {
+    "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_印刷外观稿.svg",
+    "size": 9847,
+    "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_印刷外观稿.svg"
   },
   "csv": {
     "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv",
-    "size": 766,
+    "size": 2449,
     "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv"
   },
   "json": {
     "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json",
-    "size": 14822,
+    "size": 49091,
     "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json"
   },
   "zip": {
     "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip",
-    "size": 31207,
+    "size": 77996,
     "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip"
   },
   "pdf": {
     "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf",
-    "size": 1360105,
+    "size": 1640709,
     "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf"
   }
 }
