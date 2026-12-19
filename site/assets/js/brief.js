@@ -21,6 +21,7 @@ export const EXAMPLES = Object.freeze([
       quantity: 300,
       fragile: true,
       hasLiner: true,
+      styleId: "rte", stockTone: "white", printColors: 4, printSides: 1, surfaceFinish: "matte", artworkTheme: "songyan",
     },
   },
   {
@@ -39,6 +40,7 @@ export const EXAMPLES = Object.freeze([
       quantity: 500,
       fragile: false,
       hasLiner: false,
+      styleId: "rte", stockTone: "white", printColors: 4, printSides: 1, surfaceFinish: "matte", artworkTheme: "songyan",
     },
   },
   {
@@ -57,6 +59,51 @@ export const EXAMPLES = Object.freeze([
       quantity: 120,
       fragile: true,
       hasLiner: true,
+      styleId: "rte", stockTone: "white", printColors: 4, printSides: 1, surfaceFinish: "matte", artworkTheme: "songyan",
+    },
+  },
+  {
+    id: "perfume",
+    label: "栎下 · 香水礼盒",
+    kicker: "礼赠 / 抽屉礼盒 / 月白夜航",
+    brief:
+      "为品牌「栎下」设计一款「岩兰草香水礼盒」。成品尺寸 112×86×40 mm，单件毛重 430 g，首批 200 盒；玻璃瓶身易碎，已有植绒内托。用折叠抽屉礼盒，白卡纸，四色印刷、单面印刷，覆哑膜，月白夜航主题。",
+    fields: {
+      brand: "栎下", productName: "岩兰草香水礼盒", L: 112, W: 86, H: 40, weightG: 430, quantity: 200, fragile: true, hasLiner: true,
+      styleId: "drawer", stockTone: "white", printColors: 4, printSides: 1, surfaceFinish: "matte", artworkTheme: "yuebai",
+    },
+  },
+  {
+    id: "tea",
+    label: "山野 · 冷萃茶礼盒",
+    kicker: "食品茶礼 / 抽屉 / 麦穗本味",
+    brief:
+      "为品牌「山野」设计一款「冷萃茶礼盒」。成品尺寸 176×118×62 mm，单件毛重 620 g，首批 150 盒，不易碎，已有纸质分隔内托。用抽屉礼盒，牛皮卡纸，双色印刷、单面印刷，过哑油，麦穗本味主题。",
+    fields: {
+      brand: "山野", productName: "冷萃茶礼盒", L: 176, W: 118, H: 62, weightG: 620, quantity: 150, fragile: false, hasLiner: true,
+      styleId: "drawer", stockTone: "kraft", printColors: 2, printSides: 1, surfaceFinish: "varnish", artworkTheme: "maisui",
+    },
+  },
+  {
+    id: "earbuds",
+    label: "声屿 · 耳机充电盒",
+    kicker: "数码小件 / 青瓷鎏金",
+    brief:
+      "为品牌「声屿」设计一款「无线耳机充电盒」纸盒。成品尺寸 68×44×30 mm，单件毛重 95 g，首批 1000 盒，不易碎，已有纸卡内托。用反插盒，白卡纸，双色印刷、单面印刷，过哑油，青瓷鎏金主题。",
+    fields: {
+      brand: "声屿", productName: "无线耳机充电盒", L: 68, W: 44, H: 30, weightG: 95, quantity: 1000, fragile: false, hasLiner: true,
+      styleId: "rte", stockTone: "white", printColors: 2, printSides: 1, surfaceFinish: "varnish", artworkTheme: "qingci",
+    },
+  },
+  {
+    id: "mini-candle",
+    label: "微光 · 迷你香薰蜡烛",
+    kicker: "牛皮小罐 / 单色 / 松烟朱砂",
+    brief:
+      "为品牌「微光」设计一款「迷你香薰蜡烛」小纸盒。成品尺寸 58×58×66 mm，单件毛重 180 g，首批 800 盒；玻璃小罐易碎，已有纸托内衬。用反插盒，牛皮卡纸，单色印刷、单面印刷，过哑油，松烟朱砂主题。",
+    fields: {
+      brand: "微光", productName: "迷你香薰蜡烛", L: 58, W: 58, H: 66, weightG: 180, quantity: 800, fragile: true, hasLiner: true,
+      styleId: "rte", stockTone: "kraft", printColors: 1, printSides: 1, surfaceFinish: "varnish", artworkTheme: "songyan",
     },
   },
 ]);
@@ -161,6 +208,32 @@ export function parseBrief(rawText) {
   } else if (/(已配|已有|已经配|已经装|配备了?|带有?|含有?|含)[^,;。]{0,12}(?:内衬|内托|内垫|内格|缓冲)/.test(text)) {
     put("hasLiner", "内衬", true, "已配置");
   }
+
+  // v2.1：把盒型、纸张、印刷与 CMF 偏好也从口语里听懂；未提及则保留表单/默认值。
+  if (/抽屉(礼盒|盒)?|抽拉(礼盒|盒)/.test(text)) {
+    put("styleId", "盒型模板", "drawer", "折叠抽屉礼盒 DRW");
+  } else if (/反插(盒|管式)?|反向插舌|管式插舌|RTE/i.test(text)) {
+    put("styleId", "盒型模板", "rte", "反插管式折叠盒 RTE");
+  }
+  if (/牛皮卡|牛皮纸|牛卡纸?/.test(text)) put("stockTone", "纸张", "kraft", "牛皮卡纸");
+  else if (/白卡纸?/.test(text)) put("stockTone", "纸张", "white", "白卡纸");
+
+  if (/不印刷|无印刷|素盒|不上色/.test(text)) put("printColors", "印刷色数", 0, "不印刷（素盒）");
+  else if (/四色|CMYK|彩印/.test(text)) put("printColors", "印刷色数", 4, "四色 CMYK");
+  else if (/双色|两色|2\s*色/.test(text)) put("printColors", "印刷色数", 2, "双色");
+  else if (/单色|一色|单黑|1\s*色/.test(text)) put("printColors", "印刷色数", 1, "单色");
+
+  if (/双面印刷|双面印|两面印/.test(text)) put("printSides", "印刷面数", 2, "双面");
+  else if (/单面印刷|单面印|一面印/.test(text)) put("printSides", "印刷面数", 1, "单面");
+
+  if (/无表面处理|不做表面|不覆膜|不过油|不上油/.test(text)) put("surfaceFinish", "表面处理", "none", "无表面处理");
+  else if (/覆哑膜|哑膜|覆膜/.test(text)) put("surfaceFinish", "表面处理", "matte", "覆哑膜");
+  else if (/过哑油|过油|上哑油|上光油?/.test(text)) put("surfaceFinish", "表面处理", "varnish", "过哑油");
+
+  if (/松烟|朱砂/.test(text)) put("artworkTheme", "CMF 主题", "songyan", "松烟朱砂");
+  else if (/青瓷|鎏金/.test(text)) put("artworkTheme", "CMF 主题", "qingci", "青瓷鎏金");
+  else if (/麦穗|本味/.test(text)) put("artworkTheme", "CMF 主题", "maisui", "麦穗本味");
+  else if (/月白|夜航/.test(text)) put("artworkTheme", "CMF 主题", "yuebai", "月白夜航");
 
   const recognizedKeys = new Set(recognized.map((r) => r.key));
   const expected = ["brand", "productName", "L", "W", "H", "weightG", "quantity", "fragile", "hasLiner"];

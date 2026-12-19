@@ -258,6 +258,66 @@ function paperMaterial(renderer, wMm, hMm, fn, { inner = false } = {}) {
   return material;
 }
 
+/**
+ * 按产品外廓生成“内容物占位体”：不是产品建模，只用于打开后检查装载、间隙与内托关系。
+ * 根据常见品名选择中性造型：杯/罐/瓶/蜡烛→圆柱体；皂/茶/巧克力等→圆角感方块。
+ */
+function makeContents(input, scale) {
+  const name = String(input.productName || "产品");
+  const group = new THREE.Group();
+  let type = "block";
+  let label = "内容物占位体（方块近似）";
+  if (/杯|马克|保温|随行/.test(name)) {
+    type = "mug"; label = `${name} · 圆柱内容物占位体（含杯把示意）`;
+    const r = Math.max(0.10, input.W * scale * 0.36);
+    const h = Math.max(0.24, input.H * scale * 0.82);
+    const ceramic = new THREE.MeshStandardMaterial({ color: 0xd6cfbd, roughness: 0.68, metalness: 0.02 });
+    const accent = new THREE.MeshStandardMaterial({ color: 0x5a6054, roughness: 0.6, metalness: 0.05 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.76, h, 40, 1, false), ceramic);
+    body.position.y = h / 2;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.88, Math.max(0.01, r * 0.05), 12, 40), accent);
+    rim.rotation.x = Math.PI / 2; rim.position.y = h;
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(r * 0.32, Math.max(0.018, r * 0.075), 14, 28), ceramic);
+    handle.position.set(r * 0.93, h * 0.5, 0); handle.rotation.z = -Math.PI / 2;
+    group.add(body, rim, handle);
+  } else if (/蜡烛|香薰|香水|精油|瓶|罐|精油/.test(name)) {
+    type = "jar"; label = `${name} · 玻璃罐/蜡烛内容物占位体`;
+    const r = Math.max(0.11, Math.min(input.L, input.W) * scale * 0.39);
+    const h = Math.max(0.25, input.H * scale * 0.79);
+    const glass = new THREE.MeshStandardMaterial({ color: 0xb98a59, roughness: 0.24, metalness: 0.06, transparent: true, opacity: 0.9 });
+    const wax = new THREE.MeshStandardMaterial({ color: 0xf1dfb6, roughness: 0.74, metalness: 0 });
+    const cap = new THREE.MeshStandardMaterial({ color: 0x3b3027, roughness: 0.54, metalness: 0.08 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 44), glass);
+    body.position.y = h / 2;
+    const waxTop = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.90, r * 0.90, Math.max(0.012, h * 0.025), 40), wax);
+    waxTop.position.y = h * 0.88;
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.93, r * 0.93, Math.max(0.04, h * 0.085), 40), cap);
+    neck.position.y = h + Math.max(0.02, h * 0.04);
+    const wick = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.008, r * 0.025), Math.max(0.008, r * 0.025), Math.max(0.03, h * 0.06), 8), new THREE.MeshStandardMaterial({ color: 0x34261d, roughness: 0.9 }));
+    wick.position.y = h * 0.91;
+    group.add(body, waxTop, neck, wick);
+  } else {
+    label = `${name} · 圆角感方块内容物占位体`;
+    const w = Math.max(0.22, input.L * scale * 0.82);
+    const h = Math.max(0.14, input.H * scale * 0.84);
+    const d = Math.max(0.18, input.W * scale * 0.82);
+    const isChocolate = /巧克力|巧可|可可/.test(name);
+    const isSoap = /皂|洗手/.test(name);
+    const tone = isChocolate ? 0x6b432c : isSoap ? 0xd8c7a3 : 0xcbb594;
+    const bodyMat = new THREE.MeshStandardMaterial({ color: tone, roughness: 0.72, metalness: 0.01 });
+    const topMat = new THREE.MeshStandardMaterial({ color: isChocolate ? 0x54311f : isSoap ? 0xe9ddbd : 0xe0ceb0, roughness: 0.66 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.82, d), bodyMat);
+    body.position.y = h * 0.41;
+    const top = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, h * 0.18, d * 0.94), topMat);
+    top.position.y = h * 0.88;
+    group.add(body, top);
+    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 24), new THREE.LineBasicMaterial({ color: 0x4a3b2d, transparent: true, opacity: 0.22 }));
+    body.add(edge);
+  }
+  group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return { group, label, type };
+}
+
 function disposeObject(root) {
   const seenMaterials = new Set();
   const seenGeom = new Set();
@@ -277,7 +337,7 @@ function disposeObject(root) {
  * 在 container 中挂载 3D 视图。返回 { dispose(), reset() }；WebGL 不可用时返回 null，
  * 由应用层回退到等轴测外观示意，不影响任何核心几何/文件导出。
  */
-export function createBox3D(container, candidate, input) {
+export function createBox3D(container, candidate, input, options = {}) {
   if (!container || !candidate) return null;
   let renderer;
   try {
@@ -335,17 +395,51 @@ export function createBox3D(container, candidate, input) {
   }
 
   const bottomY = 0;
+  let openKind = isDrawer ? "slide" : "lid";
+  let applyOpenAmount = () => {};
+  let contentLabel = "";
   if (!isDrawer) {
     const W = candidate.inside.L * scale;
     const H = candidate.inside.H * scale;
     const D = candidate.inside.W * scale;
-    const geo = new THREE.BoxGeometry(W, H, D);
-    const mats = materialsFor({ width: W, height: H, depth: D }, ["side", "side", "emblem", "bottom", "hero", "back"]);
-    const box = new THREE.Mesh(geo, mats);
+    const openMat = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    const bodyGeo = new THREE.BoxGeometry(W, H, D);
+    const bodyMats = materialsFor({ width: W, height: H, depth: D }, ["side", "side", "open", "bottom", "hero", "back"]);
+    bodyMats[2] = openMat;
+    const box = new THREE.Mesh(bodyGeo, bodyMats);
     box.position.y = bottomY + H / 2;
     box.castShadow = true; box.receiveShadow = true;
     addEdges(box);
     root.add(box);
+
+    // 内壁纸色衬里（BackSide），让掀盖后看到干净的盒内而不是外表面贴图。
+    const innerPaper = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.paper), roughness: 0.9, metalness: 0, side: THREE.BackSide });
+    const innerGeo = new THREE.BoxGeometry(Math.max(0.05, W - 0.022), Math.max(0.05, H - 0.018), Math.max(0.05, D - 0.022));
+    const inner = new THREE.Mesh(innerGeo, [innerPaper, innerPaper, openMat, innerPaper, innerPaper, innerPaper]);
+    inner.position.y = bottomY + H / 2;
+    inner.castShadow = false; inner.receiveShadow = true;
+    root.add(inner);
+
+    // 独立铰接的顶盖：以背侧上棱为轴，0 = 闭合，负角度 = 向后掀开。
+    const lidThickness = 0.016;
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, bottomY + H + lidThickness / 2, -D / 2);
+    const lidGeo = new THREE.BoxGeometry(W, lidThickness, D);
+    const edgeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.accentSoft), roughness: 0.82, metalness: 0.01 });
+    const lidTop = paperMaterial(renderer, W, D, (c, w, h) => { c.fillStyle = theme.surfaceAlt; c.fillRect(0, 0, w, h); emblem(c, w, h, theme, input); });
+    const lidBottom = paperMaterial(renderer, W, D, (c, w, h) => { c.fillStyle = theme.paper; c.fillRect(0, 0, w, h); plain(c, w, h, { ...theme, plain: true }); });
+    const lid = new THREE.Mesh(lidGeo, [edgeMat, edgeMat, lidTop, lidBottom, edgeMat, edgeMat]);
+    lid.position.set(0, 0, D / 2);
+    lid.castShadow = true; lid.receiveShadow = true;
+    lidPivot.add(lid);
+    root.add(lidPivot);
+
+    const content = makeContents(input, scale);
+    contentLabel = content.label;
+    content.group.position.set(0, bottomY + 0.013, 0);
+    root.add(content.group);
+    const maxOpenRad = 1.82;
+    applyOpenAmount = (p) => { lidPivot.rotation.x = -maxOpenRad * p; };
   } else {
     const d = candidate.geometry.derived;
     // 外袖沿成品深度 Z 抽拉：横向 X=L、竖向 Y=H、轴向 Z=D；两端 ±Z 开口不渲染封板。
@@ -360,30 +454,41 @@ export function createBox3D(container, candidate, input) {
     addEdges(sleeve);
     root.add(sleeve);
 
-    // Inner tray: open-top look — remove +y face and render walls double-sided.
+    // 内托：上口不封板的开口浅盘；内壁用浅色纸，让内容物在抽拉时可见。
     const trayW = d.trayOuter.L * scale;
     const trayH = d.trayOuter.H * scale;
     const trayD = d.trayOuter.W * scale;
     const trayGeo = new THREE.BoxGeometry(trayW, trayH, trayD);
     const trayMats = materialsFor({ width: trayW, height: trayH, depth: trayD }, ["innerWall", "innerWall", "innerBase", "innerBase", "innerWall", "innerWall"]);
-    // +y face material index 2: invisible opening; +y bottom material should use accent innerBase for interior floor.
     trayMats[2] = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
     const tray = new THREE.Mesh(trayGeo, trayMats);
-    const protrude = 0.32;
     tray.position.y = bottomY + trayH / 2 + (sleeveH - trayH) * 0.22;
-    tray.position.z = (sleeveD - trayD) / 2 + trayD * protrude;
+    const closedZ = (sleeveD - trayD) / 2;
+    const maxSlide = trayD * 0.72;
+    tray.position.z = closedZ;
     tray.castShadow = true; tray.receiveShadow = true;
     addEdges(tray, 0.2);
     root.add(tray);
+    const content = makeContents(input, scale);
+    contentLabel = content.label;
+    content.group.position.set(0, -trayH / 2 + Math.max(0.022, t * scale * 1.8), 0);
+    tray.add(content.group);
+    applyOpenAmount = (p) => { tray.position.z = closedZ + maxSlide * p; };
   }
 
-  // Bounds after construction; camera frames the actual object, not a fixed guess.
-  const bounds = new THREE.Box3().setFromObject(root);
+  // 让相机同时容纳闭合与完全打开时的外廓，避免开盒/抽拉后被裁切。
+  applyOpenAmount(1);
+  root.updateMatrixWorld(true);
+  const openBounds = new THREE.Box3().setFromObject(root);
+  applyOpenAmount(0);
+  root.updateMatrixWorld(true);
+  const closedBounds = new THREE.Box3().setFromObject(root);
+  const bounds = closedBounds.clone().union(openBounds);
   const size = new THREE.Vector3();
   const center = new THREE.Vector3();
   bounds.getSize(size);
   bounds.getCenter(center);
-  const radius = Math.max(0.85, size.length() * 0.46);
+  const radius = Math.max(0.85, size.length() * 0.47);
   const fov = camera.fov * Math.PI / 180;
   let zoom = 1;
   function updateCamera() {
@@ -429,13 +534,78 @@ export function createBox3D(container, candidate, input) {
   scene.add(ground);
 
   // Custom lightweight turntable controls (pointer/touch + keyboard).
+  const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const base = { x: isDrawer ? 0.13 : 0.085, y: isDrawer ? -0.43 : -0.56 };
   let yaw = base.y;
   let pitch = base.x;
   let drag = null;
-  let auto = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let auto = !prefersReduced;
   let visible = true;
   let disposed = false;
+
+  // —— 开合演示：RTE 以背脊为轴掀盖；抽屉沿 Z 轴抽出。可自动播放、暂停在任意角度。 ——
+  let openAmount = 0;
+  let playing = !prefersReduced && (options.autoOpen ?? true);
+  const OPEN_START = 0.28, OPEN_DUR = 1.85, HOLD_OPEN = 1.05, CLOSE_DUR = 1.45, HOLD_CLOSED = 0.75;
+  const CYCLE = OPEN_START + OPEN_DUR + HOLD_OPEN + CLOSE_DUR + HOLD_CLOSED;
+  let demoClock = OPEN_START;
+  let lastOpenPercent = -1;
+  const ui = document.createElement("div");
+  ui.className = "box3d-controls";
+  ui.innerHTML = `
+    <span class="box3d-content-tag"></span>
+    <div class="box3d-controls-row">
+      <button type="button" class="box3d-play" aria-label="播放或暂停开合演示"></button>
+      <label class="box3d-open-label"><span>开合</span><input type="range" class="box3d-open-range" min="0" max="100" step="1" value="0" aria-label="开合程度" /></label>
+      <span class="box3d-open-value">0%</span>
+    </div>`;
+  ui.querySelector(".box3d-content-tag").textContent = `内容物：${contentLabel}`;
+  container.append(ui);
+  const playBtn = ui.querySelector(".box3d-play");
+  const openRange = ui.querySelector(".box3d-open-range");
+  const openValue = ui.querySelector(".box3d-open-value");
+  function syncPlayUI() {
+    playBtn.textContent = playing ? "⏸ 暂停" : "▶ 开合演示";
+    playBtn.setAttribute("aria-pressed", String(playing));
+    container.dataset.openPlaying = String(playing);
+  }
+  function syncOpenUI(force = false) {
+    const pct = Math.round(openAmount * 100);
+    if (!force && pct === lastOpenPercent) return;
+    lastOpenPercent = pct;
+    openRange.value = String(pct);
+    openRange.style.setProperty("--open-pct", `${pct}%`);
+    openValue.textContent = `${pct}%`;
+    container.dataset.openPercent = String(pct);
+  }
+  function setOpenAmount(value) {
+    openAmount = clamp(Number(value) || 0, 0, 1);
+    applyOpenAmount(openAmount);
+    syncOpenUI();
+  }
+  function setPlaying(next) {
+    playing = Boolean(next);
+    if (playing) demoClock = OPEN_START + openAmount * OPEN_DUR;
+    syncPlayUI();
+  }
+  function onOpenInput(event) {
+    playing = false;
+    syncPlayUI();
+    setOpenAmount(Number(event.target.value) / 100);
+    container.dataset.userInteracted = "true";
+  }
+  function onPlayClick(event) {
+    event.stopPropagation();
+    setPlaying(!playing);
+  }
+  openRange.addEventListener("input", onOpenInput);
+  playBtn.addEventListener("click", onPlayClick);
+  syncPlayUI();
+  setOpenAmount(playing ? 0 : (options.initialOpen ?? 0));
+  syncOpenUI(true);
+  container.dataset.openKind = openKind;
+  container.dataset.contentType = contentLabel;
+
   const onPointerDown = (e) => {
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
     auto = false;
@@ -450,7 +620,7 @@ export function createBox3D(container, candidate, input) {
     drag.x = e.clientX; drag.y = e.clientY;
   };
   const onPointerUp = (e) => { if (!drag || e.pointerId === drag.id) { drag = null; canvas.classList.remove("is-grabbing"); } };
-  const reset = () => { yaw = base.y; pitch = base.x; zoom = 1; auto = false; updateCamera(); };
+  const reset = () => { yaw = base.y; pitch = base.x; zoom = 1; auto = false; setPlaying(false); demoClock = OPEN_START; setOpenAmount(0); updateCamera(); };
   const onDouble = () => reset();
   const onWheel = (e) => { e.preventDefault(); zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0012), 0.72, 1.55); updateCamera(); auto = false; };
   const onKey = (e) => {
@@ -460,6 +630,8 @@ export function createBox3D(container, candidate, input) {
       if (map[e.key][0] === "yaw") yaw += map[e.key][1]; else pitch = clamp(pitch + map[e.key][1], -0.36, 0.64);
     } else if (e.key === "+" || e.key === "=") zoom = clamp(zoom * 1.08, 0.72, 1.55);
     else if (e.key === "-") zoom = clamp(zoom / 1.08, 0.72, 1.55);
+    else if (e.key === " ") { e.preventDefault(); setPlaying(!playing); }
+    else if (e.key === "o" || e.key === "O") { setPlaying(false); setOpenAmount(openAmount > 0.5 ? 0 : 1); }
     else if (e.key === "Home" || e.key === "0") reset();
   };
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -494,6 +666,22 @@ export function createBox3D(container, candidate, input) {
     const dt = Math.min(0.05, (tm - lastTime) / 1000 || 0.016);
     lastTime = tm;
     if (auto && !drag) { yaw += dt * 0.11; }
+    if (playing) {
+      demoClock = (demoClock + dt) % CYCLE;
+      let p = 0;
+      if (demoClock >= OPEN_START) {
+        if (demoClock < OPEN_START + OPEN_DUR) {
+          const u = (demoClock - OPEN_START) / OPEN_DUR;
+          p = u * u * (3 - 2 * u);
+        } else if (demoClock < OPEN_START + OPEN_DUR + HOLD_OPEN) {
+          p = 1;
+        } else if (demoClock < OPEN_START + OPEN_DUR + HOLD_OPEN + CLOSE_DUR) {
+          const u = (demoClock - OPEN_START - OPEN_DUR - HOLD_OPEN) / CLOSE_DUR;
+          p = 1 - u * u * (3 - 2 * u);
+        }
+      }
+      setOpenAmount(p);
+    }
     root.rotation.y = yaw;
     root.rotation.x = pitch;
     if (visible) renderer.render(scene, camera);
@@ -501,10 +689,13 @@ export function createBox3D(container, candidate, input) {
   }
   container.dataset.threeState = "ready";
   container.dataset.threeStyle = candidate.geometry.style;
+  container.classList.toggle("is-hero3d", Boolean(options.hero));
   raf = requestAnimationFrame(frame);
 
   return {
     reset,
+    setOpen: setOpenAmount,
+    setPlaying,
     dispose() {
       if (disposed) return;
       disposed = true;
@@ -517,11 +708,14 @@ export function createBox3D(container, candidate, input) {
       canvas.removeEventListener("dblclick", onDouble);
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("keydown", onKey);
+      openRange.removeEventListener("input", onOpenInput);
+      playBtn.removeEventListener("click", onPlayClick);
       disposeObject(scene);
       ground.geometry.dispose(); groundMat.dispose();
       renderer.dispose();
       renderer.forceContextLoss?.();
       canvas.remove();
+      ui.remove();
     },
   };
 }

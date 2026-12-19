@@ -6,12 +6,13 @@
     <meta name="theme-color" content="#15342c" />
     <meta
       name="description"
-      content="盒序 HÉXÙ v2：面向小批量电商的实用折叠纸盒设计系统。反插盒 / 抽屉礼盒两大类模板，白卡 / 牛皮卡与 CMF 主题，真实纸厚补偿与套合配隙，交互 3D、数码/胶印完整核价、印刷外观稿与 DXF/SVG/PDF/BOM 工程文件。"
+      content="盒序 HÉXÙ v2.1：打开即用的包装设计工作台。先看可开合的 3D 成品，再改结构、尺寸、纸张、印刷与成本。反插盒/抽屉礼盒、完整核价与可交接工程文件。"
     />
-    <title>盒序 HÉXÙ｜折叠纸盒智能设计系统</title>
+    <title>盒序 HÉXÙ｜打开即用的包装设计工作台</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/css/styles.css" />
     <link rel="stylesheet" href="./assets/css/v2.css" />
+    <link rel="stylesheet" href="./assets/css/v21.css" />
     <link rel="stylesheet" href="./assets/css/print.css" />
   </head>
   <body>
@@ -29,136 +30,92 @@
               </g>
             </svg>
           </span>
-          <span class="brand-word">
-            <strong>盒序</strong>
-            <span>HÉXÙ · BOXORDER</span>
-          </span>
+          <span class="brand-word"><strong>盒序</strong><span>HÉXÙ · BOXORDER</span></span>
         </a>
         <nav class="main-nav" aria-label="主导航">
-          <a href="#studio">设计工作台</a>
-          <a href="#method">协同方法</a>
-          <a href="#records">签核记录</a>
+          <a href="#studio">工作台</a>
+          <a href="./help.html">帮助与说明</a>
         </nav>
         <div class="header-actions">
           <span class="local-pill"><i aria-hidden="true"></i>本地计算 · 不上传图纸</span>
+          <button class="nav-text-btn" id="records-toggle" type="button">签核记录 <span class="nav-count-dot" aria-hidden="true"></span></button>
           <button class="btn btn-quiet btn-small" id="new-design-btn" type="button">新建设计</button>
         </div>
       </div>
     </header>
 
     <main>
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero hero-v21" aria-labelledby="hero-title">
         <div class="hero-inner">
           <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-dot"></span>多盒型 · 完整核价 · 3D 外观 · 可追溯交付</p>
-            <h1 id="hero-title">把一句包装需求，<br /><em>变成可打样的工程文件。</em></h1>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>3D 开合演示 · 案例即起点 · 做完可交接</p>
+            <h1 id="hero-title">先看成品，<br /><em>再动手改。</em></h1>
             <p class="hero-lead">
-              盒序 v2 是一套更接近真实打样的折叠纸盒设计系统：在反插盒与抽屉礼盒之间选型，按真实纸厚重算展开与套合配隙，做可拖动的 3D 外观，算清主材、印刷、表面、模切、糊盒和打样，再由人签字放行。
+              打开就有可开合的 3D 包装。选个案例，拖两下尺寸，换换纸和印刷，完整成本与工程文件一起给出。
             </p>
             <div class="hero-actions">
               <button class="btn btn-primary btn-large" id="hero-start-btn" type="button">
-                开始一次设计
+                用这个案例开始
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" /></svg>
               </button>
-              <a class="text-link" href="#method">
-                看五个智能体如何协作
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v11m-4.5-4.5L10 15l4.5-4.5" /></svg>
-              </a>
+              <a class="text-link" href="#cases-anchor">从其他案例开始</a>
             </div>
-            <dl class="hero-stats" aria-label="系统关键数据">
-              <div><dt>2<span>族</span></dt><dd>可切换的盒型模板</dd></div>
-              <div><dt>3<span>档</span></dt><dd>逐档重算的真实候选</dd></div>
-              <div><dt>6<span>类</span></dt><dd>可交接的工程文件</dd></div>
-              <div><dt>0<span>上传</span></dt><dd>全部在浏览器本地计算</dd></div>
+            <dl class="hero-stats hero-stats-v21" aria-label="系统关键数据">
+              <div><dt>3D<span>开合</span></dt><dd>拖动看外观，自动演示可暂停</dd></div>
+              <div><dt>2<span>族</span></dt><dd>反插盒 / 抽屉礼盒</dd></div>
+              <div><dt>6<span>类</span></dt><dd>可交接工程文件</dd></div>
+              <div><dt>0<span>上传</span></dt><dd>常规计算全在本机</dd></div>
             </dl>
           </div>
-
-          <div class="hero-visual" aria-label="由盒序引擎实算的香薰蜡烛纸盒展开图">
-            <div class="blueprint-card">
-              <div class="blueprint-grid" aria-hidden="true"></div>
-              <div class="blueprint-head">
-                <span>RTE / 反插管式折叠盒</span>
-                <span class="mono">LIVE SAMPLE · 01</span>
-              </div>
-              <div class="blueprint-art" id="hero-dieline"></div>
-              <div class="blueprint-foot">
-                <div><small>内尺寸</small><strong>81 × 55 × 85 <i>mm</i></strong></div>
-                <div><small>纸板</small><strong>400 <i>g/m²</i> 白卡</strong></div>
-                <div><small>建议方案</small><strong class="accent-text">稳固版 · 通过</strong></div>
-              </div>
-              <div class="floating-note note-a"><span class="note-dot"></span>3D · 核价 · 印刷稿已接入</div>
-              <div class="floating-note note-b"><span class="note-check">✓</span>人工签核后放行</div>
+          <div class="hero-visual hero-showcase" aria-label="盒序 v2.1 交互式 3D 首屏：山见雪松香薰蜡烛反插盒，自动掀盖与装载产品占位体">
+            <div class="hero-3d-stage">
+              <div id="hero-3d" class="hero-3d-mount" data-testid="hero-three"></div>
+              <div class="hero-stage-label"><i></i>实时 3D · 自动开合</div>
+              <div class="hero-stage-title"><strong>山见 · 雪松香薰蜡烛</strong><span>RTE 反插盒 · 400 g 白卡 · 松烟朱砂</span></div>
+              <div class="hero-stage-foot">拖动旋转 · 空格暂停开合 · 双击复位</div>
             </div>
-            <p class="visual-caption"><span class="legend-swatch cut"></span>红色实线：切割 <span class="legend-sep">/</span> <span class="legend-swatch crease"></span>蓝色虚线：压痕 <span class="legend-sep">/</span> 斜纹：上胶</p>
+            <p class="visual-caption">真几何、真纸厚、真开合；内容物为按外廓生成的占位体，仅用于查看装配关系。</p>
           </div>
         </div>
       </section>
 
-      <section class="studio-section" id="studio" aria-labelledby="studio-title">
+      <section class="studio-section studio-v21" id="studio" aria-labelledby="studio-title">
         <div class="section-inner">
-          <div class="section-heading">
+          <div class="section-heading studio-v21-heading">
             <div>
-              <p class="eyebrow"><span class="eyebrow-dot"></span>WORKBENCH / 设计工作台</p>
-              <h2 id="studio-title">一张桌子，五个智能体，<br class="desktop-break" />一份可签核的工程包。</h2>
+              <p class="eyebrow"><span class="eyebrow-dot"></span>WORKBENCH / 工作台</p>
+              <h2 id="studio-title">打开即设计，<br />结果自己会说话。</h2>
             </div>
-              <p class="section-note">这版把“能看”推进到“能比、能算、能交接”：先选盒型与工艺，再比较候选的几何、外观与完整成本，最后由人选择并签字。</p>
+            <p class="section-note">不用先读说明：写一句、说一句，或点个案例。尺寸拖动实时变，3D 能开合，核价随纸张与批量更新。</p>
+          </div>
+
+          <div class="onboarding-bar" id="onboarding" hidden>
+            <div class="onboarding-steps">
+              <span><b>1</b>写/说一句需求，或点案例</span>
+              <span><b>2</b>拖尺寸滑块，实时形体马上变</span>
+              <span><b>3</b>生成后拖 3D 看开合与核价</span>
+            </div>
+            <button class="onboarding-skip" id="onboarding-dismiss" type="button">跳过，直接开始 ×</button>
           </div>
 
           <div class="studio-window" id="studio-window">
             <div class="window-bar">
               <div class="window-id"><span class="window-mark" aria-hidden="true"></span><strong>HX WORKSPACE</strong><span>/</span><span id="workspace-project-label">未命名设计</span></div>
-              <div class="window-status"><span class="status-light" aria-hidden="true"></span><span id="workspace-status-text">等待输入</span><span class="mono" id="workspace-version">v2.0.0</span></div>
+              <div class="window-status"><span class="status-light" aria-hidden="true"></span><span id="workspace-status-text">等待输入</span><span class="mono" id="workspace-version">v2.1.0</span></div>
             </div>
             <ol class="stepper" id="stepper" aria-label="设计流程">
-              <li data-step="1" class="is-current"><span class="step-no">01</span><span class="step-label">需求简报<small>BRIEF</small></span></li>
-              <li data-step="2"><span class="step-no">02</span><span class="step-label">智能体协同<small>ORCHESTRATE</small></span></li>
-              <li data-step="3"><span class="step-no">03</span><span class="step-label">方案决策<small>DECIDE</small></span></li>
-              <li data-step="4"><span class="step-no">04</span><span class="step-label">工程交接<small>HANDOVER</small></span></li>
+              <li data-step="1" class="is-current"><span class="step-no">01</span><span class="step-label">说需求<small>DESCRIBE</small></span></li>
+              <li data-step="2"><span class="step-no">02</span><span class="step-label">看方案<small>GENERATE</small></span></li>
+              <li data-step="3"><span class="step-no">03</span><span class="step-label">做决定<small>DECIDE</small></span></li>
+              <li data-step="4"><span class="step-no">04</span><span class="step-label">交付<small>HANDOVER</small></span></li>
             </ol>
             <div id="app-view" aria-live="polite"></div>
           </div>
         </div>
       </section>
-
-      <section class="method-section" id="method" aria-labelledby="method-title">
-        <div class="section-inner">
-          <div class="method-head">
-            <div>
-              <p class="eyebrow light"><span class="eyebrow-dot"></span>HOW IT WORKS / 协同方法</p>
-              <h2 id="method-title">生成给出选项，<br />校验决定什么能进入下一步。</h2>
-            </div>
-            <div class="method-intro">
-              <p>v2 对照真实包装设计系统的实用层级：模板化的多盒型结构、随卡尺变化的纸厚补偿与配合、3D 外观、工艺费率显式化、数码/胶印路线比选，以及可交给下一环的工程文件。</p>
-              <p>它不是大模型演示包装：没有云端 API，也不假装自己能替代刀模工程师。所有尺寸、几何、成本与外观映射都有代码依据，可复现、可审阅；但仍是打样讨论稿，须由工厂复核与实物试装。</p>
-            </div>
-          </div>
-          <ol class="agent-board" id="agent-board"></ol>
-          <div class="principle-strip">
-            <div><span>约束先行</span><strong>反插盒 / 抽屉礼盒两套参数化结构；纸厚、余量、配隙和刀模逐档重算。</strong></div>
-            <div><span>独立校验</span><strong>设计智能体与质检智能体分开，允许否决自己的候选。</strong></div>
-            <div><span>责任留痕</span><strong>3D 外观、印刷稿、完整核价与刀模同源；签核后以 SHA-256 指纹回溯版本。</strong></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="records-section" id="records" aria-labelledby="records-title">
-        <div class="section-inner">
-          <div class="records-head">
-            <div>
-              <p class="eyebrow"><span class="eyebrow-dot"></span>SIGN-OFF LOG / 签核记录</p>
-              <h2 id="records-title">谁签了字，<br />版本就停在哪一刻。</h2>
-            </div>
-            <p class="section-note">每次人工签核都会在当前浏览器留下一份不可静默改写的设计快照与 SHA-256 指纹。你可以在“工程交接”下载完整记录。</p>
-          </div>
-          <div class="records-panel">
-            <div class="records-panel-head"><span>本地留痕</span><span class="mono" id="record-count">0 RECORDS</span></div>
-            <div id="records-list"></div>
-          </div>
-        </div>
-      </section>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer footer-v21">
       <div class="footer-inner">
         <div class="footer-brand">
           <span class="brand-mark" aria-hidden="true">
@@ -170,15 +127,26 @@
               </g>
             </svg>
           </span>
-          <div><strong>盒序 HÉXÙ</strong><p>小批量电商折叠纸盒智能设计系统</p></div>
+          <div><strong>盒序 HÉXÙ</strong><p>打开即用的包装设计工作台</p></div>
         </div>
         <div class="footer-meta">
-          <p>《智能设计理论与应用》课程期末大作业</p>
-          <p>24121006 桂盛馨 · 24120985 赵淞</p>
+          <p>《智能设计理论与应用》期末大作业 · 24121006 桂盛馨 · 24120985 赵淞</p>
+          <p><a href="./help.html">帮助与说明</a> · <a href="./help.html#boundaries">打样与核价边界</a></p>
         </div>
-        <div class="footer-version"><span>HX v2.0.0</span><span>RULESET HX-RULES-2.0</span><span>QUOTE HX-QUOTE-2.0</span></div>
+        <div class="footer-version"><span>APP v2.1.0</span><span>ENGINE 2.0.0</span></div>
       </div>
     </footer>
+
+    <dialog id="records-dialog" class="records-dialog" aria-labelledby="records-dialog-title">
+      <div class="records-dialog-head">
+        <div><span class="overline">LOCAL SIGN-OFF LOG</span><h3 id="records-dialog-title">本机签核记录</h3><p>只保存在当前浏览器，不上传。</p></div>
+        <button id="records-close" type="button" class="dialog-close" aria-label="关闭签核记录">×</button>
+      </div>
+      <div class="records-panel">
+        <div class="records-panel-head"><span>本地留痕</span><span class="mono" id="record-count">0 RECORDS</span></div>
+        <div id="records-list"></div>
+      </div>
+    </dialog>
 
     <div id="toast-region" class="toast-region" aria-live="assertive" aria-atomic="true"></div>
     <div id="print-root" aria-hidden="true"></div>

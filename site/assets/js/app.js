@@ -15,6 +15,7 @@ import {
   STOCK_LIBRARY,
   SURFACE_OPTIONS,
   SYSTEM_SCOPE,
+  generateCandidates,
   normalizeInput,
 } from "./rules.js";
 import { ARTWORK_THEMES, artworkMeta, artworkSvgMarkup, getArtworkTheme } from "./artwork.js";
@@ -129,7 +130,7 @@ const defaultExample = EXAMPLES[0];
 const state = {
   view: "brief",
   briefText: defaultExample.brief,
-  form: { ...defaultExample.fields, ...DEFAULT_DESIGN_OPTIONS },
+  form: { ...DEFAULT_DESIGN_OPTIONS, ...defaultExample.fields },
   activeExample: defaultExample.id,
   lastEdited: "both",
   parsed: null,
@@ -145,6 +146,8 @@ const state = {
   isSealing: false,
   approval: null,
   history: loadHistory(),
+  refineOpen: false,
+  voiceListening: false,
 };
 
 const appView = $("#app-view");
@@ -171,27 +174,71 @@ function scrollToStudio(smooth = true) {
 }
 
 /* ————————————————————————————————————————————————————————————————
-   静态区域：英雄区实算刀模、方法区智能体板、记录列表
+   首屏 3D 成果、签核记录弹层与实时形体
    ———————————————————————————————————————————————————————————————— */
 
-function renderHeroDieline() {
-  const g = buildGeometryForHero();
-  $("#hero-dieline").innerHTML = svgMarkup(g, {
-    input: { brand: "山见", productName: "雪松香薰蜡烛" },
-    candidate: { tierName: "稳固版", tierId: "strong" },
-    includeLabels: true,
-    standalone: false,
-    palette: DARK_HERO_PALETTE,
-    idSuffix: "Hero",
+let hero3dController = null;
+
+function mountHeroShowcase() {
+  const mount = $("#hero-3d");
+  if (!mount) return;
+  try {
+    const input = normalizeInput({ ...DEFAULT_DESIGN_OPTIONS, ...defaultExample.fields });
+    const candidates = generateCandidates(input);
+    const candidate = candidates.find((c) => c.tierId === "strong") || candidates[0];
+    hero3dController = createBox3D(mount, candidate, input, { hero: true, autoOpen: true });
+    if (!hero3dController) {
+      mount.dataset.threeState = "fallback";
+      mount.innerHTML = `<div class="hero-3d-fallback">${svgMarkup(candidate.geometry, { input, candidate, includeLabels: false, standalone: false, palette: SVG_PALETTE, idSuffix: "Hero" })}</div>`;
+    }
+  } catch (error) {
+    mount.dataset.threeState = "error";
+    mount.dataset.threeError = String(error.message || error);
+  }
+}
+
+let briefPreviewFrame = 0;
+
+function liveBriefPreviewMarkup() {
+  const raw = { ...DEFAULT_DESIGN_OPTIONS, ...state.form };
+  const input = normalizeInput(raw);
+  const dimsOk = ["L", "W", "H"].every((k) => Number.isFinite(input[k]) && input[k] >= SYSTEM_SCOPE[k].min && input[k] <= SYSTEM_SCOPE[k].max);
+  if (!dimsOk) return `<div class="brief-preview-empty"><span>↔</span><p>填好 L / W / H，这里会立刻显示真实展开形体。</p></div>`;
+  try {
+    const candidate = generateCandidates(input).find((c) => c.tierId === "balanced") || generateCandidates(input)[0];
+    const stock = STOCK_LIBRARY[input.stockTone] || STOCK_LIBRARY.white;
+    const structure = STRUCTURE_LIBRARY[input.styleId] || STRUCTURE_LIBRARY.rte;
+    const svg = svgMarkup(candidate.geometry, { input, candidate, includeLabels: false, standalone: false, palette: SVG_PALETTE, idSuffix: "BriefLive" });
+    return `<div class="brief-preview-svg">${svg}</div>
+      <dl class="brief-preview-meta">
+        <div><dt>模板</dt><dd>${esc(structure.shortName)}</dd></div>
+        <div><dt>设计内尺寸</dt><dd>${fmt(candidate.inside.L)} × ${fmt(candidate.inside.W)} × ${fmt(candidate.inside.H)} mm</dd></div>
+        <div><dt>纸板</dt><dd>${esc(stock.shortName)} · ${candidate.material.gsm} g/m² · ${fmt(candidate.material.caliperMm, 2)} mm</dd></div>
+        <div><dt>展开外廓</dt><dd>${fmt(candidate.geometry.bounds.width)} × ${fmt(candidate.geometry.bounds.height)} mm</dd></div>
+      </dl>`;
+  } catch {
+    return `<div class="brief-preview-empty"><span>↔</span><p>调整尺寸或模板后，实时形体将在这里重绘。</p></div>`;
+  }
+}
+
+function updateBriefLivePreview() {
+  const mount = $("#brief-live-preview");
+  if (!mount) return;
+  mount.innerHTML = liveBriefPreviewMarkup();
+}
+
+function scheduleBriefPreview() {
+  if (briefPreviewFrame) return;
+  briefPreviewFrame = requestAnimationFrame(() => {
+    briefPreviewFrame = 0;
+    updateBriefLivePreview();
   });
 }
 
-function buildGeometryForHero() {
-  return buildGeometry({ inner: { L: 81, W: 55, H: 85 }, caliper: 0.5 });
-}
-
 function renderAgentBoard() {
-  $("#agent-board").innerHTML = AGENTS.map(
+  const board = $("#agent-board");
+  if (!board) return;
+  board.innerHTML = AGENTS.map(
     (agent) => `<li class="method-agent">
       <div class="method-agent-top"><span class="method-no">${agent.order}</span><span class="method-en">${agent.en}</span></div>
       <div class="method-glyph" aria-hidden="true">${esc(agent.name.slice(0, 1))}</div>
@@ -246,7 +293,7 @@ function renderChrome() {
   studio.dataset.state = state.view;
   const statusMap = {
     brief: state.errors.length ? "输入待修正" : "等待输入",
-    processing: "智能体协同中",
+    processing: "工具链计算中",
     decision: "待人工签核",
     handover: "已封存 · 可交接",
   };
@@ -258,7 +305,7 @@ function renderChrome() {
   $("#workspace-version").textContent = `v${APP_VERSION}`;
   document.title = state.run && state.view !== "brief"
     ? `${name} · 盒序 HÉXÙ`
-    : "盒序 HÉXÙ｜折叠纸盒智能设计系统";
+    : "盒序 HÉXÙ｜打开即用的包装设计工作台";
 }
 
 /* ————————————————————————————————————————————————————————————————
@@ -267,11 +314,11 @@ function renderChrome() {
 
 function listenerHintMarkup() {
   if (state.lastEdited === "form") {
-    return `<span class="hint-orb">${ICON.spark}</span><span><strong>以右侧表单为准</strong>　你正在直接编辑结构化字段；运行时会采用这些值。想从左侧简报重算，可点“识别并填入”。</span>`;
+    return `<span class="hint-orb">${ICON.spark}</span><span><strong>以「精修参数」为准</strong>　你刚拖动或修改了精确值；需要从文字重算时，可再次点「解析并生成方案」。</span>`;
   }
   const parsed = state.parsed || parseBrief(state.briefText);
   if (!String(state.briefText || "").trim()) {
-    return `<span class="hint-orb">${ICON.spark}</span><span>输入一句需求，或直接填写右侧表单。示例简报也可以一键载入。</span>`;
+    return `<span class="hint-orb">${ICON.spark}</span><span>输入一句需求，或点选下方案例；需要精确值时展开「精修参数」。</span>`;
   }
   if (!parsed.recognized.length) {
     return `<span class="hint-orb">${ICON.spark}</span><span>还没有读到明确字段。试试“品牌「…」、一款「…」、78×52×82 mm、320 g、300 盒、易碎、已配内衬”这样的表述。</span>`;
@@ -390,8 +437,136 @@ function briefTemplate() {
 }
 
 /* ————————————————————————————————————————————————————————————————
-   Step 02 · 智能体协同（运行态）
+    Step 02 · 本地工具链运行态
    ———————————————————————————————————————————————————————————————— */
+
+/**
+ * v2.1 · 打开即用工作台：自然语言/语音是第一入口，实时形体在旁，
+ * 案例卡片直接载入，结构化字段折叠为“精修参数”。长说明已移至 help.html。
+ */
+function workspaceBriefTemplate() {
+  const f = state.form;
+  const selectedStructure = STRUCTURE_LIBRARY[f.styleId] || STRUCTURE_LIBRARY.rte;
+  const selectedTheme = ARTWORK_THEMES[f.artworkTheme] || ARTWORK_THEMES.songyan;
+  const currentColors = String(f.printColors ?? DEFAULT_DESIGN_OPTIONS.printColors);
+  const selectedStock = STOCK_LIBRARY[f.stockTone] || STOCK_LIBRARY.white;
+  const activeEx = EXAMPLES.find((ex) => ex.id === state.activeExample);
+  const examples = EXAMPLES.map(
+    (ex) => `<button class="example-card ${state.activeExample === ex.id ? "is-active" : ""}" type="button" data-action="load-example" data-example="${ex.id}">
+      <span class="example-kicker">${esc(ex.kicker)}</span>
+      <strong>${esc(ex.label)}</strong>
+      <span class="example-arrow" aria-hidden="true">↗</span>
+    </button>`
+  ).join("");
+  const errorBox = state.errors.length
+    ? `<div class="inline-alert alert-error" role="alert"><span class="inline-alert-icon">${ICON.alert}</span><div><strong>设计输入还需要修正</strong><ul>${state.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div></div>`
+    : "";
+  const sliderRow = (key, symbol, label, min, max, step, fallback, unit = "mm") => {
+    const raw = f[key];
+    const num = Number(raw);
+    const rangeValue = String(raw ?? "").trim() !== "" && Number.isFinite(num) ? Math.min(max, Math.max(min, num)) : fallback;
+    const id = key === "weightG" ? "weight" : key;
+    return `<div class="slider-row">
+      <span class="slider-name"><b>${symbol}</b><small>${label}</small></span>
+      <input id="range-${key}" class="parameter-range" data-range-for="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${rangeValue}" aria-label="${label} 滑块" />
+      <span class="slider-number"><input id="field-${id}" data-field="${key}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${esc(raw ?? "")}" aria-label="${label} 精确输入" /><i>${unit}</i></span>
+    </div>`;
+  };
+  const actions = `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v3M7 18h6"/></svg>`;
+
+  return `<div class="view view-brief view-brief-v21">
+    <div class="brief-hero-line">
+      <div><span class="view-kicker">STEP 01 / DESCRIBE</span><h3>说一句话，或点个案例，直接看方案。</h3></div>
+      <span class="brief-ease-badge"><i></i>打开即用 · 全流程本地</span>
+    </div>
+    ${errorBox}
+    <div class="brief-primary">
+      <section class="panel brief-nlp" aria-labelledby="nlp-title">
+        <div class="panel-head">
+          <div><span class="overline">DESCRIBE / 说出你的包装</span><label class="panel-title" id="nlp-title" for="brief-text">一句话需求</label></div>
+          <button class="voice-btn ${state.voiceListening ? "is-listening" : ""}" id="voice-brief-btn" type="button" data-action="voice-brief" aria-pressed="${state.voiceListening}" title="使用浏览器自带语音识别（可能依赖浏览器厂商的服务）；不支持时请用文字或案例。">${actions}<span id="voice-label">${state.voiceListening ? "正在听…" : "语音输入"}</span></button>
+        </div>
+        <div class="textarea-wrap">
+          <textarea id="brief-text" name="briefText" rows="5" spellcheck="false" placeholder="例如：为品牌「山见」做一款易碎品的小纸盒，78×52×82 mm，320 g，300 盒，已有内衬……">${esc(state.briefText)}</textarea>
+          <span class="textarea-corner" aria-hidden="true">✎</span>
+        </div>
+        <div class="live-hint" id="listener-hint" aria-live="polite">${listenerHintMarkup()}</div>
+        <div class="brief-nlp-actions">
+          <button class="btn btn-primary btn-large" type="button" data-action="run-from-text">解析并生成方案 ${ICON.arrow}</button>
+          <button class="btn btn-quiet btn-small" type="button" data-action="parse-brief">仅填入参数</button>
+        </div>
+        <p class="voice-privacy">语音是便捷输入，识别由浏览器提供；常规文字与计算全程不离开本机。</p>
+      </section>
+      <aside class="panel brief-live" aria-label="实时形体预览">
+        <div class="brief-live-head"><div><span class="overline">LIVE SHAPE / 实时形体</span><h4>拖动参数，形体马上变。</h4></div><span class="live-preview-badge">1:1 mm</span></div>
+        <div id="brief-live-preview" class="brief-live-preview" aria-live="polite"></div>
+        <p class="brief-live-note">按当前模板与纸种的中档形体即时重绘；正式结果仍会比较三档材质/余量。</p>
+      </aside>
+    </div>
+    <section class="panel brief-cases" id="cases-anchor" aria-labelledby="cases-title">
+      <div class="brief-cases-head"><div><span class="overline">START FROM A CASE / 从案例开始</span><h4 id="cases-title">点一个就进工作台，原案例保持不动。</h4></div><span class="cases-count">${EXAMPLES.length} CASES</span></div>
+      <div class="example-grid example-grid-rich">${examples}</div>
+    </section>
+    <details class="panel refine-panel" id="refine-panel" ${state.refineOpen ? "open" : ""}>
+      <summary>
+        <span class="refine-summary-main"><span class="overline">FINE TUNE / 精修</span><strong>精修参数</strong><small>盒型模板 · 纸张 · 印刷 · 尺寸滑块 · CMF</small></span>
+        <span class="refine-summary-meta">${selectedStructure.shortName} · ${esc(selectedStock.shortName)} · ${esc(selectedTheme.name)} <b>展开精修</b></span>
+      </summary>
+      <div class="refine-body">
+        <div class="refine-origin">${activeEx ? `来自案例「${esc(activeEx.label)}」— 直接改，生成的就是你的版本；示例常量保持原样。` : "自定义设计 — 当前参数由你控制。"}</div>
+        <div class="form-grid">
+          <label class="field"><span class="field-label">品牌 <small>选填</small></span><input id="field-brand" data-field="brand" type="text" maxlength="24" autocomplete="off" value="${esc(f.brand)}" placeholder="例如：山见" /></label>
+          <label class="field"><span class="field-label">产品名称</span><input id="field-product" data-field="productName" type="text" maxlength="40" autocomplete="off" value="${esc(f.productName)}" placeholder="例如：雪松香薰蜡烛" /></label>
+          <div class="field field-span slider-field">
+            <span class="field-label">产品外廓尺寸 <small>拖动滑块实时看形体；右侧数字可精确输入</small></span>
+            <div class="slider-list">
+              ${sliderRow("L", "L", "正面宽", SYSTEM_SCOPE.L.min, SYSTEM_SCOPE.L.max, 1, 80)}
+              ${sliderRow("W", "W", "侧宽 / 深", SYSTEM_SCOPE.W.min, SYSTEM_SCOPE.W.max, 1, 50)}
+              ${sliderRow("H", "H", "高", SYSTEM_SCOPE.H.min, SYSTEM_SCOPE.H.max, 1, 60)}
+              ${sliderRow("weightG", "g", "单件毛重", 1, 1000, 1, 300, "g")}
+            </div>
+          </div>
+          <div class="field quantity-field"><span class="field-label">预计批量</span><span class="input-unit"><input id="field-qty" data-field="quantity" type="number" inputmode="numeric" min="1" max="50000" step="1" value="${esc(f.quantity)}" /><i>只 / 盒</i></span><div class="quantity-chips">${[100, 300, 500, 1000, 5000].map((n) => `<button type="button" data-action="set-quantity" data-value="${n}" class="${Number(f.quantity) === n ? "is-active" : ""}">${n}</button>`).join("")}</div></div>
+          <div class="field-span toggle-grid">
+            <label class="toggle-card"><input type="checkbox" id="field-fragile" data-field="fragile" ${f.fragile ? "checked" : ""} /><span class="toggle-track"><i></i></span><span class="toggle-copy"><strong>内容物易碎</strong><small>玻璃、陶瓷等怕磕碰的产品</small></span></label>
+            <label class="toggle-card"><input type="checkbox" id="field-liner" data-field="hasLiner" ${f.hasLiner ? "checked" : ""} /><span class="toggle-track"><i></i></span><span class="toggle-copy"><strong>已有内衬 / 内托</strong><small>仅指缓冲内衬，不等同抽屉盒内托</small></span></label>
+          </div>
+          <div class="field field-span structure-field">
+            <span class="field-label">盒型模板 <small>选模板 → 重新推导整套几何与规则</small></span>
+            <div class="structure-picker" role="radiogroup" aria-label="盒型模板">
+              ${Object.values(STRUCTURE_LIBRARY).map((s) => `<label class="structure-option ${f.styleId === s.id ? "is-selected" : ""}">
+                <input type="radio" name="styleId" data-field="styleId" value="${s.id}" ${f.styleId === s.id ? "checked" : ""} />
+                <span class="structure-glyph">${esc(s.code)}</span>
+                <span class="structure-copy"><strong>${esc(s.shortName)}<em>${esc(s.bestFor)}</em></strong><small>${esc(s.tagline)}</small><p>${esc(s.description)}</p></span>
+              </label>`).join("")}
+            </div>
+          </div>
+          <div class="field-span craft-fieldset">
+            <label class="field"><span class="field-label">纸张 / 质感</span><select id="field-stock" data-field="stockTone">${Object.values(STOCK_LIBRARY).map((s) => `<option value="${s.id}" title="${esc(s.description)}" ${f.stockTone === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
+            <label class="field"><span class="field-label">印刷色数</span><select id="field-print-colors" data-field="printColors">${PRINT_COLOR_OPTIONS.map((o) => `<option value="${o.value}" ${String(o.value) === currentColors ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>
+            <label class="field"><span class="field-label">印刷面数</span><select id="field-print-sides" data-field="printSides"><option value="1" ${Number(f.printSides) !== 2 ? "selected" : ""}>单面印刷</option><option value="2" ${Number(f.printSides) === 2 ? "selected" : ""}>双面印刷</option></select></label>
+            <label class="field"><span class="field-label">表面处理</span><select id="field-finish" data-field="surfaceFinish">${SURFACE_OPTIONS.map((o) => `<option value="${o.id}" ${f.surfaceFinish === o.id ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></label>
+          </div>
+          <div class="field field-span theme-field">
+            <span class="field-label">CMF 外观主题 <small>同步到 3D 与印刷外观稿；色数为 0 时按素盒显示</small></span>
+            <div class="theme-picker ${currentColors === "0" ? "is-disabled" : ""}" role="radiogroup" aria-label="CMF 外观主题">
+              ${Object.values(ARTWORK_THEMES).map((t) => `<label class="theme-option" style="--sw-surface:${t.surface};--sw-alt:${t.surfaceAlt};--sw-accent:${t.accent};--sw-paper:${t.paper}">
+                <input type="radio" name="artworkTheme" data-field="artworkTheme" value="${t.id}" ${(f.artworkTheme || "songyan") === t.id ? "checked" : ""} />
+                <span class="theme-chips" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="theme-copy"><strong>${esc(t.name)}</strong><small>${esc(t.family)}</small></span>
+              </label>`).join("")}
+            </div>
+            <p class="field-hint">当前：${esc(selectedTheme.name)}。这是用于方案沟通的 RGB 概念稿，不等于印厂 CMYK 分色文件。</p>
+          </div>
+        </div>
+        <div class="refine-foot">
+          <p class="scope-line"><strong>边界</strong>　单件毛重 1–1000 g；L 30–240、W 20–160、H 25–300 mm；RTE / 抽屉礼盒均为打样讨论级参数模型，生产前须工程复核。</p>
+          <button class="btn btn-primary btn-large" type="button" data-action="run">按精修参数生成 ${ICON.arrow}</button>
+        </div>
+      </div>
+    </details>
+  </div>`;
+}
 
 function processingTemplate() {
   const cards = AGENTS.map(
@@ -406,17 +581,17 @@ function processingTemplate() {
   return `<div class="view view-processing">
     <div class="view-intro processing-intro">
       <div>
-        <span class="view-kicker">STEP 02 / ORCHESTRATING</span>
-        <h3>五个角色，正在同一份设计黑板上工作。</h3>
-        <p>读需求、推几何、算主材、独立质检。每一项输出都会写进本次运行轨迹。</p>
+        <span class="view-kicker">STEP 02 / RUNNING</span>
+        <h3>五个本地工具，在同一份设计数据上工作。</h3>
+        <p>解析需求 → 生成结构 → 排版核价 → 规则校验。每一步输出都写入本次运行轨迹。</p>
       </div>
-      <div class="processing-meter"><span class="meter-ring" aria-hidden="true"></span><div><strong>本地协同会话</strong><small>不调用任何云端 API</small></div></div>
+      <div class="processing-meter"><span class="meter-ring" aria-hidden="true"></span><div><strong>本地处理会话</strong><small>不调用任何云端 API</small></div></div>
     </div>
     <div class="processing-body">
       <ol class="pipeline">${cards}</ol>
       <div class="processing-log">
-        <div class="log-head"><span>实时协同轨迹 <small>LIVE TRACE</small></span><span class="mono" id="processing-runid">INITIALIZING…</span></div>
-        <div class="log-list" id="processing-log-list"><p class="log-empty">协同会话已建立，等待第一个智能体…</p></div>
+        <div class="log-head"><span>实时运行轨迹 <small>LIVE TRACE</small></span><span class="mono" id="processing-runid">INITIALIZING…</span></div>
+        <div class="log-list" id="processing-log-list"><p class="log-empty">运行会话已建立，等待第一个工具…</p></div>
       </div>
       <p class="processing-foot"><span class="pulse-dot"></span>所有计算均在本浏览器内完成。请稍候，让校验官把每一条规则算完。</p>
     </div>
@@ -643,7 +818,7 @@ function previewTabsMarkup() {
 }
 
 function previewCaptionMarkup() {
-  if (state.previewMode === "3d") return `<span class="legend-item"><i class="legend-dot three"></i>可拖动旋转</span><span class="legend-item">滚轮缩放</span><span class="legend-item">方向键微调</span><span class="caption-note">按真实内尺寸比例与 CMF 主题生成 · Three.js 本地渲染 · 外观示意不等同实物色样。</span>`;
+  if (state.previewMode === "3d") return `<span class="legend-item"><i class="legend-dot three"></i>拖动旋转</span><span class="legend-item">开合可暂停在任意角度</span><span class="legend-item">方向键 / 空格 / O</span><span class="caption-note">按真实内尺寸与 CMF 生成 · 内容物为占位体，只用于看装载关系 · 外观不等同实物色样。</span>`;
   if (state.previewMode === "artwork") return `<span class="legend-item"><i class="legend-line cut"></i>刀模叠对</span><span class="legend-item">RGB 概念稿</span><span class="caption-note">${esc(getArtworkTheme(state.run?.input?.artworkTheme, state.run?.input?.stockTone, state.run?.input?.printColors).name)} · 非 CMYK 分色/专色 RIP 文件；正式印刷须确认出血、色样与叠印。</span>`;
   if (state.previewMode === "iso") return `<span class="caption-note">成型示意仅用于方案沟通，不作为尺寸、结构或印刷依据。</span>`;
   return `<span class="legend-item"><i class="legend-line cut"></i>切割线 CUT</span><span class="legend-item"><i class="legend-line crease"></i>压痕线 CREASE</span><span class="legend-item"><i class="legend-swatch glue"></i>上胶粘口</span><span class="caption-note">实算矢量图 · 单位 mm · 已按纸板厚度补偿。</span>`;
@@ -821,7 +996,7 @@ function fileRows(record, c, input) {
     { kind: "artwork", tag: "CMF", accent: "rose", title: "印刷外观概念稿（SVG）", desc: `${art.name}${art.plain ? " · 素盒" : ` · ${p?.colorLabel || "印刷"} · ${p?.finishLabel || ""}`}；含品牌文案、主题色与刀模叠对层。`, file: `${stem}_印刷外观稿.svg`, action: "下载" },
     { kind: "csv", tag: "CSV", accent: "gold", title: "物料 BOM 与完整核价", desc: p?.feasible ? `主材 ${p.sheets} 张；综合 ${money(p.totalCny)}，含印刷路线对比与逐项口径。` : "未排版", file: `${stem}_BOM.csv`, action: "下载" },
     { kind: "pdf", tag: "PDF", accent: "ink", title: "工程规格书、核价单与校验", desc: `含刀模、CMF 外观稿、11 条校验、完整成本拆解与签核指纹。`, file: `${stem}_规格书.pdf`, action: "打印 / 存PDF" },
-    { kind: "json", tag: "JSON", accent: "plum", title: "完整签核与设计记录", desc: "设计快照、规则结论、智能体轨迹、审批人和 SHA-256。", file: `${stem}_设计记录.json`, action: "下载" },
+    { kind: "json", tag: "JSON", accent: "plum", title: "完整签核与设计记录", desc: "设计快照、规则结论、工具链轨迹、审批人和 SHA-256。", file: `${stem}_设计记录.json`, action: "下载" },
   ];
 }
 
@@ -902,7 +1077,7 @@ function handoverTemplate() {
 
     <div class="handover-lower">
       <section class="panel trace-panel">
-        <div class="panel-head compact"><div><span class="overline">WORKFLOW TRACE / 协同轨迹</span><h4 class="panel-title">五个角色，一条可复盘的链。</h4></div><span class="tiny-tag">${esc(run.runId)}</span></div>
+        <div class="panel-head compact"><div><span class="overline">WORKFLOW TRACE / 运行轨迹</span><h4 class="panel-title">五个工具，一条可复盘的链。</h4></div><span class="tiny-tag">${esc(run.runId)}</span></div>
         <ol class="trace-list">
           ${trace.map((item) => `<li class="trace-item"><span class="trace-seq">${String(item.seq).padStart(2, "0")}</span><div><strong>${esc(agentName(item.agentId))}<small>${esc(agentTitle(item.agentId))}</small></strong><p>${esc(item.summary)}</p></div><span class="trace-state">${item.status === "done" ? "已交付" : esc(item.status)}</span></li>`).join("")}
         </ol>
@@ -915,7 +1090,7 @@ function handoverTemplate() {
           <li><span>03</span><div><strong>成本是含工艺的透明估算，不是供应商报价。</strong><p>${production?.feasible ? `本批约 ${money(production.totalCny)}、单只约 ${money(production.unitTotalCny, 2)}；按${esc(production.colorLabel)}、${production.sides} 面、${esc(production.finishLabel)}测算，含主材 ${plan.sheetsNeeded} 张与推荐${esc(production.recommendedPrintLabel)}。` : ""}一次性投入与经常性成本已拆开；税费、运费、内衬、加急与特殊专版工艺未计，须用真实供应商报价单复核。</p></div></li>
           <li><span>04</span><div><strong>纸盒不提供缓冲，也不替代合规认证。</strong><p>易碎、食品接触、儿童安全、运输测试等适用要求，由产品责任人另行验证。</p></div></li>
         </ul>
-        <div class="handover-cta"><button class="btn btn-dark" type="button" data-action="new-design">再设计一款 ${ICON.arrow}</button><button class="btn btn-quiet" type="button" data-action="scroll-method">回看协同方法</button></div>
+        <div class="handover-cta"><button class="btn btn-dark" type="button" data-action="new-design">再设计一款 ${ICON.arrow}</button><button class="btn btn-quiet" type="button" data-action="scroll-method">打开帮助与说明</button></div>
       </section>
     </div>
   </div>`;
@@ -1088,7 +1263,7 @@ function buildHandoverReadme(record, c, input, filenames) {
     `2. ${filenames.svg}：1:1 矢量展开图。`,
     `3. ${filenames.artwork}：${meta.name} · CMF 印刷外观概念稿（SVG，含刀模叠对检查层）。RGB 概念稿，不是 CMYK 分色/专色文件。`,
     `4. ${filenames.csv}：物料 BOM 与完整核价（含 UTF-8 BOM，可用 Excel 打开）。`,
-    `5. ${filenames.json}：完整签核与设计记录，含设计快照、规则结论、核价明细、协同轨迹与指纹。`,
+    `5. ${filenames.json}：完整签核与设计记录，含设计快照、规则结论、核价明细、工具链轨迹与指纹。`,
     "6. 本说明。",
     "",
     "成本口径",
@@ -1164,14 +1339,17 @@ async function handleExport(kind) {
    视图调度与交互
    ———————————————————————————————————————————————————————————————— */
 
-function renderView() {
+function renderView({ preserveRefine = false } = {}) {
+  const refine = $("#refine-panel");
+  if (refine && !preserveRefine) state.refineOpen = refine.open;
   disposeBox3D();
   let html;
-  if (state.view === "brief") html = briefTemplate();
+  if (state.view === "brief") html = workspaceBriefTemplate();
   else if (state.view === "processing") html = processingTemplate();
   else if (state.view === "decision") html = decisionTemplate();
   else html = handoverTemplate();
   appView.innerHTML = html;
+  if (state.view === "brief") updateBriefLivePreview();
   if (state.view === "handover") renderPrintRoot();
   else $("#print-root").innerHTML = "";
   if ((state.view === "decision" || state.view === "handover") && state.previewMode === "3d") mountActivePreview();
@@ -1182,8 +1360,8 @@ function renderView() {
   }
 }
 
-function renderAll() {
-  renderView();
+function renderAll(options = {}) {
+  renderView(options);
   renderChrome();
   renderRecords();
 }
@@ -1191,7 +1369,7 @@ function renderAll() {
 function loadExample(id) {
   const ex = EXAMPLES.find((item) => item.id === id);
   if (!ex) return;
-  state.form = { ...ex.fields, ...DEFAULT_DESIGN_OPTIONS };
+  state.form = { ...DEFAULT_DESIGN_OPTIONS, ...ex.fields };
   state.briefText = ex.brief;
   state.activeExample = id;
   state.lastEdited = "both";
@@ -1201,17 +1379,19 @@ function loadExample(id) {
   state.approval = null;
   state.run = null;
   state.view = "brief";
-  renderAll();
+  state.refineOpen = true;
+  state.voiceListening = false;
+  renderAll({ preserveRefine: true });
 }
 
-function fillFromText() {
+function fillFromText({ announce = true } = {}) {
   state.briefText = $("#brief-text")?.value ?? state.briefText;
   const parsed = parseBrief(state.briefText);
   if (!parsed.recognized.length) {
-    toast("没有识别出可用字段，请换一种表述或直接填右侧表单。", "warn");
+    toast("没有识别出可用字段，请换一种说法，或展开「精修参数」直接填写。", "warn");
     state.parsed = parsed;
     updateListenerHint();
-    return;
+    return false;
   }
   state.form = { ...state.form, ...parsed.fields };
   state.parsed = parsed;
@@ -1220,7 +1400,15 @@ function fillFromText() {
   state.errors = [];
   renderView();
   renderChrome();
-  toast(`已识别 ${parsed.recognized.length} 个设计要素并填入表单。`, "success");
+  if (announce) toast(`已识别 ${parsed.recognized.length} 个设计要素并填入参数。`, "success");
+  return true;
+}
+
+async function handleRunFromText() {
+  if (state.view === "processing") return;
+  if (fillFromText({ announce: false })) {
+    await handleRun();
+  }
 }
 
 function resetToBlank() {
@@ -1242,6 +1430,8 @@ function resetToBlank() {
     signoffError: "",
     isSealing: false,
     approval: null,
+    refineOpen: false,
+    voiceListening: false,
   });
   renderAll();
 }
@@ -1398,10 +1588,110 @@ function handleHistoryExport(recordId) {
   toast("已下载本条签核记录。", "success");
 }
 
+/* ————————————————————————————————————————————————————————————————
+   v2.1 · 自然语言与浏览器语音主入口
+   ———————————————————————————————————————————————————————————————— */
+
+let voiceRecognizer = null;
+const ONBOARDING_KEY = "hexu.onboarding.v21.dismissed";
+
+function showOnboardingIfFirstVisit() {
+  let dismissed = false;
+  try { dismissed = localStorage.getItem(ONBOARDING_KEY) === "1"; } catch { /* 存储不可用时本次仍显示 */ }
+  const bar = $("#onboarding");
+  if (bar && !dismissed) bar.hidden = false;
+}
+
+function dismissOnboarding() {
+  const bar = $("#onboarding");
+  if (bar) bar.hidden = true;
+  try { localStorage.setItem(ONBOARDING_KEY, "1"); } catch { /* 忽略存储限制 */ }
+  toast("已收起上手指引；随时可在右上角「帮助与说明」查看。", "success");
+}
+
+function updateVoiceUI() {
+  const btn = $("#voice-brief-btn");
+  const label = $("#voice-label");
+  if (btn) {
+    btn.classList.toggle("is-listening", state.voiceListening);
+    btn.setAttribute("aria-pressed", String(state.voiceListening));
+  }
+  if (label) label.textContent = state.voiceListening ? "正在听…" : "语音输入";
+}
+
+function startVoiceInput() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    toast("当前浏览器未提供语音识别，请直接输入文字或点选下方案例；其他功能不受影响。", "warn");
+    return;
+  }
+  if (state.voiceListening && voiceRecognizer) {
+    voiceRecognizer.stop();
+    return;
+  }
+  try {
+    const recognition = new SR();
+    recognition.lang = "zh-CN";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.maxAlternatives = 1;
+    voiceRecognizer = recognition;
+    state.voiceListening = true;
+    updateVoiceUI();
+    recognition.onresult = (event) => {
+      let finalText = "";
+      let interimText = "";
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const transcript = event.results[i][0]?.transcript || "";
+        if (event.results[i].isFinal) finalText += transcript;
+        else interimText += transcript;
+      }
+      const text = (finalText || interimText).trim();
+      if (!text) return;
+      state.briefText = text;
+      state.lastEdited = "brief";
+      state.activeExample = null;
+      state.parsed = parseBrief(text);
+      const ta = $("#brief-text");
+      if (ta) ta.value = text;
+      updateListenerHint();
+    };
+    recognition.onerror = (event) => {
+      if (voiceRecognizer !== recognition) return;
+      const reasons = {
+        "not-allowed": "没有麦克风权限，请在浏览器地址栏允许麦克风后再试。",
+        "service-not-allowed": "浏览器禁止了语音服务，请改用文字或案例。",
+        "no-speech": "没有听到语音，请靠近麦克风再说一次。",
+        "audio-capture": "没有检测到可用的麦克风。",
+        network: "浏览器语音服务暂时不可用，请改用文字输入。",
+        aborted: "语音输入已取消。",
+      };
+      toast(reasons[event.error] || "语音输入没有完成，请改用文字或案例。", "warn");
+    };
+    recognition.onend = () => {
+      if (voiceRecognizer !== recognition) return;
+      voiceRecognizer = null;
+      state.voiceListening = false;
+      updateVoiceUI();
+      const text = String(state.briefText || "").trim();
+      if (text) {
+        const ok = fillFromText({ announce: false });
+        if (ok) toast("语音已转写并解析成参数；可继续改滑块或直接生成方案。", "success");
+      }
+    };
+    recognition.start();
+  } catch (error) {
+    voiceRecognizer = null;
+    state.voiceListening = false;
+    updateVoiceUI();
+    toast(`无法启动语音输入：${error.message || "浏览器限制"}。请改用文字或案例。`, "warn");
+  }
+}
+
 function bindEvents() {
-  $("#hero-start-btn").addEventListener("click", () => {
-    scrollToStudio(true);
-    setTimeout(() => $("#brief-text")?.focus({ preventScroll: true }), 520);
+  $("#hero-start-btn").addEventListener("click", async () => {
+    loadExample(defaultExample.id);
+    await handleRun();
   });
   $("#new-design-btn").addEventListener("click", () => {
     resetToBlank();
@@ -1409,6 +1699,16 @@ function bindEvents() {
     setTimeout(() => $("#brief-text")?.focus({ preventScroll: true }), 520);
     toast("已新建空白设计。也可以在示例卡片里一键载入。");
   });
+  const recordsDialog = $("#records-dialog");
+  $("#records-toggle")?.addEventListener("click", () => {
+    renderRecords();
+    recordsDialog?.showModal();
+  });
+  $("#records-close")?.addEventListener("click", () => recordsDialog?.close());
+  recordsDialog?.addEventListener("click", (event) => {
+    if (event.target === recordsDialog) recordsDialog.close();
+  });
+  $("#onboarding-dismiss")?.addEventListener("click", dismissOnboarding);
 
   appView.addEventListener("click", (event) => {
     const exportButton = event.target.closest("[data-export]");
@@ -1423,8 +1723,26 @@ function bindEvents() {
       loadExample(actionEl.dataset.example);
     } else if (action === "parse-brief") {
       fillFromText();
+    } else if (action === "run-from-text") {
+      handleRunFromText();
+    } else if (action === "voice-brief") {
+      startVoiceInput();
     } else if (action === "run") {
       handleRun();
+    } else if (action === "set-quantity") {
+      const qty = Number(actionEl.dataset.value);
+      state.form.quantity = qty;
+      const input = $("#field-qty");
+      if (input) input.value = String(qty);
+      $$("[data-action='set-quantity']").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.value) === qty));
+      state.lastEdited = "form";
+      state.activeExample = null;
+      $$(".example-card").forEach((card) => card.classList.remove("is-active"));
+      state.errors = [];
+      updateListenerHint();
+      scheduleBriefPreview();
+    } else if (action === "dismiss-onboarding") {
+      dismissOnboarding();
     } else if (action === "select-candidate") {
       state.selectedId = actionEl.dataset.candidateId;
       state.ackWarnings = false;
@@ -1440,7 +1758,8 @@ function bindEvents() {
       resetToBlank();
       scrollToStudio(true);
     } else if (action === "scroll-method") {
-      $("#method").scrollIntoView({ behavior: "smooth", block: "start" });
+      if ($("#method")) $("#method").scrollIntoView({ behavior: "smooth", block: "start" });
+      else window.location.href = "./help.html#method";
     }
   });
 
@@ -1456,6 +1775,19 @@ function bindEvents() {
       updateListenerHint();
       return;
     }
+    if (el.dataset && el.dataset.rangeFor) {
+      const field = el.dataset.rangeFor;
+      state.form[field] = el.value;
+      const paired = $(`#app-view [data-field="${field}"]`);
+      if (paired) paired.value = el.value;
+      state.lastEdited = "form";
+      state.activeExample = null;
+      state.errors = [];
+      $$(".example-card").forEach((card) => card.classList.remove("is-active"));
+      updateListenerHint();
+      scheduleBriefPreview();
+      return;
+    }
     if (el.dataset && el.dataset.field) {
       const field = el.dataset.field;
       state.form[field] = el.type === "checkbox" ? el.checked : el.value;
@@ -1464,6 +1796,14 @@ function bindEvents() {
       state.errors = [];
       $$(".example-card").forEach((card) => card.classList.remove("is-active"));
       updateListenerHint();
+      if (["L", "W", "H", "weightG"].includes(field) && el.type === "number") {
+        const range = $(`#app-view [data-range-for="${field}"]`);
+        if (range && String(el.value).trim() !== "" && Number.isFinite(Number(el.value))) {
+          const min = Number(range.min), max = Number(range.max);
+          range.value = String(Math.min(max, Math.max(min, Number(el.value))));
+        }
+        scheduleBriefPreview();
+      }
       return;
     }
     if (el.id === "approver") state.approver = el.value;
@@ -1474,12 +1814,33 @@ function bindEvents() {
     const el = event.target;
     if (el.dataset && el.dataset.field) {
       const field = el.dataset.field;
-      state.form[field] = el.type === "checkbox" ? el.checked : el.value;
+      let value = el.type === "checkbox" ? el.checked : el.value;
+      if (["L", "W", "H", "weightG"].includes(field) && el.type === "number") {
+        const min = field === "weightG" ? 1 : SYSTEM_SCOPE[field].min;
+        const max = field === "weightG" ? 1000 : SYSTEM_SCOPE[field].max;
+        const n = Number(value);
+        if (String(value).trim() !== "" && Number.isFinite(n)) {
+          value = String(Math.min(max, Math.max(min, n)));
+          el.value = value;
+          const range = $(`#app-view [data-range-for="${field}"]`);
+          if (range) range.value = value;
+        }
+      }
+      if (field === "quantity") {
+        const n = Number(value);
+        if (String(value).trim() !== "" && Number.isFinite(n)) {
+          value = String(Math.min(50000, Math.max(1, Math.round(n))));
+          el.value = value;
+          $$("[data-action='set-quantity']").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.value) === n));
+        }
+      }
+      state.form[field] = value;
       state.lastEdited = "form";
       state.activeExample = null;
       state.errors = [];
       $$(".example-card").forEach((card) => card.classList.remove("is-active"));
       updateListenerHint();
+      if (["L", "W", "H", "weightG", "quantity"].includes(field)) scheduleBriefPreview();
       if (["styleId", "stockTone", "printColors", "printSides", "surfaceFinish", "artworkTheme"].includes(field)) {
         renderView();
         renderChrome();
@@ -1505,11 +1866,11 @@ function bindEvents() {
 }
 
 function init() {
-  renderHeroDieline();
-  renderAgentBoard();
+  mountHeroShowcase();
   bindEvents();
   state.parsed = parseBrief(state.briefText);
   renderAll();
+  showOnboardingIfFirstVisit();
 }
 
 init();

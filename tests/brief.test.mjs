@@ -2,11 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EXAMPLES, parseBrief } from "../site/assets/js/brief.js";
 
-test("三张示例简报均可解析出完整而精确的字段", () => {
-  for (const example of EXAMPLES) {
+test("七张示例简报均可解析出完整字段；带工艺描述的案例连盒型/纸张/印刷/表面/CMF 一起识别", () => {
+  assert.equal(EXAMPLES.length, 7);
+  const designKeys = ["styleId", "stockTone", "printColors", "printSides", "surfaceFinish", "artworkTheme"];
+  for (const [index, example] of EXAMPLES.entries()) {
     const parsed = parseBrief(example.brief);
-    assert.deepEqual(parsed.fields, example.fields, example.id);
-    assert.equal(parsed.recognized.length, 9, example.id);
+    if (index < 3) {
+      const basic = Object.fromEntries(Object.keys(example.fields).filter((k) => !designKeys.includes(k)).map((k) => [k, example.fields[k]]));
+      assert.deepEqual(parsed.fields, basic, example.id);
+      assert.equal(parsed.recognized.length, 9, example.id);
+    } else {
+      assert.deepEqual(parsed.fields, example.fields, example.id);
+      assert.equal(parsed.recognized.length, 15, example.id);
+      for (const key of designKeys) assert.notEqual(parsed.fields[key], undefined, `${example.id}/${key}`);
+    }
     assert.ok(parsed.notes.length <= 2);
   }
 });
@@ -67,4 +76,3 @@ test("没有任何可用要素时明确提示", () => {
   assert.equal(parsed.recognized.length, 0);
   assert.ok(parsed.notes.some((n) => n.includes("没有识别出可用设计要素")));
 });
-

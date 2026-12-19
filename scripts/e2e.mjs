@@ -65,8 +65,16 @@ try {
     })()`);
     assert.equal(ok, true, `unable to select ${value} in ${selector}`);
   };
-  const runToDecision = async () => {
-    await browser.click('[data-action="run"]');
+  const openRefine = async () => {
+    await browser.evaluate("document.querySelector('#refine-panel').open = true");
+    await sleep(160);
+  };
+  const scrollToSelector = async (selector, offset = 84) => {
+    await browser.evaluate(`(() => { const el=document.querySelector(${JSON.stringify(selector)}); if(!el) return; const y=el.getBoundingClientRect().top+window.scrollY-${offset}; const prev=document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior='auto'; window.scrollTo(0, Math.max(0,y)); document.documentElement.style.scrollBehavior=prev; })()`);
+    await sleep(180);
+  };
+  const runToDecision = async (action = "run-from-text") => {
+    await browser.click(`[data-action="${action}"]`);
     await waitFor("document.querySelector('.view-decision')", 15000);
     await sleep(250);
   };
@@ -92,12 +100,26 @@ try {
   await fs.mkdir(SHOTS, { recursive: true });
 
   // ——— 01 首页加载与零外部请求 ————————————————————————————————
-  await reload(1000);
+  await reload(900);
+  await waitFor("document.querySelector('#hero-3d')?.dataset.threeState === 'ready'", 10000);
+  await waitFor("Number(document.querySelector('#hero-3d')?.dataset.openPercent) >= 60", 5000);
+  await sleep(140);
   const home = await evaluate(`(() => ({
     title: document.title,
-    hero: !!document.querySelector('#hero-dieline svg'),
-    heroParts: document.querySelectorAll('#hero-dieline polygon[data-part]').length,
+    heroState: document.querySelector('#hero-3d')?.dataset.threeState,
+    heroOpen: document.querySelector('#hero-3d')?.dataset.openPercent,
+    heroPlaying: document.querySelector('#hero-3d')?.dataset.openPlaying,
+    heroKind: document.querySelector('#hero-3d')?.dataset.openKind,
+    heroControls: !!document.querySelector('#hero-3d .box3d-controls'),
+    heroContent: document.querySelector('#hero-3d')?.dataset.contentType || '',
     agentCards: document.querySelectorAll('#agent-board .method-agent').length,
+    methodOnMain: !!document.querySelector('main #method'),
+    helpLink: !!document.querySelector('a[href="./help.html"]'),
+    recordsDialog: !!document.querySelector('dialog#records-dialog'),
+    onboardingVisible: !document.querySelector('#onboarding')?.hidden,
+    sliders: document.querySelectorAll('.parameter-range').length,
+    examples: document.querySelectorAll('.example-card').length,
+    refineOpen: document.querySelector('#refine-panel')?.open,
     view: document.querySelector('#app-view .view')?.className,
     brand: document.querySelector('#field-brand')?.value,
     product: document.querySelector('#field-product')?.value,
@@ -109,16 +131,84 @@ try {
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     records: document.querySelectorAll('.record-row').length
   }))()`);
-  check("首页标题与首屏模块加载", home.title.includes("盒序") && home.hero && home.agentCards === 5, JSON.stringify(home));
-  check("首屏渲染真实几何：13 个部件", home.heroParts === 13);
+  report.flows.home = home;
+  await browser.screenshot(path.join(SHOTS, "e2e-v21-hero.png"));
+  check("首屏直接呈现可交互 3D 成品（而非平面示意图），自动开合正在播放", home.title.includes("打开即用") && home.heroState === "ready" && home.heroKind === "lid" && home.heroPlaying === "true" && home.heroControls && Number(home.heroOpen) >= 60, JSON.stringify(home));
+  check("首屏 3D 已装入内容物占位体（蜡烛罐），开盒可见", home.heroContent.includes("雪松香薰蜡烛") && home.heroContent.includes("玻璃罐"), home.heroContent);
+  check("长说明已移出主页面：主页面无方法/智能体区，独立帮助链接与记录弹层均在", home.agentCards === 0 && home.methodOnMain === false && home.helpLink && home.recordsDialog && home.title.includes("包装设计工作台"), JSON.stringify(home));
+  check("首次进入显示可跳过的三步引导气泡，基础输入折叠在精修区", home.onboardingVisible === true && home.refineOpen === false);
   check("初始为需求简报视图并载入示例", home.view.includes("view-brief") && home.brand === "山见" && home.product === "雪松香薰蜡烛");
-  check("v2 简报可选：2 盒型模板 / 4 CMF 主题 / 白卡+牛皮卡 / 4 色数档 / 3 表面处理", home.structures === 2 && home.themes === 4 && home.stockOptions === 2 && home.printColorOptions === 4 && home.finishOptions === 3, JSON.stringify(home));
+  check("v2.1 入口：4 条实时滑块、7 个可改案例、2 盒型 / 4 CMF / 2 纸种 / 4 色数 / 3 表面", home.sliders === 4 && home.examples === 7 && home.structures === 2 && home.themes === 4 && home.stockOptions === 2 && home.printColorOptions === 4 && home.finishOptions === 3, JSON.stringify(home));
   check("桌面 1440×1020 无横向溢出", home.overflow <= 0, `overflow=${home.overflow}`);
   const requestUrls = [...new Set(browser.events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => e.params.request.url))];
   const external = requestUrls.filter((url) => !url.startsWith(BASE.replace(/\/$/, "")) && !url.startsWith("blob:") && !url.startsWith("data:"));
   report.externalRequests = external;
   check("全程仅加载本地静态资源，无外部 API 请求", external.length === 0, JSON.stringify(requestUrls));
-  report.flows.home = home;
+
+  // 首屏开合可以暂停/播放；引导可关闭，后续不再显示。
+  await browser.evaluate(`(() => { const el=document.querySelector('#hero-3d .box3d-open-range'); el.value='37'; el.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+  await sleep(160);
+  const pausedOpen = await evaluate("({pct:document.querySelector('#hero-3d').dataset.openPercent, playing:document.querySelector('#hero-3d').dataset.openPlaying})");
+  check("首屏开合可暂停在任意角度：拖到 37% 即停", pausedOpen.pct === "37" && pausedOpen.playing === "false", JSON.stringify(pausedOpen));
+  await browser.click("#hero-3d .box3d-play");
+  await sleep(260);
+  check("点开合演示按钮可从当前角度继续播放", (await evaluate("document.querySelector('#hero-3d').dataset.openPlaying")) === "true");
+  await browser.click("#onboarding-dismiss");
+  await sleep(160);
+  check("首次引导可一键跳过，并记住不再出现", (await evaluate("document.querySelector('#onboarding').hidden")) === true);
+
+  // 独立帮助页：五个工具卡片真实渲染，名称不再冒充智能体。
+  await browser.goto(`${BASE}help.html`, 500);
+  const helpPage = await evaluate(`({heading:document.querySelector('h1')?.innerText.replace(/\\s+/g,' '), cards:document.querySelectorAll('#agent-board .method-agent').length, text:document.querySelector('#agent-board')?.innerText.replace(/\\s+/g,' ') || '', hasBoundaries:!!document.querySelector('#boundaries'), back:!!document.querySelector('a[href="./index.html"]')})`);
+  report.flows.help = helpPage;
+  check("独立帮助页承载长说明、工具说明与边界，五个工具名与能力对齐", helpPage.cards === 5 && helpPage.heading.includes("说明") && helpPage.text.includes("需求解析器") && helpPage.text.includes("核价助手") && helpPage.text.includes("版本封存") && !helpPage.text.includes("智能体") && helpPage.hasBoundaries && helpPage.back, helpPage.text.slice(0, 220));
+  await browser.screenshot(path.join(SHOTS, "e2e-v21-help.png"));
+  await reload(750);
+
+  // 语音主入口：用替身识别器模拟浏览器回调，验证语音→回显→解析全链路（不实际调用云端）。
+  await browser.evaluate(`(() => {
+    class FakeSpeechRecognition {
+      start() {
+        setTimeout(() => {
+          const result = [{ transcript: '为品牌「声作」设计一款「语音茶罐」纸盒。成品尺寸 90×60×70 mm，单件毛重 220 g，首批 300 盒，不易碎，无需内衬。' }];
+          result.isFinal = true;
+          this.onresult?.({ resultIndex: 0, results: [result] });
+          setTimeout(() => this.onend?.(), 80);
+        }, 120);
+      }
+      stop() { this.onend?.(); }
+    }
+    Object.defineProperty(window, 'SpeechRecognition', { value: FakeSpeechRecognition, configurable: true });
+  })()`);
+  await browser.click('#voice-brief-btn');
+  await waitFor("document.querySelector('#field-product')?.value === '语音茶罐'", 5000);
+  await sleep(250);
+  const voiceResult = await evaluate(`({brand:document.querySelector('#field-brand')?.value,product:document.querySelector('#field-product')?.value,L:document.querySelector('#field-L')?.value,weight:document.querySelector('#field-weight')?.value,text:document.querySelector('#brief-text')?.value.slice(0,50),label:document.querySelector('#voice-label')?.innerText, listening:document.querySelector('#voice-brief-btn')?.getAttribute('aria-pressed'), live:!!document.querySelector('#brief-live-preview svg')})`);
+  report.flows.voice = voiceResult;
+  check("浏览器语音转写→自然语言解析→字段回显→实时形体（无实际云调用，用替身识别器验证）", voiceResult.brand === "声作" && voiceResult.product === "语音茶罐" && voiceResult.L === "90" && voiceResult.weight === "220" && voiceResult.text.includes("「声作」") && voiceResult.label === "语音输入" && voiceResult.listening === "false" && voiceResult.live, JSON.stringify(voiceResult));
+  await reload(750);
+
+  // 滑块：拖动 L 实时更新数字与展开形体；越界数字自动夹到允许范围。
+  await openRefine();
+  const sliderBefore = await evaluate(`({v:document.querySelector('#field-L').value, box:document.querySelector('#brief-live-preview svg')?.getAttribute('viewBox') || '', meta:document.querySelector('#brief-live-preview')?.innerText.replace(/\\s+/g,' ')})`);
+  await browser.evaluate(`(() => { const el=document.querySelector('#range-L'); el.value='110'; el.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+  await sleep(350);
+  const sliderAfter = await evaluate(`({v:document.querySelector('#field-L').value, box:document.querySelector('#brief-live-preview svg')?.getAttribute('viewBox') || '', meta:document.querySelector('#brief-live-preview')?.innerText.replace(/\\s+/g,' '), hint:document.querySelector('#listener-hint')?.innerText || ''})`);
+  check("拖动 L 滑块 → 数字框同步为 110、实时形体 viewBox 改变、设计内尺寸从 80 变为 112 mm", sliderAfter.v === "110" && sliderAfter.box !== sliderBefore.box && sliderAfter.meta.includes("112 × 54 × 84") && sliderBefore.meta.includes("80 × 54 × 84"), `${sliderBefore.meta} → ${sliderAfter.meta}`);
+  await browser.evaluate(`(() => { const el=document.querySelector('#field-H'); const s=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set; s.call(el,'9999'); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+  await sleep(180);
+  const clampedH = await evaluate("document.querySelector('#field-H').value");
+  await browser.evaluate(`(() => { const el=document.querySelector('#field-weight'); const s=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set; s.call(el,'9999'); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
+  await sleep(180);
+  const clampedW = await evaluate("document.querySelector('#field-weight').value");
+  check("越界手输数字被夹回机制范围：H 9999→300 mm，重量 9999→1000 g", clampedH === "300" && clampedW === "1000", `${clampedH} / ${clampedW}`);
+  await reload(750);
+  await browser.click('[data-example="perfume"]');
+  await sleep(320);
+  const loadedCase = await evaluate(`({style:document.querySelector('input[name="styleId"]:checked')?.value, theme:document.querySelector('input[name="artworkTheme"]:checked')?.value, stock:document.querySelector('#field-stock')?.value, colors:document.querySelector('#field-print-colors')?.value, finish:document.querySelector('#field-finish')?.value, refineOpen:document.querySelector('#refine-panel')?.open, origin:document.querySelector('.refine-origin')?.innerText || '', text:document.querySelector('#brief-text')?.value.slice(0,32), live:!!document.querySelector('#brief-live-preview svg')})`);
+  report.flows.caseLibrary = loadedCase;
+  check("从案例库直接起步：香水礼盒载入抽屉+月白夜航+覆哑膜并展开精修，原案例保持只读常量", loadedCase.style === "drawer" && loadedCase.theme === "yuebai" && loadedCase.stock === "white" && loadedCase.colors === "4" && loadedCase.finish === "matte" && loadedCase.refineOpen === true && loadedCase.origin.includes("来自案例") && loadedCase.origin.includes("你的版本") && loadedCase.text.includes("栎下") && loadedCase.live, JSON.stringify(loadedCase));
+  await reload(750);
 
   // ——— 02 听需：从自然语言识别并填入结构化表单 —————————————————————
   const newBrief = "为品牌「测试号」设计一款「云杉香氛」纸盒。成品尺寸 66×44×33 mm，单件毛重 88 g，首批 200 盒，不易碎，无需内衬。";
@@ -142,8 +232,8 @@ try {
   await sleep(180);
   await fill("#field-weight", "350");
   const ownershipHint = await evaluate("document.querySelector('#listener-hint').innerText");
-  check("编辑表单后明确提示以右侧表单为准", ownershipHint.includes("以右侧表单为准"), ownershipHint);
-  await runToDecision();
+  check("编辑滑块/数字后明确提示以「精修参数」为准（不被旧文字覆盖）", ownershipHint.includes("以「精修参数」为准"), ownershipHint);
+  await runToDecision("run");
   const soapCards = await candidateInfo();
   const soapLite = soapCards.find((c) => c.id === "candidate-lite");
   check("表单改写为 350 g 后，轻量档按 350 g 被否决（未被旧简报 110 g 覆盖）", soapLite.notes.includes("350 g") && soapLite.notes.includes("300 g"), soapLite.notes);
@@ -152,10 +242,10 @@ try {
   await reload();
 
   // ——— 04 主流程：香薰蜡烛 → 三候选 → 否决 → 签核 → 交接 —————————————
-  await browser.click('[data-action="run"]');
+  await browser.click('[data-action="run-from-text"]');
   await sleep(760);
   const processingMid = await evaluate(`({view: document.querySelector('#app-view .view')?.className, done: document.querySelectorAll('.pipeline-agent.is-done').length, running: document.querySelectorAll('.pipeline-agent.is-running').length, logs: document.querySelectorAll('.log-row').length})`);
-  check("协同运行中可见运行态与日志", processingMid.logs >= 2 && processingMid.done + processingMid.running >= 2, JSON.stringify(processingMid));
+  check("自然语言主入口直接生成方案：本地工具链运行中可见状态与日志", processingMid.logs >= 2 && processingMid.done + processingMid.running >= 2, JSON.stringify(processingMid));
   await waitFor("document.querySelector('.view-decision')", 15000);
   await sleep(300);
   const candleCards = await candidateInfo();
@@ -177,18 +267,18 @@ try {
     strongCard: document.querySelector('[data-candidate-card="candidate-strong"]')?.innerText.replace(/\\s+/g,' ') || '',
     threeState: document.querySelector('#box3d-mount')?.dataset.threeState || '',
     threeStyle: document.querySelector('#box3d-mount')?.dataset.threeStyle || '',
-    canvasWidth: document.querySelector('.box3d-canvas')?.width || 0,
-    canvasHeight: document.querySelector('.box3d-canvas')?.height || 0,
+    canvasWidth: document.querySelector('#box3d-mount .box3d-canvas')?.width || 0,
+    canvasHeight: document.querySelector('#box3d-mount .box3d-canvas')?.height || 0,
     title: document.querySelector('.drawing-head h4')?.innerText.replace(/\\s+/g,' ') || ''
   })`);
   report.flows.v2Decision = v2Decision;
   check("候选卡升级为含印刷/表面/后道的综合成本估算", v2Decision.strongCard.includes("综合成本估算") && v2Decision.strongCard.includes("¥843.78") && v2Decision.strongCard.includes("数码印刷"), v2Decision.strongCard.slice(0, 260));
   check("完整核价面板：6 个成本项、2 条印刷路线、小批量推荐数码、综合 ¥843.78", v2Decision.productionLines === 6 && v2Decision.routeCards === 2 && v2Decision.total === "¥843.78" && v2Decision.winner.includes("数码印刷") && v2Decision.warningChips >= 4, JSON.stringify(v2Decision));
   check("本地 Three.js 3D 预览真实初始化（RTE、WebGL canvas 有像素尺寸）", v2Decision.threeState === "ready" && v2Decision.threeStyle === "RTE" && v2Decision.canvasWidth > 500 && v2Decision.canvasHeight > 300 && v2Decision.title.includes("反插管式折叠盒"), JSON.stringify(v2Decision));
-  await browser.evaluate("document.querySelector('.drawing-panel').scrollIntoView()");
-  await sleep(360);
+  await scrollToSelector(".drawing-panel");
+  await sleep(260);
   await browser.screenshot(path.join(SHOTS, "e2e-v2-3d-rte.png"));
-  const threeRect = await evaluate("(() => { const r=document.querySelector('.box3d-canvas').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })()");
+  const threeRect = await evaluate("(() => { const r=document.querySelector('#box3d-mount .box3d-canvas').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })()");
   const dragX = Math.round(threeRect.x + threeRect.w * 0.55);
   const dragY = Math.round(threeRect.y + threeRect.h * 0.45);
   await browser.send("Input.dispatchMouseEvent", { type: "mousePressed", x: dragX, y: dragY, button: "left", clickCount: 1 });
@@ -196,7 +286,7 @@ try {
   await browser.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: dragX + 120, y: dragY + 8, button: "left", clickCount: 1 });
   await sleep(300);
   check("3D 视图响应真实鼠标拖动（可旋转查看外观）", (await evaluate("document.querySelector('#box3d-mount')?.dataset.userInteracted")) === "true");
-  await browser.evaluate("document.querySelector('.view-decision').scrollIntoView()");
+  await scrollToSelector(".view-decision");
   await sleep(200);
   await browser.screenshot(path.join(SHOTS, "e2e-decision-top.png"));
 
@@ -222,7 +312,7 @@ try {
   await sleep(420);
   const artworkOk = await evaluate(`(() => { const s=document.querySelector('#artwork-preview svg'); return { svg:!!s, art:!!s?.querySelector('#artwork'), overlay:!!s?.querySelector('#dieline-overlay'), hero:!!s?.querySelector('[data-part="front"]'), text:(s?.textContent||'').includes('雪松香薰蜡烛'), caption:document.querySelector('.drawing-caption.is-artwork')?.innerText || '' }; })()`);
   check("CMF 印刷外观稿模式：主题稿与刀模叠对层同时可查看，并标注 RGB 概念稿边界", artworkOk.svg && artworkOk.art && artworkOk.overlay && artworkOk.hero && artworkOk.text && artworkOk.caption.includes("RGB 概念稿"), JSON.stringify(artworkOk));
-  await browser.evaluate("document.querySelector('.drawing-panel').scrollIntoView()");
+  await scrollToSelector(".drawing-panel");
   await sleep(260);
   await browser.screenshot(path.join(SHOTS, "e2e-v2-artwork.png"));
   await browser.click('[data-action="set-preview"][data-mode="3d"]');
@@ -259,7 +349,7 @@ try {
   check("签核后进入工程交接并生成封存记录号", handover.heading.includes("文件可以交给下一位了") && /^HX-\d{8}-\d{6}-[A-F0-9]{4}$/.test(handover.recordId), JSON.stringify({ recordId: handover.recordId, heading: handover.heading }));
   check("封存记录显示签核人桂盛馨", handover.signer.includes("桂盛馨"));
   check("六类工程文件全部就绪（新增印刷外观稿）", handover.files.length === 6 && ["dxf", "svg", "artwork", "csv", "pdf", "json"].every((k) => handover.files.some((f) => f.kind === k)) && handover.files.some((f) => f.kind === "csv" && f.text.includes("完整核价")));
-  check("第五个智能体文控完成轨迹，共 5 条", handover.traceCount === 5 && handover.lastTrace.includes("文控"), handover.lastTrace);
+  check("第五个工具「版本封存」完成轨迹，共 5 条", handover.traceCount === 5 && handover.lastTrace.includes("版本封存"), handover.lastTrace);
   check("签核记录同步写入本地列表", handover.historyRows >= 1);
   check("A4 规格书打印 DOM 已准备", handover.printReady);
   check("交接视图无横向溢出", handover.overflow <= 0, `overflow=${handover.overflow}`);
@@ -296,11 +386,12 @@ try {
 
   // ——— 05 警示确认流程：易碎但未配内衬 → 必须勾选确认 → 赵淞签核 ————————————
   await reload();
+  await openRefine();
   await browser.click("#field-liner");
   await sleep(160);
-  const linerOff = await evaluate("document.querySelector('#field-liner').checked === false && document.querySelector('#listener-hint').innerText.includes('以右侧表单为准')");
+  const linerOff = await evaluate("document.querySelector('#field-liner').checked === false && document.querySelector('#listener-hint').innerText.includes('以「精修参数」为准')");
   check("取消内衬后按结构化表单值计算", linerOff === true);
-  await runToDecision();
+  await runToDecision("run");
   const warningState = await evaluate(`({
     selected: document.querySelector('.candidate-card.is-selected')?.dataset.candidateCard,
     warningText: document.querySelector('.signoff-warning')?.innerText.replace(/\\s+/g,' ') || '',
@@ -329,7 +420,7 @@ try {
     printBrief: document.querySelector('#print-root .print-brief-quote')?.innerText.replace(/\\s+/g,' ')
   })`);
   check("勾选确认后由赵淞以工程复核人签核", secondHandover.ribbon.includes("赵淞") && secondHandover.ribbon.includes("工程复核人"), secondHandover.ribbon.slice(0, 180));
-  check("警示确认后文控完成封存", secondHandover.traceLast.includes("文控") && secondHandover.traceLast.includes("赵淞"), secondHandover.traceLast);
+  check("警示确认后版本封存助手完成签核", secondHandover.traceLast.includes("版本封存") && secondHandover.traceLast.includes("赵淞"), secondHandover.traceLast);
   check("打印规格书使用表单作为依据，不展示过期旧简报", secondHandover.printBrief.includes("以结构化表单为计算依据"), secondHandover.printBrief);
   report.flows.warningHandover = secondHandover;
   const warningDir = path.join(DOWNLOADS, "candle-赵淞-未配内衬");
@@ -342,11 +433,13 @@ try {
   const recordsDir = path.join(DOWNLOADS, "records-two");
   await fs.mkdir(recordsDir, { recursive: true });
   await browser.setDownloads(recordsDir);
-  await browser.evaluate("window.scrollTo(0, document.querySelector('#records').offsetTop - 70)");
+  await browser.click("#records-toggle");
   await sleep(300);
   await browser.screenshot(path.join(SHOTS, "e2e-records-two.png"));
   const historyCount = await evaluate("document.querySelectorAll('.record-row').length");
   check("两名成员的两条签核记录均保留", historyCount === 2, `rows=${historyCount}`);
+  await browser.click("#records-close");
+  await sleep(180);
 
   // ——— 06 680 g 粗陶杯：检查全部候选的真实否决 —————————————————————
   await reload();
@@ -361,17 +454,18 @@ try {
 
   // ——— 06B v2 第二盒型：抽屉礼盒 + 牛皮卡 + 麦穗本味 + 过哑油 → 3D / 印刷稿 / 核价 / 交接 ———
   await reload();
+  await openRefine();
   await browser.click('input[name="styleId"][value="drawer"]');
   await sleep(240);
-  const switchedStructure = await evaluate("({scope:document.querySelector('.scope-stamp')?.innerText.replace(/\\s+/g,' '), checked:document.querySelector('input[name=\"styleId\"][value=\"drawer\"]')?.checked})");
-  check("盒型模板真实切换为抽屉礼盒（选中态与范围戳同步）", switchedStructure.checked === true && switchedStructure.scope.includes("DRW") && switchedStructure.scope.includes("折叠抽屉礼盒"), JSON.stringify(switchedStructure));
+  const switchedStructure = await evaluate("({summary:document.querySelector('.refine-summary-meta')?.innerText.replace(/\\s+/g,' '), checked:document.querySelector('input[name=\"styleId\"][value=\"drawer\"]')?.checked, refineOpen:document.querySelector('#refine-panel')?.open})");
+  check("盒型模板真实切换为抽屉礼盒（选中态与精修摘要同步，展开态保持）", switchedStructure.checked === true && switchedStructure.summary.includes("抽屉礼盒") && switchedStructure.refineOpen === true, JSON.stringify(switchedStructure));
   await select("#field-stock", "kraft");
   await sleep(180);
   await select("#field-finish", "varnish");
   await sleep(180);
   await browser.click('input[name="artworkTheme"][value="maisui"]');
   await sleep(240);
-  await runToDecision();
+  await runToDecision("run");
   await waitFor("document.querySelector('#box3d-mount')?.dataset.threeState === 'ready'", 8000);
   await sleep(450);
   const drawerDecision = await evaluate(`({
@@ -390,7 +484,7 @@ try {
   check("抽屉礼盒产出三档并推荐稳固版；展开为两件（外袖/内托）实算几何", drawerDecision.cards === 3 && drawerDecision.recommended === "candidate-strong" && drawerDecision.title.includes("折叠抽屉礼盒") && drawerDecision.title.includes("稳固版"), drawerDecision.title);
   check("牛皮卡 + 过哑油 + 抽屉双件按不同面积重算：6 项核价含 2 副刀模、推荐数码印刷", drawerDecision.selectedText.includes("牛皮卡纸") && drawerDecision.selectedText.includes("过哑油") && drawerDecision.productionLines === 6 && drawerDecision.productionText.includes("2 副刀模") && drawerDecision.productionText.includes("表面处理（过哑油）") && drawerDecision.productionText.includes("推荐 数码印刷") && drawerDecision.metric.includes("外袖 36 件/张") && drawerDecision.metric.includes("内托 15 件/张"), drawerDecision.productionText.slice(0, 700));
   check("抽屉礼盒 3D 预览按外袖+内托结构渲染（DRW，WebGL）", drawerDecision.threeState === "ready" && drawerDecision.threeStyle === "DRW" && drawerDecision.overflow <= 0, JSON.stringify({ state: drawerDecision.threeState, style: drawerDecision.threeStyle, overflow: drawerDecision.overflow }));
-  await browser.evaluate("document.querySelector('.drawing-panel').scrollIntoView()");
+  await scrollToSelector(".drawing-panel");
   await sleep(340);
   await browser.screenshot(path.join(SHOTS, "e2e-v2-3d-drawer.png"));
   await browser.click('[data-action="set-preview"][data-mode="artwork"]');
@@ -435,6 +529,7 @@ try {
   await reload();
   await browser.click("#new-design-btn");
   await sleep(180);
+  await openRefine();
   await browser.click('[data-action="run"]');
   await waitFor("document.querySelector('.view-brief .alert-error')", 4000);
   const inputError = await evaluate("document.querySelector('.alert-error').innerText.replace(/\\s+/g,' ')");
@@ -444,7 +539,7 @@ try {
   // ——— 08 移动端响应式：完整走一遍到方案决策 —————————————————————
   await browser.setViewport(390, 844);
   await reload(700);
-  const mobileHome = await evaluate("({overflow:document.documentElement.scrollWidth-window.innerWidth, width:window.innerWidth, btn:!!document.querySelector('[data-action=run]')})");
+  const mobileHome = await evaluate("({overflow:document.documentElement.scrollWidth-window.innerWidth, width:window.innerWidth, btn:!!document.querySelector('[data-action=run-from-text]')})");
   check("移动端 390×844 需求页无横向溢出", mobileHome.overflow <= 0 && mobileHome.width === 390, JSON.stringify(mobileHome));
   await browser.screenshot(path.join(SHOTS, "e2e-mobile-brief.png"), { fullPage: true });
   await runToDecision();

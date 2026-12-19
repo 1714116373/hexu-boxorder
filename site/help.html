@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#15342c" />
+    <meta name="description" content="盒序 HÉXÙ 帮助与说明：快速上手、工具能力边界、参数滑块、3D 开合操作、材料核价假设与工程文件说明。" />
+    <title>帮助与说明｜盒序 HÉXÙ</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <link rel="stylesheet" href="./assets/css/v2.css" />
+    <link rel="stylesheet" href="./assets/css/v21.css" />
+  </head>
+  <body class="help-page">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="./index.html" aria-label="返回盒序工作台">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44" role="presentation">
+              <rect width="44" height="44" rx="11" fill="currentColor" />
+              <g fill="none" stroke="#f8f1df" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M9.5 16.2 22 10l12.5 6.2v12.6L22 34 9.5 28.8z" />
+                <path d="m9.5 16.2 12.5 6 12.5-6M22 22.2V34" stroke="#f0754d" />
+              </g>
+            </svg>
+          </span>
+          <span class="brand-word"><strong>盒序</strong><span>HÉXÙ · BOXORDER</span></span>
+        </a>
+        <nav class="main-nav" aria-label="帮助导航">
+          <a href="./index.html">← 返回工作台</a>
+          <a href="#quickstart">快速上手</a>
+          <a href="#method">工具说明</a>
+          <a href="#boundaries">边界</a>
+        </nav>
+        <div class="header-actions"><span class="local-pill"><i aria-hidden="true"></i>帮助页 · 不参与计算</span></div>
+      </div>
+    </header>
+
+    <main class="help-main">
+      <section class="help-hero">
+        <div class="help-hero-inner">
+          <span class="eyebrow"><span class="eyebrow-dot"></span>HELP / ABOUT · 帮助与说明</span>
+          <h1>把说明留在这里，<br />把工作台还给操作。</h1>
+          <p>这是一份独立帮助页。工作台默认只显示输入、实时形体与结果；需要了解原理、费率或边界时再回到这里。第一次使用也可以只记三步。</p>
+          <a class="help-back" href="./index.html#studio">打开工作台开始设计 →</a>
+        </div>
+      </section>
+
+      <section class="help-section" id="quickstart">
+        <h2><small>QUICK START</small>30 秒上手</h2>
+        <p class="help-lead">不需要先读教程。主界面有三条可跳过的小气泡，做完一次就能理解整个产品。</p>
+        <div class="help-grid">
+          <article class="help-card">
+            <span class="help-num">01</span>
+            <h3>说一句话，或点案例</h3>
+            <p>在「一句话需求」里写/说出品牌、产品、尺寸、毛重、数量和偏好；也可点「语音输入」口述。不想描述就直接点下方案例，七张卡覆盖香氛、护肤、茶礼、数码和日用。</p>
+          </article>
+          <article class="help-card">
+            <span class="help-num">02</span>
+            <h3>看形体，拖滑块</h3>
+            <p>右侧实时形体随 L / W / H / 重量重绘。要精确调整就展开「精修参数」，可换 RTE 反插盒 / 抽屉礼盒、纸张、印刷色数、表面处理和 CMF 主题。数字框仍可精确输入。</p>
+          </article>
+          <article class="help-card">
+            <span class="help-num">03</span>
+            <h3>开盒、看成本、交接</h3>
+            <p>生成后直接看到三候选与 3D。拖动旋转，点「暂停/开合演示」或拖开合滑块停在任意角度；向下看六项核价。选方案、签核后得到六类工程文件。</p>
+          </article>
+        </div>
+        <div class="help-callout"><strong>更快：</strong>首屏点「用这个案例开始」，直接进入已算好的三套候选；最多只需再展开「精修参数」改数字。案例的原始常量不会被覆盖，改过的数据就是你的版本。</div>
+      </section>
+
+      <section class="help-section help-method" id="method">
+        <div class="section-inner">
+          <div class="method-head">
+            <div>
+              <p class="eyebrow light"><span class="eyebrow-dot"></span>TOOLS, NOT MAGIC / 工具边界</p>
+              <h2 id="help-method-title">五个本地工具，<br />各做一件说得清的事。</h2>
+            </div>
+            <div class="method-intro">
+              <p>本版不再把这些固定算法叫作「智能体」。需求解析、参数化几何、核价、规则校验与文件封存都是确定性的本地代码；没有云端大模型、没有 API Key、没有生成式图像冒充工程几何。</p>
+              <p>自然语言与语音只负责把意图转成字段；之后每一条尺寸推导、成本公式、校验阈值都可复算、可审阅。工具名称直接对应输入输出。</p>
+            </div>
+          </div>
+          <ol class="agent-board" id="agent-board"></ol>
+          <div class="principle-strip">
+            <div><span>输入可纠错</span><strong>文字/语音解析结果先显示为可改参数，滑块限制常用范围，精确框保留补充。</strong></div>
+            <div><span>结果可解释</span><strong>三候选的材质、卡尺、余量、几何、核价和校验逐档重算，不替你签核。</strong></div>
+            <div><span>边界先说清</span><strong>3D 是外观与装载示意，不是折盒运动学；核价是示例费率，不是报价。</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="help-section" id="controls">
+        <h2><small>INTERACTION</small>操作与快捷键</h2>
+        <div class="help-table-wrap">
+          <table class="help-table">
+            <thead><tr><th>操作</th><th>怎么做</th><th>结果 / 说明</th></tr></thead>
+            <tbody>
+              <tr><td>自然语言主入口</td><td>写一句需求，点「解析并生成方案」</td><td>语言解析为字段并直接进入三候选择；点「仅填入参数」则只回显供修改。</td></tr>
+              <tr><td>语音</td><td>点「语音输入」并允许麦克风</td><td>使用浏览器自带 SpeechRecognition 转写；支持环境可能使用浏览器厂商服务。不可用或拒绝权限时明确提示，并回退文字/案例。</td></tr>
+              <tr><td>常用参数</td><td>拖 L / W / H / 重量滑块，或右侧数字精确输入</td><td>实时形体重绘；L 30–240、W 20–160、H 25–300 mm、重量 1–1000 g。数量可用预设 100/300/500/1000/5000 或直接输入。</td></tr>
+              <tr><td>3D 旋转 / 缩放</td><td>按住拖动、滚轮、方向键；双击复位</td><td>滚轮缩放约 0.72–1.55 倍；双击/Home 回到推荐视角并合盒。</td></tr>
+              <tr><td>开合 / 暂停</td><td>点 3D 内「暂停」/「开合演示」；拖「开合」滑块</td><td>RTE 演示掀盖，抽屉礼盒演示沿深度抽出内托；可停在任意角度。空格播放/暂停，O 键开/合。</td></tr>
+              <tr><td>内容物</td><td>无需上传模型</td><td>系统按产品外廓生成圆柱/方块占位体；只检查大体间隙，不代表真实内衬、承重或缓冲验证。</td></tr>
+              <tr><td>帮助 / 记录</td><td>右上角「帮助与说明」；「签核记录」</td><td>长说明不再占据工作台；签核记录只保存在当前浏览器，可从弹层回下载 JSON。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="help-section" id="assumptions">
+        <h2><small>MODEL &amp; COST</small>参数、材料与核价假设</h2>
+        <p class="help-lead">以下是用于复算的透明假设，全部可在源码中审阅；不是供应商正式数据。</p>
+        <div class="help-two">
+          <article class="help-card">
+            <h3>结构与材料</h3>
+            <ul class="help-list">
+              <li><strong>RTE 反插盒</strong>：13 部件 / 36 切割 / 12 压痕；三档白卡或牛皮卡，同卡尺不同余量重新推导。</li>
+              <li><strong>抽屉礼盒 DRW</strong>：外袖 5 部件 + 内托 9 部件（含四角粘舌）；14 部件 / 32 切割 / 12 压痕。外袖沿成品深度 W 两端开口；滑动总间隙 0.8–1.8 mm、竖向 0.8 mm、轴向留量 0.5×滑配间隙。</li>
+              <li><strong>材质</strong>：白卡/牛皮卡 × 300/350/400 g/m²；卡尺 0.38/0.44/0.50 mm 与 0.40/0.46/0.52 mm。承载上限是经验阈值（如白卡 300/600/1000 g），须实测。</li>
+              <li><strong>校验</strong>：11 条（R01–R10+G00）分别针对 RTE 或 DRW 的适用尺寸、纸幅、克重、防护、余量、插舌/滑配、粘口/粘舌等给出 pass/warn/veto。</li>
+            </ul>
+          </article>
+          <article class="help-card">
+            <h3>完整核价 HX-QUOTE-2.0</h3>
+            <ul class="help-list">
+              <li><strong>主材</strong>：两张全开纸（大度 889×1194 / 正度 787×1092）矩形栅格 + 5% 损耗；抽屉两件分别开料。参考价白卡 5.6–6.2、牛皮卡 5.25–5.85 元/kg。</li>
+              <li><strong>数码</strong>：开机 ¥18 + 每面次（¥4.20 + ¥1.55×色数）。<strong>胶印</strong>：CTP ¥85/色/面 + 校准 ¥55/色/面 + 走纸 ¥0.16/色/面/张。</li>
+              <li><strong>表面</strong>：过哑油开机 ¥55 + ¥0.90/张；覆哑膜开机 ¥120 + ¥3.20/张。</li>
+              <li><strong>后道</strong>：模切刀模 ¥180/副·件 + ¥0.02/只·件；糊盒/粘角开机 ¥65/道 + ¥0.025/只·道；首件白样 ¥120/单。</li>
+              <li><strong>未计入</strong>：税费、运费、内衬、加急、专色/专版、局部UV、刀模改版与实物测试差异。系统给一次性投入/经常性成本、数码/胶印比较与近似起量点。</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="help-section" id="outputs">
+        <h2><small>OUTPUTS</small>六类可交接文件</h2>
+        <div class="help-table-wrap">
+          <table class="help-table">
+            <thead><tr><th>文件</th><th>内容</th><th>边界 / 用途</th></tr></thead>
+            <tbody>
+              <tr><td>DXF R12</td><td>CUT 红 / CREASE 蓝分层；RTE 48、抽屉 44 个 LINE</td><td>打样讨论级结构展开，不是最终生产刀版；需工厂复核刀缝、纹向与纸厚。</td></tr>
+              <tr><td>SVG 刀模</td><td>1:1 毫米矢量；部件标签、切割/压痕/粘口图层</td><td>可在矢量软件里继续标注；图纸坐标与 JSON 快照 metrics 对得上。</td></tr>
+              <tr><td>印刷外观稿.svg</td><td>四主题或素盒的 RGB 外观概念；artwork / dieline-overlay 两层</td><td>非 CMYK 分色、专色、出血/RIP 文件；印前必须确认色样、出血与叠印。</td></tr>
+              <tr><td>BOM / 核价 CSV</td><td>主材 BOM + 六项核价 + 数码/胶印比选 + 费率声明</td><td>UTF-8 BOM，可用 Excel 打开；是预算量级，不是供应商报价。</td></tr>
+              <tr><td>规格书 PDF</td><td>A4 三页：刀模、CMF 图、11 条校验、完整核价表、签核指纹</td><td>由浏览器打印/存 PDF；保留背景图形。最终工程确认仍需人工。</td></tr>
+              <tr><td>设计记录 JSON + ZIP</td><td>完整快照、工具轨迹、核价、外观、签核、SHA-256；ZIP 含全部 + README</td><td>改 1 mm 或 ¥1 核价即指纹失效；签核与记录只存本机 localStorage。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="help-section" id="boundaries">
+        <h2><small>HONEST LIMITS</small>不要把它当什么</h2>
+        <div class="help-callout"><strong>不是生产系统：</strong>盒号、承重、配合、费率都是教学原型的透明假设。请以真实产品白样、供应商报价与刀模/印前工程师复核为准；系统不提供食品接触、儿童安全、运输/跌落/堆码或法规合规认证。</div>
+        <div class="help-two">
+          <article class="help-card">
+            <h3>3D 与内容物</h3>
+            <p>3D 是真实尺寸比例与 CMF 主题的外观预览：RTE 的顶盖绕背脊掀开，DRW 内托沿 Z 轴抽出；可暂停、旋转、缩放。没有折盒运动学、压力/碰撞仿真或 FEA。内容物是按产品外廓简化的占位体，不是产品建模或内衬建模。</p>
+          </article>
+          <article class="help-card">
+            <h3>CMF / 材料 / 费率</h3>
+            <p>CMF 是 RGB 概念稿，不是印厂文件。材料 6 项、三档余量只是选型量级；核价为示例工厂费率，不含税、运费、内衬、加急、专色/专版/局部UV等。实际采购与量产须按供应商与测试数据校准。</p>
+          </article>
+        </div>
+      </section>
+
+      <div class="help-footer">
+        <p>盒序 HÉXÙ v2.1.0 · 《智能设计理论与应用》期末大作业 · 24121006 桂盛馨 / 24120985 赵淞</p>
+        <p style="margin-top:7px"><a href="./index.html#studio">返回工作台</a> · <a href="https://github.com/1714116373/hexu-boxorder" target="_blank" rel="noreferrer">GitHub 源码与证据</a></p>
+      </div>
+    </main>
+
+    <script type="module" src="./assets/js/help.js"></script>
+  </body>
+</html>

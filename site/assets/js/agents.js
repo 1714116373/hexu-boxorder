@@ -1,9 +1,9 @@
 /**
- * 盒序 HÉXÙ · 多智能体协同编排
+ * 盒序 HÉXÙ · 本地设计工具链编排
  *
- * 5 个角色共享同一份结构化“设计黑板”：
- *   听需 → 构形 → 算本 → 质检 →（等待人工拍板）→ 文控封存
- * 编排器只负责传递数据与记录轨迹；每个智能体的业务计算在各自模块中完成。
+ * 5 个职责明确的本地确定性工具共享同一份结构化“设计黑板”：
+ *   需求解析 → 结构生成 → 排版核价 → 规则校验 →（人工拍板）→ 版本封存
+ * 不把这些固定算法包装成大模型智能体；界面按真实能力称为工具/助手。
  */
 
 import { ENGINE_VERSION } from "./engine.js";
@@ -19,23 +19,23 @@ import {
 } from "./rules.js";
 import { estimateProduction, QUOTE_VERSION } from "./costing.js";
 
-export const APP_VERSION = "2.0.0";
+export const APP_VERSION = "2.1.0";
 
 export const AGENTS = Object.freeze([
   {
     id: "listener",
     order: "01",
-    name: "听需",
-    title: "需求解析智能体",
-    en: "BRIEF ANALYST",
-    description: "读自然语言简报，把意图翻译成可计算的设计字段；保留推断与缺失说明。",
-    tools: ["领域词法", "字段校验"],
+    name: "需求解析器",
+    title: "文字规则工具 · 非大模型",
+    en: "BRIEF PARSER",
+    description: "用可复现的领域词法把文字简报翻译成可计算字段；也可接收浏览器语音转写。",
+    tools: ["规则词法", "字段校验"],
   },
   {
     id: "designer",
     order: "02",
-    name: "构形",
-    title: "参数化结构智能体",
+    name: "结构生成器",
+    title: "参数化几何工具",
     en: "STRUCTURE DESIGNER",
     description: "按模板库（反插盒 / 抽屉礼盒）重新推导三档材质、纸种、余量组合的完整展开几何。",
     tools: ["盒型模板库", "参数化几何"],
@@ -43,17 +43,17 @@ export const AGENTS = Object.freeze([
   {
     id: "cost",
     order: "03",
-    name: "算本",
-    title: "工艺与核价智能体",
-    en: "COST ANALYST",
+    name: "核价助手",
+    title: "排版与成本工具",
+    en: "COST ESTIMATOR",
     description: "按真实盒坯排版算纸张主材，并拆解印刷、表面处理、模切、糊盒与打样；比较数码与胶印路线。",
     tools: ["栅格排版", "数码/胶印", "BOM"],
   },
   {
     id: "gatekeeper",
     order: "04",
-    name: "质检",
-    title: "独立规则校验智能体",
+    name: "规则校验器",
+    title: "独立预检工具",
     en: "RULE GATEKEEPER",
     description: "不替设计辩护：逐条测量并判定 pass / warn / veto，给出可否进入签核的结论。",
     tools: ["10+1 条规则", "几何自检"],
@@ -61,8 +61,8 @@ export const AGENTS = Object.freeze([
   {
     id: "controller",
     order: "05",
-    name: "文控",
-    title: "签核与文档智能体",
+    name: "版本封存",
+    title: "版本与文件助手",
     en: "DOCUMENT CONTROLLER",
     description: "只接受人工选择；封存设计快照、校验结论与审批人，再开放工程包导出。",
     tools: ["SHA-256", "版本留痕"],
@@ -92,8 +92,8 @@ function newRunId(date) {
 }
 
 /**
- * 运行 4 个计算智能体，返回可比较候选与可追溯轨迹。
- * 第 5 个智能体（文控）随后只对已签核的方案执行 sealApproval。
+ * 运行 4 个计算工具，返回可比较候选与可追溯轨迹。
+ * 第 5 个工具（版本封存）随后只对已签核的方案执行 sealApproval。
  */
 export async function runPipeline({ text = "", form = {}, onEvent = () => {}, delayMs = 0, now = () => new Date() } = {}) {
   const started = now();

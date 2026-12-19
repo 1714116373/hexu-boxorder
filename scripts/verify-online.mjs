@@ -28,14 +28,32 @@ try {
   await browser.send("Network.enable");
   await fs.rm(OUT_DIR, { recursive: true, force: true });
   await fs.mkdir(OUT_DIR, { recursive: true });
-  await browser.goto(`${URL_LIVE}?verify=${Date.now()}`, 1800);
+  await browser.goto(`${URL_LIVE}?verify=${Date.now()}`, 1600);
+  for (let i = 0; i < 80; i += 1) {
+    if (await browser.evaluate("document.querySelector('#hero-3d')?.dataset.threeState === 'ready'")) break;
+    await sleep(100);
+  }
+  for (let i = 0; i < 50; i += 1) {
+    if (await browser.evaluate("Number(document.querySelector('#hero-3d')?.dataset.openPercent) >= 55")) break;
+    await sleep(100);
+  }
   const home = await browser.evaluate(`(() => {
     const css = getComputedStyle(document.body);
     return {
       title: document.title,
       view: document.querySelector('#app-view .view')?.className,
-      hero: document.querySelectorAll('#hero-dieline polygon[data-part]').length,
-      agents: document.querySelectorAll('#agent-board .method-agent').length,
+      heroState: document.querySelector('#hero-3d')?.dataset.threeState || '',
+      heroKind: document.querySelector('#hero-3d')?.dataset.openKind || '',
+      heroOpen: document.querySelector('#hero-3d')?.dataset.openPercent || '',
+      heroPlaying: document.querySelector('#hero-3d')?.dataset.openPlaying || '',
+      heroControls: !!document.querySelector('#hero-3d .box3d-controls'),
+      heroContent: document.querySelector('#hero-3d')?.dataset.contentType || '',
+      agentsOnMain: document.querySelectorAll('#agent-board .method-agent').length,
+      methodOnMain: !!document.querySelector('main #method'),
+      examples: document.querySelectorAll('.example-card').length,
+      sliders: document.querySelectorAll('.parameter-range').length,
+      onboardingVisible: !document.querySelector('#onboarding')?.hidden,
+      helpLink: !!document.querySelector('a[href="./help.html"]'),
       brand: document.querySelector('#field-brand')?.value,
       product: document.querySelector('#field-product')?.value,
       structures: document.querySelectorAll('input[name="styleId"]').length,
@@ -43,19 +61,19 @@ try {
       version: document.querySelector('#workspace-version')?.innerText,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       badge: !!document.querySelector('[data-deed-badge]'),
-      cssLoaded: css.backgroundColor !== 'rgba(0, 0, 0, 0)' && document.styleSheets.length >= 3,
-      moduleLoaded: typeof window.__HEXU_LOADED__ !== 'undefined' || !!document.querySelector('#hero-dieline svg'),
+      cssLoaded: css.backgroundColor !== 'rgba(0, 0, 0, 0)' && document.styleSheets.length >= 4,
+      moduleLoaded: document.querySelector('#hero-3d')?.dataset.threeState === 'ready',
       h1Font: getComputedStyle(document.querySelector('#hero-title')).fontFamily
     };
   })()`);
   report.home = home;
   check("在线 URL 返回并完成浏览器渲染", home.title.includes("盒序") && home.cssLoaded, JSON.stringify(home));
-  check("在线页面已加载 3 个样式表、Three.js 本地模块与 v2 应用逻辑", home.cssLoaded && home.hero === 13 && home.agents === 5 && home.view.includes("view-brief") && home.version === "v2.0.0");
-  check("在线初始示例与宿主徽标可识别；出现 2 盒型 / 4 CMF 主题新控件", home.brand === "山见" && home.product === "雪松香薰蜡烛" && home.badge === true && home.structures === 2 && home.themes === 4, JSON.stringify(home));
+  check("在线首屏即 3D 成品并自动开合；4 样式表与本地 Three.js v2.1 逻辑已加载", home.cssLoaded && home.heroState === "ready" && home.heroKind === "lid" && home.heroControls && home.heroPlaying === "true" && Number(home.heroOpen) >= 55 && home.view.includes("view-brief-v21") && home.version === "v2.1.0", JSON.stringify(home));
+  check("在线初始示例与宿主徽标可识别；主页面说明已精简、内容物装载、7 案例与 4 滑块就绪", home.brand === "山见" && home.product === "雪松香薰蜡烛" && home.badge === true && home.structures === 2 && home.themes === 4 && home.agentsOnMain === 0 && home.methodOnMain === false && home.helpLink && home.heroContent.includes("玻璃罐") && home.examples === 7 && home.sliders === 4 && home.onboardingVisible === true, JSON.stringify(home));
   check("在线桌面 1440 宽无横向溢出", home.overflow <= 0, `overflow=${home.overflow}`);
   await browser.screenshot(path.join(evidence, "screenshots", "online-live-hero.png"));
 
-  await browser.click('[data-action="run"]');
+  await browser.click('[data-action="run-from-text"]');
   const start = Date.now();
   while (Date.now() - start < 15000) {
     if (await browser.evaluate("!!document.querySelector('.view-decision')")) break;
@@ -68,7 +86,7 @@ try {
   }
   const cards = await browser.evaluate(`[...document.querySelectorAll('.candidate-card')].map(c=>({id:c.dataset.candidateCard, selected:c.classList.contains('is-selected'), recommended:c.classList.contains('is-recommended'), text:c.innerText.replace(/\\s+/g,' ')}))`);
   report.cards = cards;
-  check("在线实际运行五智能体编排并进入方案决策", cards.length === 3);
+  check("在线自然语言主入口实际进入方案决策并返回三候选", cards.length === 3);
   check("在线推荐稳固版并展示 1 否决 / 2 通过状态", cards.find((c) => c.id === "candidate-strong").recommended && cards.find((c) => c.id === "candidate-strong").selected && cards.find((c) => c.id === "candidate-lite").text.includes("2 否决") && cards.find((c) => c.id === "candidate-balanced").text.includes("11 通过"));
   const onlineV2 = await browser.evaluate(`({
     three: document.querySelector('#box3d-mount')?.dataset.threeState || '',
@@ -110,6 +128,8 @@ try {
 
   // v2 第二结构族也必须在线可用：切抽屉礼盒 + 牛皮卡，真实出三候选、3D 与双件核价。
   await browser.goto(`${URL_LIVE}?verifyDrawer=${Date.now()}`, 1500);
+  await browser.evaluate("document.querySelector('#refine-panel').open = true");
+  await sleep(180);
   await browser.click('input[name="styleId"][value="drawer"]');
   await sleep(320);
   await browser.evaluate(`(() => { const el=document.querySelector('#field-stock'); el.value='kraft'; el.dispatchEvent(new Event('change',{bubbles:true})); })()`);
@@ -138,9 +158,15 @@ try {
   })`);
   report.drawer = drawerOnline;
   check("在线可切换抽屉礼盒 + 牛皮卡：出三候选、推荐稳固、3D=DRW、双件核价", drawerOnline.cards === 3 && drawerOnline.recommended === "candidate-strong" && drawerOnline.title.includes("折叠抽屉礼盒") && drawerOnline.selectedText.includes("牛皮卡纸") && drawerOnline.productionLines === 6 && drawerOnline.prodText.includes("2 副刀模") && drawerOnline.three === "ready" && drawerOnline.threeStyle === "DRW" && drawerOnline.overflow <= 0, JSON.stringify(drawerOnline).slice(0, 700));
-  await browser.evaluate("document.querySelector('.drawing-panel').scrollIntoView()");
+  await browser.evaluate(`(() => { const el=document.querySelector('.drawing-panel'); const y=el.getBoundingClientRect().top+window.scrollY-84; const prev=document.documentElement.style.scrollBehavior; document.documentElement.style.scrollBehavior='auto'; window.scrollTo(0,Math.max(0,y)); document.documentElement.style.scrollBehavior=prev; })()`);
   await sleep(450);
   await browser.screenshot(path.join(evidence, "screenshots", "online-live-drawer.png"));
+
+  // v2.1 独立帮助页也必须在线可打开，五个工具卡片真实渲染。
+  await browser.goto(`${URL_LIVE}help.html?verify=${Date.now()}`, 550);
+  const onlineHelp = await browser.evaluate(`({title:document.title, heading:document.querySelector('h1')?.innerText.replace(/\\s+/g,' '), cards:document.querySelectorAll('#agent-board .method-agent').length, text:document.querySelector('#agent-board')?.innerText.replace(/\\s+/g,' ') || '', boundaries:!!document.querySelector('#boundaries')})`);
+  report.help = onlineHelp;
+  check("在线独立帮助页可访问：30 秒上手、五个本地工具与边界说明在线渲染", onlineHelp.title.includes("帮助与说明") && onlineHelp.heading.includes("说明") && onlineHelp.cards === 5 && onlineHelp.text.includes("需求解析器") && onlineHelp.text.includes("核价助手") && onlineHelp.text.includes("版本封存") && !onlineHelp.text.includes("智能体") && onlineHelp.boundaries, JSON.stringify(onlineHelp).slice(0, 400));
 
   const requests = [...new Set(browser.events.filter((e) => e.method === "Network.requestWillBeSent").map((e) => new URL(e.params.request.url).host))];
   report.requestHosts = requests;
