@@ -129,8 +129,8 @@ export function createFold3D(container, candidate, input, options = {}) {
     lidMesh.position.set(0, d / 2, 0);
     lidMesh.castShadow = lidMesh.receiveShadow = true; edges(lidMesh, 0.22);
     lidPivot.add(lidMesh);
-    // 顶插舌从正面外侧压下（真实插舌闭合路径），与正面板留出纸厚外侧净空，绝不穿过正面的印刷面。
-    const topTuckPivot = new THREE.Group(); topTuckPivot.position.set(0, d + 0.006, -t * 1.05); lidPivot.add(topTuckPivot);
+    // 顶插舌先随上盖预折，合盖后落在正面板「内侧」：中心比正面内表面再退入约 1.6 个纸厚，厚度完全在盒内。
+    const topTuckPivot = new THREE.Group(); topTuckPivot.position.set(0, d - t * 1.6, -t * 1.05); lidPivot.add(topTuckPivot);
     topTuckPivot.add(solidPanel(new THREE.BoxGeometry(w - 0.10, tuckLen, t), colorMat(theme.accentSoft, 0.82), 0, tuckLen / 2, 0));
 
     function applyMotion(p) {

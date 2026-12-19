@@ -465,8 +465,8 @@ export function createBox3D(container, candidate, input, options = {}) {
     root.add(lidPivot);
     // v2.2.2：上盖自由边连着的顶插舌。闭合时垂在正面内侧，掀盖时随上盖一起转出去。
     const tuckPivot = new THREE.Group();
-    // 插舌沿正面外侧盖下，略微离面一个纸厚；掀盖时随上盖一起翻出。
-    tuckPivot.position.set(0, -lidThickness / 2, D + 0.006);
+    // 插舌闭合后垂在正面板内侧（让开内衬壁约一个纸厚）；掀盖时随上盖转出，可从盒口看到。
+    tuckPivot.position.set(0, -lidThickness / 2, D - 0.022);
     const tuckMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.accentSoft), roughness: 0.82, metalness: 0.015 });
     const tuck = new THREE.Mesh(new THREE.BoxGeometry(W - 0.08, tuckD, lidThickness * 0.9), tuckMat);
     tuck.position.y = -tuckD / 2;
