@@ -19,7 +19,7 @@ import {
 } from "./rules.js";
 import { estimateProduction, QUOTE_VERSION } from "./costing.js";
 
-export const APP_VERSION = "2.2.1";
+export const APP_VERSION = "2.2.2";
 
 export const AGENTS = Object.freeze([
   {

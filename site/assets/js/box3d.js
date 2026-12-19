@@ -402,6 +402,10 @@ export function createBox3D(container, candidate, input, options = {}) {
     const W = candidate.inside.L * scale;
     const H = candidate.inside.H * scale;
     const D = candidate.inside.W * scale;
+    const derived = candidate.geometry.derived;
+    const dustH = derived.dustHeight * scale;
+    const dustTipW = derived.dustTipWidth * scale;
+    const tuckD = derived.tuckDepth * scale;
     const openMat = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
     const bodyGeo = new THREE.BoxGeometry(W, H, D);
     const bodyMats = materialsFor({ width: W, height: H, depth: D }, ["side", "side", "open", "bottom", "hero", "back"]);
@@ -420,6 +424,32 @@ export function createBox3D(container, candidate, input, options = {}) {
     inner.castShadow = false; inner.receiveShadow = true;
     root.add(inner);
 
+    // v2.2.2：真实 3D 预览也加入防尘翼（上下各两片，梯形内折在盒口/盒底）。
+    // 顶部的在打开上盖后可直接看到；底部的随闭合盒底隐藏，仅保留结构。
+    const dustMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.surfaceAlt), roughness: 0.8, metalness: 0.015, side: THREE.DoubleSide });
+    function dustGeometry(directionSign) {
+      const hw = D / 2, tw = dustTipW / 2, len = dustH, dx = len * directionSign;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute([
+        0, 0, -hw, 0, 0, hw, dx, 0, tw,
+        0, 0, -hw, dx, 0, tw, dx, 0, -tw,
+      ], 3));
+      g.computeVertexNormals();
+      return g;
+    }
+    function addDustPair(y, opacity = 0.26) {
+      for (const sideSign of [-1, 1]) {
+        const g = dustGeometry(-sideSign);
+        const wing = new THREE.Mesh(g, dustMat);
+        wing.position.set(sideSign * W / 2, y, 0);
+        wing.castShadow = true; wing.receiveShadow = true;
+        wing.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 0x293f35, transparent: true, opacity })));
+        root.add(wing);
+      }
+    }
+    addDustPair(bottomY + H - Math.max(0.012, t * scale * 0.75));
+    addDustPair(bottomY + Math.max(0.012, t * scale * 0.85), 0.18);
+
     // 独立铰接的顶盖：以背侧上棱为轴，0 = 闭合，负角度 = 向后掀开。
     const lidThickness = 0.016;
     const lidPivot = new THREE.Group();
@@ -433,6 +463,16 @@ export function createBox3D(container, candidate, input, options = {}) {
     lid.castShadow = true; lid.receiveShadow = true;
     lidPivot.add(lid);
     root.add(lidPivot);
+    // v2.2.2：上盖自由边连着的顶插舌。闭合时垂在正面内侧，掀盖时随上盖一起转出去。
+    const tuckPivot = new THREE.Group();
+    tuckPivot.position.set(0, -lidThickness / 2, D - 0.008);
+    const tuckMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.accentSoft), roughness: 0.82, metalness: 0.015 });
+    const tuck = new THREE.Mesh(new THREE.BoxGeometry(W - 0.04, tuckD, lidThickness * 0.9), tuckMat);
+    tuck.position.y = -tuckD / 2;
+    tuck.castShadow = true; tuck.receiveShadow = true;
+    tuck.add(new THREE.LineSegments(new THREE.EdgesGeometry(tuck.geometry), new THREE.LineBasicMaterial({ color: 0x493c2a, transparent: true, opacity: 0.25 })));
+    tuckPivot.add(tuck);
+    lidPivot.add(tuckPivot);
 
     const content = makeContents(input, scale);
     contentLabel = content.label;
@@ -689,6 +729,7 @@ export function createBox3D(container, candidate, input, options = {}) {
   }
   container.dataset.threeState = "ready";
   container.dataset.threeStyle = candidate.geometry.style;
+  container.dataset.threeDetail = isDrawer ? "sleeve+tray+contents" : "body+inner+lid+4dust+topTuck";
   container.classList.toggle("is-hero3d", Boolean(options.hero));
   raf = requestAnimationFrame(frame);
 

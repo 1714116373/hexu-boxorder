@@ -333,6 +333,7 @@ try {
     strongCard: document.querySelector('[data-candidate-card="candidate-strong"]')?.innerText.replace(/\\s+/g,' ') || '',
     threeState: document.querySelector('#box3d-mount')?.dataset.threeState || '',
     threeStyle: document.querySelector('#box3d-mount')?.dataset.threeStyle || '',
+    threeDetail: document.querySelector('#box3d-mount')?.dataset.threeDetail || '',
     canvasWidth: document.querySelector('#box3d-mount .box3d-canvas')?.width || 0,
     canvasHeight: document.querySelector('#box3d-mount .box3d-canvas')?.height || 0,
     openPercent: document.querySelector('#box3d-mount')?.dataset.openPercent || '',
@@ -343,7 +344,7 @@ try {
   report.flows.v2Decision = v2Decision;
   check("候选卡升级为含印刷/表面/后道的综合成本估算", v2Decision.strongCard.includes("综合成本估算") && v2Decision.strongCard.includes("¥843.78") && v2Decision.strongCard.includes("数码印刷"), v2Decision.strongCard.slice(0, 260));
   check("完整核价面板：6 个成本项、2 条印刷路线、小批量推荐数码、综合 ¥843.78", v2Decision.productionLines === 6 && v2Decision.routeCards === 2 && v2Decision.total === "¥843.78" && v2Decision.winner.includes("数码印刷") && v2Decision.warningChips >= 4, JSON.stringify(v2Decision));
-  check("本地 Three.js 3D 预览真实初始化（RTE、WebGL canvas 有像素尺寸）", v2Decision.threeState === "ready" && v2Decision.threeStyle === "RTE" && v2Decision.canvasWidth > 500 && v2Decision.canvasHeight > 300 && v2Decision.title.includes("反插管式折叠盒"), JSON.stringify(v2Decision));
+  check("本地 Three.js 3D 预览真实初始化（RTE、WebGL canvas有像素），并含4片防尘翼与顶插舌", v2Decision.threeState === "ready" && v2Decision.threeStyle === "RTE" && v2Decision.threeDetail === "body+inner+lid+4dust+topTuck" && v2Decision.canvasWidth > 500 && v2Decision.canvasHeight > 300 && v2Decision.title.includes("反插管式折叠盒"), JSON.stringify(v2Decision));
   check("方案页 3D 打开演示也只播一次停在100%，且底部工具条不遮模型", v2Decision.openPercent === "100" && v2Decision.openPlaying === "false" && v2Decision.controlsOverlap <= 0, JSON.stringify({ percent: v2Decision.openPercent, playing: v2Decision.openPlaying, overlap: v2Decision.controlsOverlap }));
   await scrollToSelector(".drawing-panel");
   await sleep(260);

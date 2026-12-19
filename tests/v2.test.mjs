@@ -236,7 +236,7 @@ test("v2 签核快照封存盒型/成本/外观；篡改核价字段会立即验
   const run = await runPipeline({ form: { ...candle, styleId: "drawer", artworkTheme: "qingci" } });
   const c = run.candidates.find((x) => x.recommended);
   const record = await sealApproval({ run, candidateId: c.id, approver: "桂盛馨", role: "设计主理人", acknowledgedWarnings: true });
-  assert.equal(record.app.version, "2.2.1");
+  assert.equal(record.app.version, "2.2.2");
   assert.equal(record.designSnapshot.candidate.styleId, "drawer");
   assert.equal(record.designSnapshot.cost.production.version, QUOTE_VERSION);
   assert.equal(record.designSnapshot.cost.production.totalCny, c.production.totalCny);
