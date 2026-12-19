@@ -1,8 +1,8 @@
 {
   "schema": "hexu.approval.v1",
-  "recordId": "HX-20261219-170318-1D13",
-  "runId": "RUN-20261219-170315-ATKP",
-  "approvedAt": "2026-12-19T09:03:18.315Z",
+  "recordId": "HX-20261219-172021-A6FA",
+  "runId": "RUN-20261219-172018-TI9N",
+  "approvedAt": "2026-12-19T09:20:21.992Z",
   "approver": "赵淞",
   "role": "工程复核人",
   "acknowledgedWarningIds": [
@@ -11,7 +11,7 @@
   "designSha256": "baa0fc9882dc8535484ff0f59905dcda7b2b5e911601cc7cfdf15bdf51fa5987",
   "app": {
     "name": "盒序 HÉXÙ",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "engineVersion": "2.0.0",
     "rulesetVersion": "HX-RULES-2.0"
   },
@@ -487,8 +487,8 @@
             "artworkTheme": "songyan"
           }
         },
-        "at": "2026-12-19T09:03:15.654Z",
-        "durationMs": 336
+        "at": "2026-12-19T09:20:19.259Z",
+        "durationMs": 332
       },
       {
         "seq": 2,
@@ -504,7 +504,7 @@
           "styleId": "rte",
           "componentCount": 1
         },
-        "at": "2026-12-19T09:03:15.989Z",
+        "at": "2026-12-19T09:20:19.598Z",
         "durationMs": 671
       },
       {
@@ -1257,8 +1257,8 @@
             }
           ]
         },
-        "at": "2026-12-19T09:03:16.329Z",
-        "durationMs": 1011
+        "at": "2026-12-19T09:20:19.945Z",
+        "durationMs": 1018
       },
       {
         "seq": 4,
@@ -1290,20 +1290,20 @@
             }
           ]
         },
-        "at": "2026-12-19T09:03:16.669Z",
-        "durationMs": 1351
+        "at": "2026-12-19T09:20:20.280Z",
+        "durationMs": 1353
       },
       {
         "seq": 5,
         "agentId": "controller",
         "status": "done",
-        "summary": "已由 赵淞（工程复核人）签核，封存版本 HX-20261219-170318-1D13。",
+        "summary": "已由 赵淞（工程复核人）签核，封存版本 HX-20261219-172021-A6FA。",
         "detail": {
-          "recordId": "HX-20261219-170318-1D13",
+          "recordId": "HX-20261219-172021-A6FA",
           "designSha256": "baa0fc9882dc8535484ff0f59905dcda7b2b5e911601cc7cfdf15bdf51fa5987"
         },
-        "at": "2026-12-19T09:03:18.315Z",
-        "durationMs": 1355
+        "at": "2026-12-19T09:20:21.992Z",
+        "durationMs": 1357
       }
     ],
     "parsedNotes": [

@@ -2,16 +2,16 @@
     "provider":  "deed.page",
     "url":  "https://hexu-boxorder-24121006-24120985.deed.page/",
     "slug":  "hexu-boxorder-24121006-24120985",
-    "version":  "v7",
+    "version":  "v8",
     "permanent":  true,
     "expires_at":  null,
     "files":  25,
-    "bytes":  2629263,
+    "bytes":  2631602,
     "plan":  "free",
-    "version_url":  "https://v7--hexu-boxorder-24121006-24120985.deed.page/",
-    "manifest_url":  "https://deed.page/v1/sites/hexu-boxorder-24121006-24120985/versions/v7/manifest",
+    "version_url":  "https://v8--hexu-boxorder-24121006-24120985.deed.page/",
+    "manifest_url":  "https://deed.page/v1/sites/hexu-boxorder-24121006-24120985/versions/v8/manifest",
     "publishedAt":  "2026-12-18T10:05:59.388809+00:00",
     "tokenLocation":  "saved outside repository in user profile",
     "note":  "Free deed.page hosting injects a small Published with deed.page badge; no payment or account was required.",
-    "updatedAt":  "2026-12-19T09:04:02.6994153Z"
+    "updatedAt":  "2026-12-19T09:21:06.4182061Z"
 }

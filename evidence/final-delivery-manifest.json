@@ -1,7 +1,7 @@
 {
-  "schema": "hexu.system-upgrade-manifest.v22.1",
-  "generatedAt": "2026-12-19T09:05:09.650145+00:00",
-  "project": "盒序 HÉXÙ v2.2.1——包装设计助手 / 13部件细折过程 / 滑块同步2D+3D / 单次演示 / 可回退看方案",
+  "schema": "hexu.system-upgrade-manifest.v22.2",
+  "generatedAt": "2026-12-19T09:21:54.423092+00:00",
+  "project": "盒序 HÉXÙ v2.2.2——包装设计助手 / 连续纸带13部件细折 / 防尘翼与插舌3D预览 / 滑块同步2D+3D / 单次演示 / 可回退看方案",
   "course": "智能设计理论与应用 · 期末大作业 · 按两轮教师反馈的系统升级",
   "team": [
     {
@@ -16,7 +16,7 @@
   "online": {
     "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
     "provider": "deed.page",
-    "version": "v7",
+    "version": "v8",
     "permanent": true
   },
   "verification": {
@@ -80,6 +80,12 @@
       "底盖翻合与底插舌上折",
       "上盖合拢与顶插舌折入",
       "共13个刀模部件；非完整糊盒机运动学，抽屉仍为双件套合演示"
+    ],
+    "v222Fixes": [
+      "折叠从真实连续刀模纸带开始，所有13部件从0%就在同一连接树中，无凭空出现",
+      "粘口/防尘翼/盖/插舌均沿真实压痕铰接，无静态底板与活动底盖重叠",
+      "3D预览加入上下4片防尘翼与上盖顶插舌，打开上盖可见内折翼",
+      "折叠相机沿阶段平滑追踪包围盒中心，避免裁切"
     ]
   },
   "deferred": [
@@ -89,36 +95,36 @@
   ],
   "deferredNote": "按用户本轮要求，先只把系统做好；docs 中上述材料仍为 v1.0，未作为 v2 验收对象。",
   "importantFilesSha256": {
-    "site\\index.html": "78bb9fc9eb2cff27a4438962d991c28cc72b221b56af10180f3ef58910c665b6",
-    "site\\help.html": "c3d6450b76d8b4f892676bd967cdde73e75f98b0789bafc3b7455d3e4b36d36a",
+    "site\\index.html": "df1f350e8ef78e3336796aca0ac1917522b3beb6a16554821dae30a340c72d54",
+    "site\\help.html": "8e6604e83158794cd2e7a0306392ed84ecfed5a1162855a5c4eed8522a094b04",
     "site\\assets\\css\\v21.css": "ade9d454f41a2d62ca2872dbf3d442464c57077dad2efca96accba0685c2df69",
     "site\\assets\\css\\v22.css": "ed06f1c8fa8c801ae4211b77d65a15f50ab8b495016e0c9726209e215ebb7516",
     "site\\assets\\js\\help.js": "75a529b5c87068cb95f1f42d92164581d7b4c72a2ae795a5d890eca59ee030ee",
     "site\\assets\\js\\live3d.js": "1cf20791fa744c154f27b69022465055e5246ca1dd26fc58853f5f12fb7434b8",
-    "site\\assets\\js\\fold3d.js": "92d423184f76e1b6bf84075aef0750d51b859062bd4819c83cef0cef2567ffeb",
+    "site\\assets\\js\\fold3d.js": "2db2a7ecc2cd998bcc87eeefe58ea4d0d9372844d525e01fe10f08b60ef4e483",
     "site\\assets\\js\\app.js": "c063bdfee813401c3b2b74bf7aefa5765d0ad1ee764bf00a1b155a4afe2ca990",
     "site\\assets\\css\\v2.css": "5b51d4d77d5dc8018dd8096a212bc5b317629a9fe32d8d3d34c0ff72c8b201c3",
     "site\\assets\\js\\drawer.js": "49ca1194d9c2bc314d3a36d79555446e65f53618689b88cc5a4f886d8c8e04b1",
     "site\\assets\\js\\costing.js": "ad8bea6f2f2a46a19b5b68ba5ab81a06a4e0337e50698c54a18b68f0b5e56a05",
     "site\\assets\\js\\artwork.js": "6e9e095f8727950a4398bb7f714bf5daf86b889bbe93fe239c1268d99586c01e",
-    "site\\assets\\js\\box3d.js": "abb140e9c33e17381f88b8262b4541353fc58b5816195667217cb5ade4bed4cb",
+    "site\\assets\\js\\box3d.js": "612d3cc10ee6dae1eb84cb13371a52fd444fe16316dee43da817b2bd146207fd",
     "site\\assets\\js\\rules.js": "dcc3993ec253083a3e293e3d48d799262dd061b89d1b5e68e9a4086939afbcf3",
     "site\\assets\\js\\exporters.js": "f86edc96b05dc46d6f334bb71597ccbc307c0a57fe489da953ac0e0398b68390",
-    "README.md": "0640d5bfdf6193ce9003cc3837108655130f91e57a5c53419f1506f560864f00",
-    "CHANGELOG.md": "57fff92b7acbc5f52a0cde4f6ae9854874132cad183d45ac6a8c3145c1d70acc",
-    "deployment.json": "453e86f3c85aba2890220ffd98fbd49fa378b60f8e89434402860e77d03e0eac",
-    "evidence\\e2e-report.json": "e6d722b41001b6a59d8a233283fc5636d0a31dc0376b8661a2710a7914b93668",
-    "evidence\\artifact-verification.json": "cd82342ca56943bfb506647e4669d6118bc4f75c1289b5c75953f7c14ae4ba0a",
-    "evidence\\online-verification.json": "e23fe3b035a9419af25b80cd4ee554f30247f14f28440481f78d1a6fa00dfa5d",
-    "evidence\\screenshots\\e2e-v21-hero.png": "ea87133f7a58651ce112cf5a87f4a78a555ec76649e616c792213d9647e62919",
-    "evidence\\screenshots\\e2e-v21-help.png": "acdf4951b2b1c612902f0c70b607589d166bb2710ae479552a1bf1a7fc820274",
-    "evidence\\screenshots\\e2e-v22-hero.png": "dc4cd23de33a31f126a7d15e22c31918a3aa4b5b0c67c2f2a8d46a5cb6b39456",
-    "evidence\\screenshots\\e2e-v22-brief-live.png": "fc024b3c6ad9fdf7ccc0d1079838ac0f4b7223b113d95e60a0a09b3bb6bbb34e",
-    "evidence\\screenshots\\e2e-v22-fold-mid.png": "c1ef1f3f1ecc2240c48b25a8bb441ef2463b8eae2bd45ebcc6621ef476242d01",
-    "evidence\\screenshots\\e2e-v22-fold-final.png": "0d914faa5dcc48b543ba43f56f432f733289af47594030b383a8c113e31c33df",
-    "evidence\\screenshots\\e2e-v2-3d-rte.png": "e47dbb5e297542c9fce8d022a506d5c01762e30c91f18e444c5b2374edc38b33",
-    "evidence\\screenshots\\e2e-v2-3d-drawer.png": "b945492db4c42fbbfdc5a4f0edc62a6f8510ee4d697734ef4f67babb8949327e",
-    "evidence\\screenshots\\online-live-drawer.png": "ed37281d9946a78333f3c8768f1b157839b2874273eb325c01044cd4f8271bb0"
+    "README.md": "43d0779f4404cb6c7d4ce587c4b96e6bfcf03f36763ad31d3ad4bd6ca659facb",
+    "CHANGELOG.md": "85ddc5e17a976278787a876adfaf13a220819d3a2460a9ac8aef63f84c6e9934",
+    "deployment.json": "49fc65c7507b300652cf3ce90060588d89724d521d4e74b94fbeead2b1e56f1d",
+    "evidence\\e2e-report.json": "f84c5e7736840a03bfa2579a26f11744d3f6052b2c7d8dd27987e69ccd4f5050",
+    "evidence\\artifact-verification.json": "cd7bbc965e51fdd4144dfec6e9c0342f604c62667359657f3b495db84c5cb7ae",
+    "evidence\\online-verification.json": "803e0b01abe690c2c5aa3215ac756d93204b961eaf29ce9d4383d5bc023de057",
+    "evidence\\screenshots\\e2e-v21-hero.png": "506040d72d21a36b9a45410fdfcd83cce89d5cd7f69356ef1e650e474ab97250",
+    "evidence\\screenshots\\e2e-v21-help.png": "e50ccd2e314a54f418dab13d083c4b1369f71683ef267aadecf424980eb886c2",
+    "evidence\\screenshots\\e2e-v22-hero.png": "b2f829cd9078ea3c5236ee4e809b4d591787c53fcb369fba090baaf77d4ff135",
+    "evidence\\screenshots\\e2e-v22-brief-live.png": "77dc9a08d8ba8edd9f3ece0f4273d210a9d4421e6ec5c06f646e53989864c5dc",
+    "evidence\\screenshots\\e2e-v22-fold-mid.png": "9b76b4faa3d9a41dc9804bfa5e9a5455898213a622013b40d4ec61394dbb9c32",
+    "evidence\\screenshots\\e2e-v22-fold-final.png": "b464ac3915ed424dd71651bd02f7e6fa38622f475c2047a18b74b178766d69b1",
+    "evidence\\screenshots\\e2e-v2-3d-rte.png": "2c043630dbed631b4b510c4244ca29448e74a19d7a3b4220062a920339172762",
+    "evidence\\screenshots\\e2e-v2-3d-drawer.png": "85c98982713570b0e213d67c5098f4325f2e49b154e2eb0e2635749049778ac9",
+    "evidence\\screenshots\\online-live-drawer.png": "efec2e93fb9127c45a7b38c3fdc763e77b8770e59a9533256ca8b4603eea2515"
   },
   "checks": [
     {
@@ -139,12 +145,12 @@
     {
       "name": "v2.2 在线浏览器验收 16/16",
       "status": "pass",
-      "detail": "v7"
+      "detail": "v8"
     },
     {
       "name": "在线发布版本与部署元数据一致",
       "status": "pass",
-      "detail": "v7 · https://hexu-boxorder-24121006-24120985.deed.page/"
+      "detail": "v8 · https://hexu-boxorder-24121006-24120985.deed.page/"
     },
     {
       "name": "本地 E2E 应用源码零外部请求",
@@ -177,7 +183,7 @@
       "detail": ""
     },
     {
-      "name": "v2.2.1 证据与版本：应用 2.2.1 / 几何 2.0 / 规则 2.0 / 核价 2.0",
+      "name": "v2.2.2 证据与版本：应用 2.2.2 / 几何 2.0 / 规则 2.0 / 核价 2.0",
       "status": "pass",
       "detail": ""
     },
@@ -237,6 +243,11 @@
       "detail": ""
     },
     {
+      "name": "v2.2.2：真实3D预览新增4片防尘翼与顶插舌；折叠改为连续纸带铰接（无隐藏后冒出）",
+      "status": "pass",
+      "detail": ""
+    },
+    {
       "name": "v2 核心模块/测试/文档/证据均存在",
       "status": "pass",
       "detail": "24 paths"
@@ -249,7 +260,7 @@
     {
       "name": "在线系统静态文件齐备（含帮助页、v2.2 CSS、实时3D/折叠模块与本地 Three.js）",
       "status": "pass",
-      "detail": "25 files · 2629263 bytes"
+      "detail": "25 files · 2631602 bytes"
     },
     {
       "name": "两条链路真实下载文件包含 6 类交接文件",
@@ -258,5 +269,5 @@
     }
   ],
   "result": "PASS",
-  "totalChecks": 27
+  "totalChecks": 28
 }
