@@ -1,26 +1,36 @@
 {
-  "startedAt": "2026-12-19T07:25:38.613Z",
+  "startedAt": "2026-12-19T08:49:20.407Z",
   "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
   "checks": [
     {
       "name": "在线 URL 返回并完成浏览器渲染",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜打开即用的包装设计工作台\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"99\",\"heroPlaying\":\"true\",\"heroControls\":true,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.1.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
-      "name": "在线首屏即 3D 成品并自动开合；4 样式表与本地 Three.js v2.1 逻辑已加载",
+      "name": "在线首页大字为「盒序 包装设计助手」；3D 打开演示只播一次并停在100%，底部控件不遮画布",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜打开即用的包装设计工作台\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"99\",\"heroPlaying\":\"true\",\"heroControls\":true,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.1.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
-      "name": "在线初始示例与宿主徽标可识别；主页面说明已精简、内容物装载、7 案例与 4 滑块就绪",
+      "name": "在线初始示例与宿主徽标可识别；内容物装载、常驻3D草模、7案例与4滑块就绪",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜打开即用的包装设计工作台\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"99\",\"heroPlaying\":\"true\",\"heroControls\":true,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.1.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
       "name": "在线桌面 1440 宽无横向溢出",
       "status": "pass",
       "detail": "overflow=0"
+    },
+    {
+      "name": "在线运行后停在 Step02「看方案」：不会自动跳转，有下一步与回退入口",
+      "status": "pass",
+      "detail": "{\"step\":\"2\",\"next\":true,\"back\":true,\"signoff\":false,\"status\":\"方案已生成 · 可停留查看\"}"
+    },
+    {
+      "name": "在线「折叠过程」从展开平面开始折起（RTE），控件不遮模型",
+      "status": "pass",
+      "detail": "{\"kind\":\"RTE\",\"pct\":15,\"playing\":\"true\",\"stage\":\"四壁折起\",\"outside\":true}"
     },
     {
       "name": "在线自然语言主入口实际进入方案决策并返回三候选",
@@ -40,7 +50,7 @@
     {
       "name": "在线完成签核并进入工程交接：6 类文件与 5 条文控轨迹",
       "status": "pass",
-      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-152552-DD29\",\"files\":6,\"trace\":5}"
+      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-164939-2DEB\",\"files\":6,\"trace\":5}"
     },
     {
       "name": "在线下载的 DXF 可打开且与本地验收版本字节级哈希一致",
@@ -70,18 +80,22 @@
     {
       "name": "在线发布地址 HTTP 200 且为已签名版本",
       "status": "pass",
-      "detail": "{\"status\":200,\"version\":\"v5\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
+      "detail": "{\"status\":200,\"version\":\"v6\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
     }
   ],
   "home": {
-    "title": "盒序 HÉXÙ｜打开即用的包装设计工作台",
+    "title": "盒序 HÉXÙ｜包装设计助手 · 打开即用",
+    "h1": "盒序 包装设计助手",
     "view": "view view-brief view-brief-v21",
     "heroState": "ready",
     "heroKind": "lid",
-    "heroOpen": "99",
-    "heroPlaying": "true",
+    "heroOpen": "100",
+    "heroPlaying": "false",
     "heroControls": true,
+    "heroButton": "↩ 收合",
+    "heroOverlap": -4,
     "heroContent": "雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体",
+    "live3d": "ready",
     "agentsOnMain": 0,
     "methodOnMain": false,
     "examples": 7,
@@ -92,12 +106,26 @@
     "product": "雪松香薰蜡烛",
     "structures": 2,
     "themes": 4,
-    "version": "v2.1.0",
+    "version": "v2.2.0",
     "overflow": 0,
     "badge": true,
     "cssLoaded": true,
     "moduleLoaded": true,
     "h1Font": "\"Noto Serif SC\", \"Songti SC\", STZhongsong, SimSun, serif"
+  },
+  "proposalsLanding": {
+    "step": "2",
+    "next": true,
+    "back": true,
+    "signoff": false,
+    "status": "方案已生成 · 可停留查看"
+  },
+  "fold": {
+    "kind": "RTE",
+    "pct": 15,
+    "playing": "true",
+    "stage": "四壁折起",
+    "outside": true
   },
   "cards": [
     {
@@ -130,7 +158,7 @@
   },
   "handover": {
     "view": "view view-handover",
-    "recordId": "HX-20261219-152552-DD29",
+    "recordId": "HX-20261219-164939-2DEB",
     "files": 6,
     "trace": 5
   },
@@ -167,12 +195,12 @@
   "runtimeErrors": [],
   "http": {
     "status": 200,
-    "version": "v5",
+    "version": "v6",
     "cache": "MISS",
     "server": "cloudflare",
     "hsts": "max-age=63072000"
   },
-  "finishedAt": "2026-12-19T07:26:05.726Z",
+  "finishedAt": "2026-12-19T08:49:54.881Z",
   "result": "PASS",
-  "totalChecks": 14
+  "totalChecks": 16
 }
