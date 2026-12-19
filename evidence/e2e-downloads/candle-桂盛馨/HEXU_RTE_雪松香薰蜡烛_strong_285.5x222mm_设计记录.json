@@ -1,15 +1,15 @@
 {
   "schema": "hexu.approval.v1",
-  "recordId": "HX-20261219-164646-9CE6",
-  "runId": "RUN-20261219-164630-IBYU",
-  "approvedAt": "2026-12-19T08:46:46.058Z",
+  "recordId": "HX-20261219-170304-652B",
+  "runId": "RUN-20261219-170249-EWVZ",
+  "approvedAt": "2026-12-19T09:03:04.740Z",
   "approver": "桂盛馨",
   "role": "设计主理人",
   "acknowledgedWarningIds": [],
   "designSha256": "b34e323bad0a8813fe8f404b5118cbfc5bae8651f3a47bc82cba7479958a1bb8",
   "app": {
     "name": "盒序 HÉXÙ",
-    "version": "2.2.0",
+    "version": "2.2.1",
     "engineVersion": "2.0.0",
     "rulesetVersion": "HX-RULES-2.0"
   },
@@ -541,8 +541,8 @@
             "artworkTheme": "songyan"
           }
         },
-        "at": "2026-12-19T08:46:31.102Z",
-        "durationMs": 346
+        "at": "2026-12-19T09:02:49.679Z",
+        "durationMs": 333
       },
       {
         "seq": 2,
@@ -558,8 +558,8 @@
           "styleId": "rte",
           "componentCount": 1
         },
-        "at": "2026-12-19T08:46:31.446Z",
-        "durationMs": 690
+        "at": "2026-12-19T09:02:50.022Z",
+        "durationMs": 676
       },
       {
         "seq": 3,
@@ -1311,8 +1311,8 @@
             }
           ]
         },
-        "at": "2026-12-19T08:46:31.780Z",
-        "durationMs": 1024
+        "at": "2026-12-19T09:02:50.356Z",
+        "durationMs": 1010
       },
       {
         "seq": 4,
@@ -1344,20 +1344,20 @@
             }
           ]
         },
-        "at": "2026-12-19T08:46:32.128Z",
-        "durationMs": 1372
+        "at": "2026-12-19T09:02:50.689Z",
+        "durationMs": 1343
       },
       {
         "seq": 5,
         "agentId": "controller",
         "status": "done",
-        "summary": "已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-164646-9CE6。",
+        "summary": "已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-170304-652B。",
         "detail": {
-          "recordId": "HX-20261219-164646-9CE6",
+          "recordId": "HX-20261219-170304-652B",
           "designSha256": "b34e323bad0a8813fe8f404b5118cbfc5bae8651f3a47bc82cba7479958a1bb8"
         },
-        "at": "2026-12-19T08:46:46.058Z",
-        "durationMs": 1375
+        "at": "2026-12-19T09:03:04.740Z",
+        "durationMs": 1345
       }
     ],
     "parsedNotes": [
