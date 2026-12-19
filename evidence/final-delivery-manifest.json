@@ -1,8 +1,8 @@
 {
-  "schema": "hexu.system-upgrade-manifest.v2",
-  "generatedAt": "2026-12-19T05:50:14.694523+00:00",
-  "project": "盒序 HÉXÙ v2.0——多盒型 / 完整核价 / 3D 外观 / CMF 印刷稿",
-  "course": "智能设计理论与应用 · 期末大作业 · 教师反馈后的系统升级",
+  "schema": "hexu.system-upgrade-manifest.v21",
+  "generatedAt": "2026-12-19T07:26:22.882284+00:00",
+  "project": "盒序 HÉXÙ v2.1——打开即用 / 可开合3D / 自然语言语音 / 滑块实时形体",
+  "course": "智能设计理论与应用 · 期末大作业 · 按两轮教师反馈的系统升级",
   "team": [
     {
       "name": "桂盛馨",
@@ -16,14 +16,14 @@
   "online": {
     "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
     "provider": "deed.page",
-    "version": "v4",
+    "version": "v5",
     "permanent": true
   },
   "verification": {
     "unitIntegration": "48/48",
-    "browserE2E": "69/69",
+    "browserE2E": "79/79",
     "independentArtifacts": "18/18",
-    "onlineBrowser": "13/13",
+    "onlineBrowser": "14/14",
     "finalAudit": "PASS"
   },
   "system": {
@@ -54,6 +54,15 @@
       "A4 三页规格书 PDF",
       "JSON",
       "ZIP"
+    ],
+    "v21UX": [
+      "首屏成果3D+自动开合/暂停",
+      "内容物占位体",
+      "独立帮助页+可跳过引导",
+      "自然语言+浏览器语音主入口",
+      "L/W/H/重量滑块实时形体+范围夹取",
+      "七案例可改",
+      "本地工具命名与能力对齐"
     ]
   },
   "deferred": [
@@ -63,24 +72,29 @@
   ],
   "deferredNote": "按用户本轮要求，先只把系统做好；docs 中上述材料仍为 v1.0，未作为 v2 验收对象。",
   "importantFilesSha256": {
-    "site\\index.html": "52a3993d44742c146b026d17936055d9c1147c9ef087d8d0fb64dab49e44f5f0",
+    "site\\index.html": "9c901df336de80b16f75c2a881dc5da959d4be0ec230f4d66fceffdee2a99030",
+    "site\\help.html": "a043e7da95742e28ee9a5f9b2909e15d05fff06aa3d4a78765e2e0c2bd5da64f",
+    "site\\assets\\css\\v21.css": "ade9d454f41a2d62ca2872dbf3d442464c57077dad2efca96accba0685c2df69",
+    "site\\assets\\js\\help.js": "75a529b5c87068cb95f1f42d92164581d7b4c72a2ae795a5d890eca59ee030ee",
     "site\\assets\\css\\v2.css": "5b51d4d77d5dc8018dd8096a212bc5b317629a9fe32d8d3d34c0ff72c8b201c3",
     "site\\assets\\js\\drawer.js": "49ca1194d9c2bc314d3a36d79555446e65f53618689b88cc5a4f886d8c8e04b1",
     "site\\assets\\js\\costing.js": "ad8bea6f2f2a46a19b5b68ba5ab81a06a4e0337e50698c54a18b68f0b5e56a05",
     "site\\assets\\js\\artwork.js": "6e9e095f8727950a4398bb7f714bf5daf86b889bbe93fe239c1268d99586c01e",
-    "site\\assets\\js\\box3d.js": "5fa5eb69926b259959ff346984d6da77b992c7768f77eab8475965c5b62fece5",
-    "site\\assets\\js\\app.js": "226e98154cfbf2121af8684e0eac809aa95ee2bfc72b5eac4ecdfa25f2a77bf9",
+    "site\\assets\\js\\box3d.js": "02ba77eeab0a24244f4a8a34635f20e95588094c1fa714ad00aee2b52ae6de58",
+    "site\\assets\\js\\app.js": "c23f3bdc617938ba71beb2b017f2d57d2f8bd55ad7516e3743e8eb19da182125",
     "site\\assets\\js\\rules.js": "dcc3993ec253083a3e293e3d48d799262dd061b89d1b5e68e9a4086939afbcf3",
     "site\\assets\\js\\exporters.js": "f86edc96b05dc46d6f334bb71597ccbc307c0a57fe489da953ac0e0398b68390",
-    "README.md": "c5d304d593b2e2c664b0fb539156215132d7bc797187ed0f69d8293726c91b3a",
-    "CHANGELOG.md": "4a4142982ecc015e3ce7bc06a174ab4c4aa51130a5f468c7be97b1315d91e0e0",
-    "deployment.json": "995b1ab9d749a588e33577f6f3ad1f49cd88e0488fb50c2649cf69a5a65df7c9",
-    "evidence\\e2e-report.json": "e411407085399c8ab6ef32d03ddcde27709ec2fe51c4d0f3ce7defcfdc8788d5",
-    "evidence\\artifact-verification.json": "6c68fd9dfd550a8d442c7b3ed25d342fe131325c94911401fb820a345e388993",
-    "evidence\\online-verification.json": "f34998d77312a4e8126c247ee92946e3b18983055f00799c8048b12ed3122a55",
-    "evidence\\screenshots\\e2e-v2-3d-rte.png": "bb6a909ac9b4b1ae4265fc3166f3aa4c9607043f6e955470adfcc2022c4698fa",
-    "evidence\\screenshots\\e2e-v2-3d-drawer.png": "bd6de93aa24cdf083046419f980bd3ba6b227bd56fc8bbbb32eb2403eb43844d",
-    "evidence\\screenshots\\online-live-drawer.png": "9e6caebc9ffbb7e84a198ad675cbe24084f87f600b75d184297b8f21b7393e31"
+    "README.md": "7dde8058cd62cf30e2133c59cf3aa1f88361b51ee4cd5581c8b29b96d799836e",
+    "CHANGELOG.md": "fd0beb8748c99b7219b655127d3739a0a9517e5f194f6610136a6e76d658303e",
+    "deployment.json": "deec61b155fa3d83a8f6b53d69a8a337bca0b4f6d7978009bd0a7a82bab583ea",
+    "evidence\\e2e-report.json": "a40c3be6f97e73d1bfeda9be15f984f46ce1b2063ed1cfe6628ebc7331a07da4",
+    "evidence\\artifact-verification.json": "1d64f9b23dd3a9690c47db1091e4bcc4f0a15461a392639b1d98ed6f81a924cb",
+    "evidence\\online-verification.json": "7b6b864a636c1efef80e29f52edbf7b5bd620724437425616793cf0b1fe715c8",
+    "evidence\\screenshots\\e2e-v21-hero.png": "072aea194e4b95cf6390a0b7570d9034f0e1f067582224585d9f0403df2d084d",
+    "evidence\\screenshots\\e2e-v21-help.png": "285d0c2f6a4e0064b13e3fb4d12e0572f5776b482f477ae541a1bc77ef8e78fc",
+    "evidence\\screenshots\\e2e-v2-3d-rte.png": "0b51cb460333685561d3cd2232c7d28b0d741d4b696198a27727a505ef071089",
+    "evidence\\screenshots\\e2e-v2-3d-drawer.png": "301f2f1ad402cf980e6540ea104831b176d3a5ae34216a310fbdc675e03b238b",
+    "evidence\\screenshots\\online-live-drawer.png": "957acda816fcf1fa3889da92a442459942ce7b47a1cf2255607e91d2cdb45f23"
   },
   "checks": [
     {
@@ -89,7 +103,7 @@
       "detail": ""
     },
     {
-      "name": "v2 真实 Edge E2E 69/69",
+      "name": "v2.1 真实 Edge E2E 79/79",
       "status": "pass",
       "detail": ""
     },
@@ -99,14 +113,14 @@
       "detail": ""
     },
     {
-      "name": "v2 在线浏览器验收 13/13",
+      "name": "v2.1 在线浏览器验收 14/14",
       "status": "pass",
-      "detail": "v4"
+      "detail": "v5"
     },
     {
       "name": "在线发布版本与部署元数据一致",
       "status": "pass",
-      "detail": "v4 · https://hexu-boxorder-24121006-24120985.deed.page/"
+      "detail": "v5 · https://hexu-boxorder-24121006-24120985.deed.page/"
     },
     {
       "name": "本地 E2E 应用源码零外部请求",
@@ -139,7 +153,7 @@
       "detail": ""
     },
     {
-      "name": "v2 证据与版本：规则 2.0 / 核价 2.0 / 应用 2.0",
+      "name": "v2.1 证据与版本：应用 2.1 / 几何 2.0 / 规则 2.0 / 核价 2.0",
       "status": "pass",
       "detail": ""
     },
@@ -149,9 +163,29 @@
       "detail": ""
     },
     {
+      "name": "P0：首屏真 3D + 自动开合/可暂停 + 内容物占位",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "P0：说明移入独立帮助页 + 可跳过首次引导 + 记录弹层",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "P1：自然语言直接生成 + 语音替身链路 + 滑块实时形体/范围夹取",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "P2：七案例/四套CMF/两纸种可改，工具命名与能力对齐",
+      "status": "pass",
+      "detail": ""
+    },
+    {
       "name": "v2 核心模块/测试/文档/证据均存在",
       "status": "pass",
-      "detail": "18 paths"
+      "detail": "21 paths"
     },
     {
       "name": "README/CHANGELOG 明确标注 v2 与报告答辩待同步",
@@ -159,9 +193,9 @@
       "detail": ""
     },
     {
-      "name": "在线系统静态文件齐备（含本地 Three.js）",
+      "name": "在线系统静态文件齐备（含帮助页、v2.1 CSS 与本地 Three.js）",
       "status": "pass",
-      "detail": "19 files · 2499381 bytes"
+      "detail": "22 files · 2576959 bytes"
     },
     {
       "name": "两条链路真实下载文件包含 6 类交接文件",
@@ -170,5 +204,5 @@
     }
   ],
   "result": "PASS",
-  "totalChecks": 17
+  "totalChecks": 21
 }

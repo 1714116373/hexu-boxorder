@@ -1,21 +1,21 @@
 {
-  "startedAt": "2026-12-19T05:49:39.819Z",
+  "startedAt": "2026-12-19T07:25:38.613Z",
   "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
   "checks": [
     {
       "name": "在线 URL 返回并完成浏览器渲染",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"view\":\"view view-brief\",\"hero\":13,\"agents\":5,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.0.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜打开即用的包装设计工作台\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"99\",\"heroPlaying\":\"true\",\"heroControls\":true,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.1.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
-      "name": "在线页面已加载 3 个样式表、Three.js 本地模块与 v2 应用逻辑",
+      "name": "在线首屏即 3D 成品并自动开合；4 样式表与本地 Three.js v2.1 逻辑已加载",
       "status": "pass",
-      "detail": ""
+      "detail": "{\"title\":\"盒序 HÉXÙ｜打开即用的包装设计工作台\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"99\",\"heroPlaying\":\"true\",\"heroControls\":true,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.1.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
-      "name": "在线初始示例与宿主徽标可识别；出现 2 盒型 / 4 CMF 主题新控件",
+      "name": "在线初始示例与宿主徽标可识别；主页面说明已精简、内容物装载、7 案例与 4 滑块就绪",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"view\":\"view view-brief\",\"hero\":13,\"agents\":5,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.0.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜打开即用的包装设计工作台\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"99\",\"heroPlaying\":\"true\",\"heroControls\":true,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.1.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
       "name": "在线桌面 1440 宽无横向溢出",
@@ -23,7 +23,7 @@
       "detail": "overflow=0"
     },
     {
-      "name": "在线实际运行五智能体编排并进入方案决策",
+      "name": "在线自然语言主入口实际进入方案决策并返回三候选",
       "status": "pass",
       "detail": ""
     },
@@ -40,7 +40,7 @@
     {
       "name": "在线完成签核并进入工程交接：6 类文件与 5 条文控轨迹",
       "status": "pass",
-      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-134950-4B20\",\"files\":6,\"trace\":5}"
+      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-152552-DD29\",\"files\":6,\"trace\":5}"
     },
     {
       "name": "在线下载的 DXF 可打开且与本地验收版本字节级哈希一致",
@@ -51,6 +51,11 @@
       "name": "在线可切换抽屉礼盒 + 牛皮卡：出三候选、推荐稳固、3D=DRW、双件核价",
       "status": "pass",
       "detail": "{\"title\":\"山见 · 雪松香薰蜡烛 · 折叠抽屉礼盒 · 稳固版\",\"cards\":3,\"recommended\":\"candidate-strong\",\"selectedText\":\"03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 牛皮卡纸 厚 0.52 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥1240.56 约 ¥4.13 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看\",\"productionLines\":6,\"prodText\":\"PRODUCTION ESTIMATE / 可落地核价 · HX-QUOTE-2.0 不只算纸价：一张能拿去问工厂的估算单。 主材、印刷、表面处理、模切、糊盒、首件打样全部拆开；按当前批量比较数码与胶印。费率透明可查，不是供应商正式报价。 本批综合估算 ¥1240.56 300 只 · 单只约 ¥4.13 推荐 数码印刷 用纸 29 张 一次性投入 ¥748.00 经常性成本约 ¥1.64/只 成本拆解 按本批 300 只估算 纸张主材 ¥71.165.7% 400 g/m² 牛皮卡纸 · 29 张 · 含 5% 损耗 印刷（推荐数码印刷） ¥319.6025.8% 四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比 表面处理（覆哑膜） ¥212.8017.2% 29 张 × ¥3."
+    },
+    {
+      "name": "在线独立帮助页可访问：30 秒上手、五个本地工具与边界说明在线渲染",
+      "status": "pass",
+      "detail": "{\"title\":\"帮助与说明｜盒序 HÉXÙ\",\"heading\":\"把说明留在这里， 把工作台还给操作。\",\"cards\":5,\"text\":\"01 BRIEF PARSER 需 需求解析器 文字规则工具 · 非大模型 用可复现的领域词法把文字简报翻译成可计算字段；也可接收浏览器语音转写。 规则词法 字段校验 02 STRUCTURE DESIGNER 结 结构生成器 参数化几何工具 按模板库（反插盒 / 抽屉礼盒）重新推导三档材质、纸种、余量组合的完整展开几何。 盒型模板库 参数化几何 03 COST ESTIMATOR 核 核价助手 排版与成本工具 按真实盒坯排版算纸张主材，并拆解印刷、表面处理、模切、糊盒与打样；比较数码与胶印路线。 栅格排版 数码/胶印 BOM 04 RULE GATEKEEPER 规 规则校验器 独立预检工具 不替设计辩护：逐条测量并判定 pass / war"
     },
     {
       "name": "在线流程的应用资源全部来自本静态站点；任何额外请求仅来自托管平台注入的 Cloudflare 信标（本地 E2E 已验证应用源码零外部请求）",
@@ -65,19 +70,29 @@
     {
       "name": "在线发布地址 HTTP 200 且为已签名版本",
       "status": "pass",
-      "detail": "{\"status\":200,\"version\":\"v4\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
+      "detail": "{\"status\":200,\"version\":\"v5\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
     }
   ],
   "home": {
-    "title": "盒序 HÉXÙ｜折叠纸盒智能设计系统",
-    "view": "view view-brief",
-    "hero": 13,
-    "agents": 5,
+    "title": "盒序 HÉXÙ｜打开即用的包装设计工作台",
+    "view": "view view-brief view-brief-v21",
+    "heroState": "ready",
+    "heroKind": "lid",
+    "heroOpen": "99",
+    "heroPlaying": "true",
+    "heroControls": true,
+    "heroContent": "雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体",
+    "agentsOnMain": 0,
+    "methodOnMain": false,
+    "examples": 7,
+    "sliders": 4,
+    "onboardingVisible": true,
+    "helpLink": true,
     "brand": "山见",
     "product": "雪松香薰蜡烛",
     "structures": 2,
     "themes": 4,
-    "version": "v2.0.0",
+    "version": "v2.1.0",
     "overflow": 0,
     "badge": true,
     "cssLoaded": true,
@@ -115,7 +130,7 @@
   },
   "handover": {
     "view": "view view-handover",
-    "recordId": "HX-20261219-134950-4B20",
+    "recordId": "HX-20261219-152552-DD29",
     "files": 6,
     "trace": 5
   },
@@ -136,6 +151,13 @@
     "threeStyle": "DRW",
     "overflow": 0
   },
+  "help": {
+    "title": "帮助与说明｜盒序 HÉXÙ",
+    "heading": "把说明留在这里， 把工作台还给操作。",
+    "cards": 5,
+    "text": "01 BRIEF PARSER 需 需求解析器 文字规则工具 · 非大模型 用可复现的领域词法把文字简报翻译成可计算字段；也可接收浏览器语音转写。 规则词法 字段校验 02 STRUCTURE DESIGNER 结 结构生成器 参数化几何工具 按模板库（反插盒 / 抽屉礼盒）重新推导三档材质、纸种、余量组合的完整展开几何。 盒型模板库 参数化几何 03 COST ESTIMATOR 核 核价助手 排版与成本工具 按真实盒坯排版算纸张主材，并拆解印刷、表面处理、模切、糊盒与打样；比较数码与胶印路线。 栅格排版 数码/胶印 BOM 04 RULE GATEKEEPER 规 规则校验器 独立预检工具 不替设计辩护：逐条测量并判定 pass / warn / veto，给出可否进入签核的结论。 10+1 条规则 几何自检 05 DOCUMENT CONTROLLER 版 版本封存 版本与文件助手 只接受人工选择；封存设计快照、校验结论与审批人，再开放工程包导出。 SHA-256 版本留痕",
+    "boundaries": true
+  },
   "requestHosts": [
     "hexu-boxorder-24121006-24120985.deed.page",
     "static.cloudflareinsights.com",
@@ -145,12 +167,12 @@
   "runtimeErrors": [],
   "http": {
     "status": 200,
-    "version": "v4",
+    "version": "v5",
     "cache": "MISS",
     "server": "cloudflare",
     "hsts": "max-age=63072000"
   },
-  "finishedAt": "2026-12-19T05:50:01.977Z",
+  "finishedAt": "2026-12-19T07:26:05.726Z",
   "result": "PASS",
-  "totalChecks": 13
+  "totalChecks": 14
 }

@@ -1,14 +1,24 @@
 {
-  "startedAt": "2026-12-19T05:45:57.621Z",
+  "startedAt": "2026-12-19T07:24:16.247Z",
   "baseUrl": "http://127.0.0.1:4173/",
   "checks": [
     {
-      "name": "首页标题与首屏模块加载",
+      "name": "首屏直接呈现可交互 3D 成品（而非平面示意图），自动开合正在播放",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"hero\":true,\"heroParts\":13,\"agentCards\":5,\"view\":\"view view-brief\",\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"stockOptions\":2,\"printColorOptions\":4,\"finishOptions\":3,\"overflow\":0,\"records\":0}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜打开即用的包装设计工作台\",\"heroState\":\"ready\",\"heroOpen\":\"78\",\"heroPlaying\":\"true\",\"heroKind\":\"lid\",\"heroControls\":true,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"agentCards\":0,\"methodOnMain\":false,\"helpLink\":true,\"recordsDialog\":true,\"onboardingVisible\":true,\"sliders\":4,\"examples\":7,\"refineOpen\":false,\"view\":\"view view-brief view-brief-v21\",\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"stockOptions\":2,\"printColorOptions\":4,\"finishOptions\":3,\"overflow\":0,\"records\":0}"
     },
     {
-      "name": "首屏渲染真实几何：13 个部件",
+      "name": "首屏 3D 已装入内容物占位体（蜡烛罐），开盒可见",
+      "status": "pass",
+      "detail": "雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体"
+    },
+    {
+      "name": "长说明已移出主页面：主页面无方法/智能体区，独立帮助链接与记录弹层均在",
+      "status": "pass",
+      "detail": "{\"title\":\"盒序 HÉXÙ｜打开即用的包装设计工作台\",\"heroState\":\"ready\",\"heroOpen\":\"78\",\"heroPlaying\":\"true\",\"heroKind\":\"lid\",\"heroControls\":true,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"agentCards\":0,\"methodOnMain\":false,\"helpLink\":true,\"recordsDialog\":true,\"onboardingVisible\":true,\"sliders\":4,\"examples\":7,\"refineOpen\":false,\"view\":\"view view-brief view-brief-v21\",\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"stockOptions\":2,\"printColorOptions\":4,\"finishOptions\":3,\"overflow\":0,\"records\":0}"
+    },
+    {
+      "name": "首次进入显示可跳过的三步引导气泡，基础输入折叠在精修区",
       "status": "pass",
       "detail": ""
     },
@@ -18,9 +28,9 @@
       "detail": ""
     },
     {
-      "name": "v2 简报可选：2 盒型模板 / 4 CMF 主题 / 白卡+牛皮卡 / 4 色数档 / 3 表面处理",
+      "name": "v2.1 入口：4 条实时滑块、7 个可改案例、2 盒型 / 4 CMF / 2 纸种 / 4 色数 / 3 表面",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜折叠纸盒智能设计系统\",\"hero\":true,\"heroParts\":13,\"agentCards\":5,\"view\":\"view view-brief\",\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"stockOptions\":2,\"printColorOptions\":4,\"finishOptions\":3,\"overflow\":0,\"records\":0}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜打开即用的包装设计工作台\",\"heroState\":\"ready\",\"heroOpen\":\"78\",\"heroPlaying\":\"true\",\"heroKind\":\"lid\",\"heroControls\":true,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"agentCards\":0,\"methodOnMain\":false,\"helpLink\":true,\"recordsDialog\":true,\"onboardingVisible\":true,\"sliders\":4,\"examples\":7,\"refineOpen\":false,\"view\":\"view view-brief view-brief-v21\",\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"stockOptions\":2,\"printColorOptions\":4,\"finishOptions\":3,\"overflow\":0,\"records\":0}"
     },
     {
       "name": "桌面 1440×1020 无横向溢出",
@@ -30,7 +40,47 @@
     {
       "name": "全程仅加载本地静态资源，无外部 API 请求",
       "status": "pass",
-      "detail": "[\"http://127.0.0.1:4173/\",\"http://127.0.0.1:4173/assets/css/styles.css\",\"http://127.0.0.1:4173/assets/css/v2.css\",\"http://127.0.0.1:4173/assets/css/print.css\",\"http://127.0.0.1:4173/assets/js/app.js\",\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='7' viewBox='0 0 52 7'%3E%3Cpath d='M1 4.5c8-4 11 2.6 19 .3 7-2.2 9-3 16 .1 5 2.3 8 1.5 15-1.5' fill='none' stroke='%23db5735' stroke-width='1.8' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E\",\"http://127.0.0.1:4173/assets/js/engine.js\",\"http://127.0.0.1:4173/assets/js/brief.js\",\"http://127.0.0.1:4173/assets/js/agents.js\",\"http://127.0.0.1:4173/assets/js/rules.js\",\"http://127.0.0.1:4173/assets/js/artwork.js\",\"http://127.0.0.1:4173/assets/js/costing.js\",\"http://127.0.0.1:4173/assets/js/box3d.js\",\"http://127.0.0.1:4173/assets/js/exporters.js\",\"http://127.0.0.1:4173/assets/js/zip.js\",\"http://127.0.0.1:4173/assets/js/drawer.js\",\"http://127.0.0.1:4173/assets/vendor/three.module.js\",\"http://127.0.0.1:4173/assets/vendor/three.core.js\",\"http://127.0.0.1:4173/favicon.svg\"]"
+      "detail": "[\"http://127.0.0.1:4173/\",\"http://127.0.0.1:4173/assets/css/styles.css\",\"http://127.0.0.1:4173/assets/css/v2.css\",\"http://127.0.0.1:4173/assets/css/v21.css\",\"http://127.0.0.1:4173/assets/css/print.css\",\"http://127.0.0.1:4173/assets/js/app.js\",\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='7' viewBox='0 0 52 7'%3E%3Cpath d='M1 4.5c8-4 11 2.6 19 .3 7-2.2 9-3 16 .1 5 2.3 8 1.5 15-1.5' fill='none' stroke='%23db5735' stroke-width='1.8' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E\",\"http://127.0.0.1:4173/assets/js/engine.js\",\"http://127.0.0.1:4173/assets/js/brief.js\",\"http://127.0.0.1:4173/assets/js/agents.js\",\"http://127.0.0.1:4173/assets/js/rules.js\",\"http://127.0.0.1:4173/assets/js/artwork.js\",\"http://127.0.0.1:4173/assets/js/costing.js\",\"http://127.0.0.1:4173/assets/js/box3d.js\",\"http://127.0.0.1:4173/assets/js/exporters.js\",\"http://127.0.0.1:4173/assets/js/zip.js\",\"http://127.0.0.1:4173/assets/js/drawer.js\",\"http://127.0.0.1:4173/assets/vendor/three.module.js\",\"http://127.0.0.1:4173/assets/vendor/three.core.js\",\"http://127.0.0.1:4173/favicon.svg\"]"
+    },
+    {
+      "name": "首屏开合可暂停在任意角度：拖到 37% 即停",
+      "status": "pass",
+      "detail": "{\"pct\":\"37\",\"playing\":\"false\"}"
+    },
+    {
+      "name": "点开合演示按钮可从当前角度继续播放",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "首次引导可一键跳过，并记住不再出现",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "独立帮助页承载长说明、工具说明与边界，五个工具名与能力对齐",
+      "status": "pass",
+      "detail": "01 BRIEF PARSER 需 需求解析器 文字规则工具 · 非大模型 用可复现的领域词法把文字简报翻译成可计算字段；也可接收浏览器语音转写。 规则词法 字段校验 02 STRUCTURE DESIGNER 结 结构生成器 参数化几何工具 按模板库（反插盒 / 抽屉礼盒）重新推导三档材质、纸种、余量组合的完整展开几何。 盒型模板库 参数化几何 03 COST ESTIMATOR 核 核价助手 排版与成本工具 按真实盒坯排版算纸张主材"
+    },
+    {
+      "name": "浏览器语音转写→自然语言解析→字段回显→实时形体（无实际云调用，用替身识别器验证）",
+      "status": "pass",
+      "detail": "{\"brand\":\"声作\",\"product\":\"语音茶罐\",\"L\":\"90\",\"weight\":\"220\",\"text\":\"为品牌「声作」设计一款「语音茶罐」纸盒。成品尺寸 90×60×70 mm，单件毛重 220 g，首批\",\"label\":\"语音输入\",\"listening\":\"false\",\"live\":true}"
+    },
+    {
+      "name": "拖动 L 滑块 → 数字框同步为 110、实时形体 viewBox 改变、设计内尺寸从 80 变为 112 mm",
+      "status": "pass",
+      "detail": "模板 反插盒 设计内尺寸 80 × 54 × 84 mm 纸板 白卡 · 350 g/m² · 0.44 mm 展开外廓 281.3 × 218.6 mm → 模板 反插盒 设计内尺寸 112 × 54 × 84 mm 纸板 白卡 · 350 g/m² · 0.44 mm 展开外廓 345.3 × 218.6 mm"
+    },
+    {
+      "name": "越界手输数字被夹回机制范围：H 9999→300 mm，重量 9999→1000 g",
+      "status": "pass",
+      "detail": "300 / 1000"
+    },
+    {
+      "name": "从案例库直接起步：香水礼盒载入抽屉+月白夜航+覆哑膜并展开精修，原案例保持只读常量",
+      "status": "pass",
+      "detail": "{\"style\":\"drawer\",\"theme\":\"yuebai\",\"stock\":\"white\",\"colors\":\"4\",\"finish\":\"matte\",\"refineOpen\":true,\"origin\":\"来自案例「栎下 · 香水礼盒」— 直接改，生成的就是你的版本；示例常量保持原样。\",\"text\":\"为品牌「栎下」设计一款「岩兰草香水礼盒」。成品尺寸 112×86\",\"live\":true}"
     },
     {
       "name": "听需解析结果写回表单并可继续编辑",
@@ -38,9 +88,9 @@
       "detail": "{\"brand\":\"测试号\",\"product\":\"云杉香氛\",\"L\":\"66\",\"W\":\"44\",\"H\":\"33\",\"weight\":\"88\",\"qty\":\"200\",\"fragile\":false,\"liner\":false,\"hint\":\"听需预览　已识别 9 个要素：品牌 · 产品 · 正面宽 L · 侧宽/深 W · 高 H · 单件毛重 · 批量 · 易碎 · 内衬\"}"
     },
     {
-      "name": "编辑表单后明确提示以右侧表单为准",
+      "name": "编辑滑块/数字后明确提示以「精修参数」为准（不被旧文字覆盖）",
       "status": "pass",
-      "detail": "以右侧表单为准　你正在直接编辑结构化字段；运行时会采用这些值。想从左侧简报重算，可点“识别并填入”。"
+      "detail": "以「精修参数」为准　你刚拖动或修改了精确值；需要从文字重算时，可再次点「解析并生成方案」。"
     },
     {
       "name": "表单改写为 350 g 后，轻量档按 350 g 被否决（未被旧简报 110 g 覆盖）",
@@ -53,7 +103,7 @@
       "detail": ""
     },
     {
-      "name": "协同运行中可见运行态与日志",
+      "name": "自然语言主入口直接生成方案：本地工具链运行中可见状态与日志",
       "status": "pass",
       "detail": "{\"view\":\"view view-processing\",\"done\":2,\"running\":1,\"logs\":2}"
     },
@@ -135,7 +185,7 @@
     {
       "name": "签核后进入工程交接并生成封存记录号",
       "status": "pass",
-      "detail": "{\"recordId\":\"HX-20261219-134610-BBDB\",\"heading\":\"文件可以交给下一位了。\"}"
+      "detail": "{\"recordId\":\"HX-20261219-152437-6AA3\",\"heading\":\"文件可以交给下一位了。\"}"
     },
     {
       "name": "封存记录显示签核人桂盛馨",
@@ -148,9 +198,9 @@
       "detail": ""
     },
     {
-      "name": "第五个智能体文控完成轨迹，共 5 条",
+      "name": "第五个工具「版本封存」完成轨迹，共 5 条",
       "status": "pass",
-      "detail": "05 文控 签核与文档智能体 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-134610-BBDB。 已交付"
+      "detail": "05 版本封存 版本与文件助手 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-152437-6AA3。 已交付"
     },
     {
       "name": "签核记录同步写入本地列表",
@@ -195,17 +245,17 @@
     {
       "name": "下载 ZIP 文件",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip (77996 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip (77999 bytes)"
     },
     {
       "name": "打印版规格书可生成真实 PDF",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1640709 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1640563 bytes)"
     },
     {
       "name": "刷新页面后签核记录从 localStorage 恢复",
       "status": "pass",
-      "detail": "HX-20261219-134610-BBDB 山见 · 雪松香薰蜡烛 反插管式折叠盒 · 稳固版 · 400 g/m² 白卡纸 · 内尺寸 81×55×85 mm · 300 只 桂 桂盛馨 设计主理人 · 2026/12/19 13:46 SHA-256 b34e323bad0a…1bb8"
+      "detail": " HX-20261219-152437-6AA3 山见 · 雪松香薰蜡烛 反插管式折叠盒 · 稳固版 · 400 g/m² 白卡纸 · 内尺寸 81×55×85 mm · 300 只 桂桂盛馨设计主理人 · 2026/12/19 15:24 SHA-256b34e323bad0a…1bb8 "
     },
     {
       "name": "记录列表可回下载历史 JSON",
@@ -230,12 +280,12 @@
     {
       "name": "勾选确认后由赵淞以工程复核人签核",
       "status": "pass",
-      "detail": "签核记录 HX-20261219-134623-39DF 签核人 赵淞 工程复核人 封存时间 2026/12/19 13:46 SHA-256 设计指纹 baa0fc9882dc853548…fa5987"
+      "detail": "签核记录 HX-20261219-152450-8311 签核人 赵淞 工程复核人 封存时间 2026/12/19 15:24 SHA-256 设计指纹 baa0fc9882dc853548…fa5987"
     },
     {
-      "name": "警示确认后文控完成封存",
+      "name": "警示确认后版本封存助手完成签核",
       "status": "pass",
-      "detail": "05 文控 签核与文档智能体 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-134623-39DF。 已交付"
+      "detail": "05 版本封存 版本与文件助手 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-152450-8311。 已交付"
     },
     {
       "name": "打印规格书使用表单作为依据，不展示过期旧简报",
@@ -263,9 +313,9 @@
       "detail": ""
     },
     {
-      "name": "盒型模板真实切换为抽屉礼盒（选中态与范围戳同步）",
+      "name": "盒型模板真实切换为抽屉礼盒（选中态与精修摘要同步，展开态保持）",
       "status": "pass",
-      "detail": "{\"scope\":\"当前盒型家族 DRW 折叠抽屉礼盒\",\"checked\":true}"
+      "detail": "{\"summary\":\"抽屉礼盒 · 白卡 · 松烟朱砂 展开精修\",\"checked\":true,\"refineOpen\":true}"
     },
     {
       "name": "抽屉礼盒产出三档并推荐稳固版；展开为两件（外袖/内托）实算几何",
@@ -290,7 +340,7 @@
     {
       "name": "抽屉礼盒可签核封存并生成 6 类交接文件（DXF/SVG/CMF/CSV/PDF/JSON）",
       "status": "pass",
-      "detail": "{\"ribbon\":\"签核记录 HX-20261219-134637-EB95 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 13:46 SHA-256 设计指纹 6c124980f8201013dd…4fbf08\",\"files\":[{\"kind\":\"dxf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.dxf\"},{\"kind\":\"svg\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg\"},{\"kind\":\"artwork\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg\"},{\"kind\":\"csv\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv\"},{\"kind\":\"pdf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf\"},{\"kind\":\"json\",\"code\":"
+      "detail": "{\"ribbon\":\"签核记录 HX-20261219-152505-3C04 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 15:25 SHA-256 设计指纹 6c124980f8201013dd…4fbf08\",\"files\":[{\"kind\":\"dxf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.dxf\"},{\"kind\":\"svg\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg\"},{\"kind\":\"artwork\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg\"},{\"kind\":\"csv\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv\"},{\"kind\":\"pdf\",\"code\":\"HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf\"},{\"kind\":\"json\",\"code\":"
     },
     {
       "name": "下载抽屉礼盒 DXF 文件",
@@ -320,12 +370,12 @@
     {
       "name": "下载抽屉礼盒 ZIP 文件",
       "status": "pass",
-      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip (87513 bytes)"
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip (87516 bytes)"
     },
     {
       "name": "抽屉礼盒 A4 规格书（含 CMF 图、核价单）可生成真实 PDF",
       "status": "pass",
-      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf (1622518 bytes)"
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf (1623400 bytes)"
     },
     {
       "name": "空表单直接运行时给出字段级错误而不是崩溃",
@@ -377,19 +427,19 @@
       },
       "zip": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip",
-        "size": 77996,
+        "size": 77999,
         "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip"
       },
       "pdf": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\candle-桂盛馨\\HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf",
-        "size": 1640709,
+        "size": 1640563,
         "name": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf"
       }
     },
     "historyJson": {
-      "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\history\\HEXU_HX-20261219-134610-BBDB_雪松香薰蜡烛.json",
+      "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\history\\HEXU_HX-20261219-152437-6AA3_雪松香薰蜡烛.json",
       "size": 49091,
-      "name": "HEXU_HX-20261219-134610-BBDB_雪松香薰蜡烛.json"
+      "name": "HEXU_HX-20261219-152437-6AA3_雪松香薰蜡烛.json"
     },
     "drawer": {
       "dxf": {
@@ -419,23 +469,34 @@
       },
       "zip": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip",
-        "size": 87513,
+        "size": 87516,
         "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip"
       },
       "pdf": {
         "path": "C:\\Users\\30621\\Documents\\deepseek-harness\\default-workspace\\hexu-boxorder\\evidence\\e2e-downloads\\drawer-桂盛馨-kraft\\HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf",
-        "size": 1622518,
+        "size": 1623400,
         "name": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf"
       }
     }
   },
   "flows": {
     "home": {
-      "title": "盒序 HÉXÙ｜折叠纸盒智能设计系统",
-      "hero": true,
-      "heroParts": 13,
-      "agentCards": 5,
-      "view": "view view-brief",
+      "title": "盒序 HÉXÙ｜打开即用的包装设计工作台",
+      "heroState": "ready",
+      "heroOpen": "78",
+      "heroPlaying": "true",
+      "heroKind": "lid",
+      "heroControls": true,
+      "heroContent": "雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体",
+      "agentCards": 0,
+      "methodOnMain": false,
+      "helpLink": true,
+      "recordsDialog": true,
+      "onboardingVisible": true,
+      "sliders": 4,
+      "examples": 7,
+      "refineOpen": false,
+      "view": "view view-brief view-brief-v21",
       "brand": "山见",
       "product": "雪松香薰蜡烛",
       "structures": 2,
@@ -445,6 +506,34 @@
       "finishOptions": 3,
       "overflow": 0,
       "records": 0
+    },
+    "help": {
+      "heading": "把说明留在这里， 把工作台还给操作。",
+      "cards": 5,
+      "text": "01 BRIEF PARSER 需 需求解析器 文字规则工具 · 非大模型 用可复现的领域词法把文字简报翻译成可计算字段；也可接收浏览器语音转写。 规则词法 字段校验 02 STRUCTURE DESIGNER 结 结构生成器 参数化几何工具 按模板库（反插盒 / 抽屉礼盒）重新推导三档材质、纸种、余量组合的完整展开几何。 盒型模板库 参数化几何 03 COST ESTIMATOR 核 核价助手 排版与成本工具 按真实盒坯排版算纸张主材，并拆解印刷、表面处理、模切、糊盒与打样；比较数码与胶印路线。 栅格排版 数码/胶印 BOM 04 RULE GATEKEEPER 规 规则校验器 独立预检工具 不替设计辩护：逐条测量并判定 pass / warn / veto，给出可否进入签核的结论。 10+1 条规则 几何自检 05 DOCUMENT CONTROLLER 版 版本封存 版本与文件助手 只接受人工选择；封存设计快照、校验结论与审批人，再开放工程包导出。 SHA-256 版本留痕",
+      "hasBoundaries": true,
+      "back": true
+    },
+    "voice": {
+      "brand": "声作",
+      "product": "语音茶罐",
+      "L": "90",
+      "weight": "220",
+      "text": "为品牌「声作」设计一款「语音茶罐」纸盒。成品尺寸 90×60×70 mm，单件毛重 220 g，首批",
+      "label": "语音输入",
+      "listening": "false",
+      "live": true
+    },
+    "caseLibrary": {
+      "style": "drawer",
+      "theme": "yuebai",
+      "stock": "white",
+      "colors": "4",
+      "finish": "matte",
+      "refineOpen": true,
+      "origin": "来自案例「栎下 · 香水礼盒」— 直接改，生成的就是你的版本；示例常量保持原样。",
+      "text": "为品牌「栎下」设计一款「岩兰草香水礼盒」。成品尺寸 112×86",
+      "live": true
     },
     "briefParser": {
       "brand": "测试号",
@@ -459,7 +548,7 @@
       "hint": "听需预览　已识别 9 个要素：品牌 · 产品 · 正面宽 L · 侧宽/深 W · 高 H · 单件毛重 · 批量 · 易碎 · 内衬"
     },
     "formOwnership": {
-      "hint": "以右侧表单为准　你正在直接编辑结构化字段；运行时会采用这些值。想从左侧简报重算，可点“识别并填入”。",
+      "hint": "以「精修参数」为准　你刚拖动或修改了精确值；需要从文字重算时，可再次点「解析并生成方案」。",
       "candidates": [
         {
           "id": "candidate-lite",
@@ -555,7 +644,7 @@
       "title": "雪松香薰蜡烛 · 盒序 HÉXÙ",
       "heading": "文件可以交给下一位了。",
       "signer": "桂盛馨 设计主理人",
-      "recordId": "HX-20261219-134610-BBDB",
+      "recordId": "HX-20261219-152437-6AA3",
       "files": [
         {
           "kind": "dxf",
@@ -584,12 +673,12 @@
         },
         {
           "kind": "json",
-          "text": "JSON 完整签核与设计记录 设计快照、规则结论、智能体轨迹、审批人和 SHA-256。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json 下载",
+          "text": "JSON 完整签核与设计记录 设计快照、规则结论、工具链轨迹、审批人和 SHA-256。 HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json 下载",
           "code": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_设计记录.json"
         }
       ],
       "traceCount": 5,
-      "lastTrace": "05 文控 签核与文档智能体 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-134610-BBDB。 已交付",
+      "lastTrace": "05 版本封存 版本与文件助手 已由 桂盛馨（设计主理人）签核，封存版本 HX-20261219-152437-6AA3。 已交付",
       "historyRows": 1,
       "printReady": true,
       "overflow": 0
@@ -603,9 +692,9 @@
       ]
     },
     "warningHandover": {
-      "recordId": "HX-20261219-134623-39DF",
-      "ribbon": "签核记录 HX-20261219-134623-39DF 签核人 赵淞 工程复核人 封存时间 2026/12/19 13:46 SHA-256 设计指纹 baa0fc9882dc853548…fa5987",
-      "traceLast": "05 文控 签核与文档智能体 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-134623-39DF。 已交付",
+      "recordId": "HX-20261219-152450-8311",
+      "ribbon": "签核记录 HX-20261219-152450-8311 签核人 赵淞 工程复核人 封存时间 2026/12/19 15:24 SHA-256 设计指纹 baa0fc9882dc853548…fa5987",
+      "traceLast": "05 版本封存 版本与文件助手 已由 赵淞（工程复核人）签核，封存版本 HX-20261219-152450-8311。 已交付",
       "historyRows": 2,
       "printBrief": "原始简报 / ORIGINAL BRIEF（以结构化表单为计算依据，未以自然语言简报作为输入）"
     },
@@ -658,7 +747,7 @@
       "overflow": 0
     },
     "drawerHandover": {
-      "ribbon": "签核记录 HX-20261219-134637-EB95 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 13:46 SHA-256 设计指纹 6c124980f8201013dd…4fbf08",
+      "ribbon": "签核记录 HX-20261219-152505-3C04 签核人 桂盛馨 设计主理人 封存时间 2026/12/19 15:25 SHA-256 设计指纹 6c124980f8201013dd…4fbf08",
       "files": [
         {
           "kind": "dxf",
@@ -704,7 +793,7 @@
   },
   "externalRequests": [],
   "runtimeErrors": [],
-  "finishedAt": "2026-12-19T05:46:50.645Z",
+  "finishedAt": "2026-12-19T07:25:18.323Z",
   "result": "PASS",
-  "totalChecks": 69
+  "totalChecks": 79
 }
