@@ -1,21 +1,21 @@
 {
-  "startedAt": "2026-12-19T09:46:00.989Z",
+  "startedAt": "2026-12-19T09:58:34.663Z",
   "url": "https://hexu-boxorder-24121006-24120985.deed.page/",
   "checks": [
     {
       "name": "在线 URL 返回并完成浏览器渲染",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.4\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 折叠纸盒设计\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.3.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
       "name": "在线首页大字为「盒序 包装设计助手」；3D 打开演示只播一次并停在100%，底部控件不遮画布",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.4\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 折叠纸盒设计\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.3.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
       "name": "在线初始示例与宿主徽标可识别；内容物装载、常驻3D草模、7案例与4滑块就绪",
       "status": "pass",
-      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 打开即用\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.2.4\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
+      "detail": "{\"title\":\"盒序 HÉXÙ｜包装设计助手 · 折叠纸盒设计\",\"h1\":\"盒序 包装设计助手\",\"view\":\"view view-brief view-brief-v21\",\"heroState\":\"ready\",\"heroKind\":\"lid\",\"heroOpen\":\"100\",\"heroPlaying\":\"false\",\"heroControls\":true,\"heroButton\":\"↩ 收合\",\"heroOverlap\":-4,\"heroContent\":\"雪松香薰蜡烛 · 玻璃罐/蜡烛内容物占位体\",\"live3d\":\"ready\",\"agentsOnMain\":0,\"methodOnMain\":false,\"examples\":7,\"sliders\":4,\"onboardingVisible\":true,\"helpLink\":true,\"brand\":\"山见\",\"product\":\"雪松香薰蜡烛\",\"structures\":2,\"themes\":4,\"version\":\"v2.3.0\",\"overflow\":0,\"badge\":true,\"cssLoaded\":true,\"moduleLoaded\":true,\"h1Font\":\"\\\"Noto Serif SC\\\", \\\"Songti SC\\\", STZhongsong, SimSun, serif\"}"
     },
     {
       "name": "在线桌面 1440 宽无横向溢出",
@@ -50,7 +50,7 @@
     {
       "name": "在线完成签核并进入工程交接：6 类文件与 5 条文控轨迹",
       "status": "pass",
-      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-174614-A674\",\"files\":6,\"trace\":5}"
+      "detail": "{\"view\":\"view view-handover\",\"recordId\":\"HX-20261219-175847-2501\",\"files\":6,\"trace\":5}"
     },
     {
       "name": "在线下载的 DXF 可打开且与本地验收版本字节级哈希一致",
@@ -60,7 +60,7 @@
     {
       "name": "在线可切换抽屉礼盒 + 牛皮卡：出三候选、推荐稳固、3D=DRW、双件核价",
       "status": "pass",
-      "detail": "{\"title\":\"山见 · 雪松香薰蜡烛 · 折叠抽屉礼盒 · 稳固版\",\"cards\":3,\"recommended\":\"candidate-strong\",\"selectedText\":\"03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 牛皮卡纸 厚 0.52 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥1240.56 约 ¥4.13 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看\",\"productionLines\":6,\"prodText\":\"PRODUCTION ESTIMATE / 可落地核价 · HX-QUOTE-2.0 不只算纸价：一张能拿去问工厂的估算单。 主材、印刷、表面处理、模切、糊盒、首件打样全部拆开；按当前批量比较数码与胶印。费率透明可查，不是供应商正式报价。 本批综合估算 ¥1240.56 300 只 · 单只约 ¥4.13 推荐 数码印刷 用纸 29 张 一次性投入 ¥748.00 经常性成本约 ¥1.64/只 成本拆解 按本批 300 只估算 纸张主材 ¥71.165.7% 400 g/m² 牛皮卡纸 · 29 张 · 含 5% 损耗 印刷（推荐数码印刷） ¥319.6025.8% 四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比 表面处理（覆哑膜） ¥212.8017.2% 29 张 × ¥3."
+      "detail": "{\"title\":\"山见 · 雪松香薰蜡烛 · 折叠抽屉礼盒 · 稳固版\",\"cards\":3,\"recommended\":\"candidate-strong\",\"selectedText\":\"03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 牛皮卡纸 厚 0.52 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥1240.56 约 ¥4.13 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看\",\"productionLines\":6,\"prodText\":\"核价估算 · HX-QUOTE-2.0 完整核价估算 主材、印刷、表面、模切、糊盒、打样逐项列出。按当前批量比较数码与胶印；费率为示例，不是供应商报价。 本批综合估算 ¥1240.56 300 只 · 单只约 ¥4.13 推荐 数码印刷 用纸 29 张 一次性投入 ¥748.00 经常性成本约 ¥1.64/只 成本拆解 按本批 300 只估算 纸张主材 ¥71.165.7% 400 g/m² 牛皮卡纸 · 29 张 · 含 5% 损耗 印刷（推荐数码印刷） ¥319.6025.8% 四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比 表面处理（覆哑膜） ¥212.8017.2% 29 张 × ¥3.2/张 + 开机 ¥120 模切（2 副刀模） ¥372.0030% 刀模 ¥180/"
     },
     {
       "name": "在线独立帮助页可访问：30 秒上手、五个本地工具与边界说明在线渲染",
@@ -80,11 +80,11 @@
     {
       "name": "在线发布地址 HTTP 200 且为已签名版本",
       "status": "pass",
-      "detail": "{\"status\":200,\"version\":\"v11\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
+      "detail": "{\"status\":200,\"version\":\"v12\",\"cache\":\"MISS\",\"server\":\"cloudflare\",\"hsts\":\"max-age=63072000\"}"
     }
   ],
   "home": {
-    "title": "盒序 HÉXÙ｜包装设计助手 · 打开即用",
+    "title": "盒序 HÉXÙ｜包装设计助手 · 折叠纸盒设计",
     "h1": "盒序 包装设计助手",
     "view": "view view-brief view-brief-v21",
     "heroState": "ready",
@@ -106,7 +106,7 @@
     "product": "雪松香薰蜡烛",
     "structures": 2,
     "themes": 4,
-    "version": "v2.2.4",
+    "version": "v2.3.0",
     "overflow": 0,
     "badge": true,
     "cssLoaded": true,
@@ -160,7 +160,7 @@
   },
   "handover": {
     "view": "view view-handover",
-    "recordId": "HX-20261219-174614-A674",
+    "recordId": "HX-20261219-175847-2501",
     "files": 6,
     "trace": 5
   },
@@ -176,7 +176,7 @@
     "recommended": "candidate-strong",
     "selectedText": "03 / 稳固版 系统推荐 通过 稳固版 400 g/m² 更厚的纸，更宽的余量 纸板 400 g/m² 牛皮卡纸 厚 0.52 mm 设计内尺寸 81 × 55 × 85 mm 装配余量 +3 mm 总余量 印刷 / 表面 四色印刷（CMYK） 1 面 · 覆哑膜 综合成本估算 ¥1240.56 约 ¥4.13 / 只 · 数码印刷 11 通过 共 11 项 易碎场景优先选择更厚纸板与更宽余量，降低压损与装配刮擦风险。 当前查看",
     "productionLines": 6,
-    "prodText": "PRODUCTION ESTIMATE / 可落地核价 · HX-QUOTE-2.0 不只算纸价：一张能拿去问工厂的估算单。 主材、印刷、表面处理、模切、糊盒、首件打样全部拆开；按当前批量比较数码与胶印。费率透明可查，不是供应商正式报价。 本批综合估算 ¥1240.56 300 只 · 单只约 ¥4.13 推荐 数码印刷 用纸 29 张 一次性投入 ¥748.00 经常性成本约 ¥1.64/只 成本拆解 按本批 300 只估算 纸张主材 ¥71.165.7% 400 g/m² 牛皮卡纸 · 29 张 · 含 5% 损耗 印刷（推荐数码印刷） ¥319.6025.8% 四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比 表面处理（覆哑膜） ¥212.8017.2% 29 张 × ¥3.2/张 + 开机 ¥120 模切（2 副刀模） ¥372.0030% 刀模 ¥180/副 × 2 + 模切工价 ¥0.02/只/副 糊盒与外袖粘口 / 内托粘角 ¥145.0011.7% 2 道胶合工序 × ¥65 开机 + ¥0.025/只/工序 首件白样 / 打样确认 ¥120.009.7% 每单一次性；确认装配与色样后再批量 印刷路线比选 四色印刷（CMYK） × 1 面 数码印刷 本批推荐 ¥319.60 开机 ¥18 · 按张计费，无印版 胶印 备选 ¥578.56 制版+校准 ¥140/色/面 · 走量更省 本批推荐 数码印刷：印刷费 ¥319.60，比另一条路线少 ¥258.96。适合继续走量的平衡点：按当前纸张利用率折算，约 575 只以上胶印更省；实际以印厂阶梯价为准。 一次性投入（本批） ¥748.00 刀模、开机校准、首件打样等；换款会重新发生 经常性成本（本批） ¥492.56 约 ¥1.64/只；随数量和工艺线性变化 查看透明核价假设（示例工厂费率，非正式报价）",
+    "prodText": "核价估算 · HX-QUOTE-2.0 完整核价估算 主材、印刷、表面、模切、糊盒、打样逐项列出。按当前批量比较数码与胶印；费率为示例，不是供应商报价。 本批综合估算 ¥1240.56 300 只 · 单只约 ¥4.13 推荐 数码印刷 用纸 29 张 一次性投入 ¥748.00 经常性成本约 ¥1.64/只 成本拆解 按本批 300 只估算 纸张主材 ¥71.165.7% 400 g/m² 牛皮卡纸 · 29 张 · 含 5% 损耗 印刷（推荐数码印刷） ¥319.6025.8% 四色印刷（CMYK） × 1 面 · 推荐路线；另一路线见对比 表面处理（覆哑膜） ¥212.8017.2% 29 张 × ¥3.2/张 + 开机 ¥120 模切（2 副刀模） ¥372.0030% 刀模 ¥180/副 × 2 + 模切工价 ¥0.02/只/副 糊盒与外袖粘口 / 内托粘角 ¥145.0011.7% 2 道胶合工序 × ¥65 开机 + ¥0.025/只/工序 首件白样 / 打样确认 ¥120.009.7% 每单一次性；确认装配与色样后再批量 印刷路线比选 四色印刷（CMYK） × 1 面 数码印刷 本批推荐 ¥319.60 开机 ¥18 · 按张计费，无印版 胶印 备选 ¥578.56 制版+校准 ¥140/色/面 · 走量更省 本批推荐 数码印刷：印刷费 ¥319.60，比另一条路线少 ¥258.96。适合继续走量的平衡点：按当前纸张利用率折算，约 575 只以上胶印更省；实际以印厂阶梯价为准。 一次性投入（本批） ¥748.00 刀模、开机校准、首件打样等；换款会重新发生 经常性成本（本批） ¥492.56 约 ¥1.64/只；随数量和工艺线性变化 查看透明核价假设（示例工厂费率，非正式报价）",
     "three": "ready",
     "threeStyle": "DRW",
     "overflow": 0
@@ -197,12 +197,12 @@
   "runtimeErrors": [],
   "http": {
     "status": 200,
-    "version": "v11",
+    "version": "v12",
     "cache": "MISS",
     "server": "cloudflare",
     "hsts": "max-age=63072000"
   },
-  "finishedAt": "2026-12-19T09:46:30.096Z",
+  "finishedAt": "2026-12-19T09:59:02.950Z",
   "result": "PASS",
   "totalChecks": 16
 }

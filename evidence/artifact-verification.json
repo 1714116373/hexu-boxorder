@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-12-19T09:45:46.731870+00:00",
+  "verifiedAt": "2026-12-19T09:58:19.806983+00:00",
   "checks": [
     {
       "name": "RTE 反插盒 DXF：ezdxf 独立解析 AC1009/R12，图层/颜色/度量全吻合",
@@ -24,7 +24,7 @@
     {
       "name": "RTE 反插盒 JSON：v2 快照含盒型/核价/外观；5 条轨迹、SHA-256 独立重算吻合",
       "status": "pass",
-      "detail": "HX-20261219-174459-C3A1 · b34e323bad0a8813fe8f…"
+      "detail": "HX-20261219-175653-E379 · b34e323bad0a8813fe8f…"
     },
     {
       "name": "RTE 反插盒 JSON 抗篡改：改 1 mm 内尺寸或改 ¥1 综合成本，都会立即验签失败",
@@ -39,7 +39,7 @@
     {
       "name": "RTE 反插盒 PDF：A4/3 页真实工程规格书，含 CMF 图、核价单、全部 11 条校验与指纹",
       "status": "pass",
-      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1639672 bytes)"
+      "detail": "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf (1640937 bytes)"
     },
     {
       "name": "抽屉礼盒 DXF：ezdxf 独立解析 AC1009/R12，图层/颜色/度量全吻合",
@@ -64,7 +64,7 @@
     {
       "name": "抽屉礼盒 JSON：v2 快照含盒型/核价/外观；5 条轨迹、SHA-256 独立重算吻合",
       "status": "pass",
-      "detail": "HX-20261219-174531-74E0 · 6c124980f8201013ddd9…"
+      "detail": "HX-20261219-175725-2816 · 6c124980f8201013ddd9…"
     },
     {
       "name": "抽屉礼盒 JSON 抗篡改：改 1 mm 内尺寸或改 ¥1 综合成本，都会立即验签失败",
@@ -79,12 +79,12 @@
     {
       "name": "抽屉礼盒 PDF：A4/3 页真实工程规格书，含 CMF 图、核价单、全部 11 条校验与指纹",
       "status": "pass",
-      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf (1623003 bytes)"
+      "detail": "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf (1622193 bytes)"
     },
     {
       "name": "警示确认流程 JSON：赵淞/工程复核人、R04、review、v2 核价快照与有效指纹",
       "status": "pass",
-      "detail": "HX-20261219-174512-66CF"
+      "detail": "HX-20261219-175707-1C3A"
     },
     {
       "name": "跨链路：RTE 单件 13 部件 / 抽屉双件 14 部件同源不同几何，核价与指纹各自独立",
@@ -94,12 +94,12 @@
   ],
   "flows": {
     "rte": {
-      "recordId": "HX-20261219-174459-C3A1",
+      "recordId": "HX-20261219-175653-E379",
       "styleId": "rte",
       "styleName": "反插管式折叠盒",
       "materialId": "400",
       "designSha256": "b34e323bad0a8813fe8f404b5118cbfc5bae8651f3a47bc82cba7479958a1bb8",
-      "appVersion": "2.2.4",
+      "appVersion": "2.3.0",
       "engineVersion": "2.0.0",
       "rulesetVersion": "HX-RULES-2.0",
       "quoteVersion": "HX-QUOTE-2.0",
@@ -109,17 +109,17 @@
         "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm.svg": "cf8c1ee84904666d99237c77ff03b15d17920e53e3d9afb7434a09419b477179",
         "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_BOM.csv": "1f24e3517e93bb57936a7be9d5e455d5314c3c69dbb1b1c7e6f3a90c5f7580d1",
         "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_印刷外观稿.svg": "7cc4c79236fef7b19c66b0ba28a12014365ceb112f7d72780adee875674dfae9",
-        "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip": "302dd4e05c552739d5132c8c784914b7eeb6718078e97944d0a0d84734b55dd7",
-        "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf": "033d022748f2a55a3335eab0f3ce8339479525095294546b9a28051eb53e3ba6"
+        "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_工程包.zip": "eb3cba1e00a9e7ab693a703f466fb6c1a2900aa586f1d5fd354aa331d122c425",
+        "HEXU_RTE_雪松香薰蜡烛_strong_285.5x222mm_规格书.pdf": "654f47613d85aa7ef0286c5827832caac46588638eaccac3421548aaa6df59f9"
       }
     },
     "drawer": {
-      "recordId": "HX-20261219-174531-74E0",
+      "recordId": "HX-20261219-175725-2816",
       "styleId": "drawer",
       "styleName": "折叠抽屉礼盒",
       "materialId": "kraft-400",
       "designSha256": "6c124980f8201013ddd9a22276c9dee844e7d5919c49e733f895f876904fbf08",
-      "appVersion": "2.2.4",
+      "appVersion": "2.3.0",
       "engineVersion": "2.0.0",
       "rulesetVersion": "HX-RULES-2.0",
       "quoteVersion": "HX-QUOTE-2.0",
@@ -129,14 +129,14 @@
         "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm.svg": "a6ff9096a36df2160810745eabdf1e149823c537e207274f5a54962a86440a99",
         "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_BOM.csv": "1b508e21761623ce7e5ecc541e505efb90d39efecae6c5b51df3e6b218175465",
         "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_印刷外观稿.svg": "855d3fc1dc047f7ca8204475a1b36a44020b565dc969e45dda33f0026a891339",
-        "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip": "a01ce4ae105c68b1ac30285d1f0d5fa05ae28a5661d21bbda92dee3ae31fa378",
-        "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf": "771cf218fbb078d2c71bb19c4e273b89ccb2a08653a276bfc0f2899089424ba9"
+        "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_工程包.zip": "edd5b90702a27f766777047a077ce301ca4b598426dd525df07aba79d12500b7",
+        "HEXU_DRW_雪松香薰蜡烛_strong_620.92x226.04mm_规格书.pdf": "38c707b1ba944e419b22aa4115429c9136dceee41352ae2c702721d6ca4de695"
       }
     }
   },
-  "recordId": "HX-20261219-174459-C3A1",
+  "recordId": "HX-20261219-175653-E379",
   "designSha256": "b34e323bad0a8813fe8f404b5118cbfc5bae8651f3a47bc82cba7479958a1bb8",
-  "warningRecordId": "HX-20261219-174512-66CF",
+  "warningRecordId": "HX-20261219-175707-1C3A",
   "result": "PASS",
   "totalChecks": 18
 }
