@@ -1,5 +1,5 @@
 {
-    "verifiedAt":  "2026-12-18T11:03:52.0548416Z",
+    "verifiedAt":  "2026-12-19T05:50:54.5792817Z",
     "provider":  "GitHub",
     "repository":  "1714116373/hexu-boxorder",
     "url":  "https://github.com/1714116373/hexu-boxorder",
@@ -8,6 +8,27 @@
     "defaultBranch":  "main",
     "accountLogin":  "1714116373",
     "commits":  [
+                    {
+                        "sha":  "5b11e03ce7eb1b0afab38f49de9b08758d20c1b5",
+                        "short":  "5b11e03ce7",
+                        "message":  "chore: 发布 v2 公网版本并归档两盒型真实验收证据",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-19T05:50:30Z"
+                    },
+                    {
+                        "sha":  "c83224026a88be229ae785ae35261f9be26486c1",
+                        "short":  "c83224026a",
+                        "message":  "feat: 升级盒序 v2——多盒型、完整核价、交互 3D 与 CMF 印刷稿",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-19T05:50:30Z"
+                    },
+                    {
+                        "sha":  "f6262016f1912eee444ef5f1535ae76b04e5d31d",
+                        "short":  "f6262016f1",
+                        "message":  "docs: 记录 GitHub 远端仓库与提交验收",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-18T11:03:56Z"
+                    },
                     {
                         "sha":  "a7e9c46998e3fd5dbb93cfd2f471345fe64d9403",
                         "short":  "a7e9c46998",
@@ -58,7 +79,7 @@
                         "date":  "2026-12-18T10:39:23Z"
                     }
                 ],
-    "commitCount":  7,
+    "commitCount":  10,
     "rootEntries":  [
                         ".gitignore",
                         "CHANGELOG.md",
@@ -73,6 +94,5 @@
                         "site",
                         "tests"
                     ],
-    "readmeHasGitHubLink":  true,
-    "note":  "Verified through GitHub REST API after pushing from the local repository. Token is stored only outside the repository."
+    "note":  "v2 verified through GitHub REST API after pushing local feature+release commits. Final evidence-bookkeeping commit follows separately. Token stays outside repo."
 }
