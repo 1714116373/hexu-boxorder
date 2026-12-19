@@ -1,5 +1,5 @@
 {
-    "verifiedAt":  "2026-12-19T05:50:54.5792817Z",
+    "verifiedAt":  "2026-12-19T07:32:34.7192071Z",
     "provider":  "GitHub",
     "repository":  "1714116373/hexu-boxorder",
     "url":  "https://github.com/1714116373/hexu-boxorder",
@@ -8,6 +8,27 @@
     "defaultBranch":  "main",
     "accountLogin":  "1714116373",
     "commits":  [
+                    {
+                        "sha":  "503898ae98b4151061bd9d54d62ecaa77f689ab4",
+                        "short":  "503898ae98",
+                        "message":  "chore: 发布 v2.1 打开即用版本并归档体验验收",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-19T07:32:21Z"
+                    },
+                    {
+                        "sha":  "2e7afb679014832694c631a9804c51ee56a08ea3",
+                        "short":  "2e7afb6790",
+                        "message":  "feat: 盒序 v2.1「打开即用」体验重构——首屏3D开合、语音、滑块、帮助分离",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-19T07:29:32Z"
+                    },
+                    {
+                        "sha":  "36d6f2342700d0fadd1f50c51c85516df9c9d821",
+                        "short":  "36d6f23427",
+                        "message":  "docs: 记录 v2 GitHub 远端推送验收",
+                        "author":  "桂盛馨、赵淞",
+                        "date":  "2026-12-19T05:51:03Z"
+                    },
                     {
                         "sha":  "5b11e03ce7eb1b0afab38f49de9b08758d20c1b5",
                         "short":  "5b11e03ce7",
@@ -79,7 +100,7 @@
                         "date":  "2026-12-18T10:39:23Z"
                     }
                 ],
-    "commitCount":  10,
+    "commitCount":  13,
     "rootEntries":  [
                         ".gitignore",
                         "CHANGELOG.md",
@@ -94,5 +115,19 @@
                         "site",
                         "tests"
                     ],
-    "note":  "v2 verified through GitHub REST API after pushing local feature+release commits. Final evidence-bookkeeping commit follows separately. Token stays outside repo."
+    "jsModules":  [
+                      "agents.js",
+                      "app.js",
+                      "artwork.js",
+                      "box3d.js",
+                      "brief.js",
+                      "costing.js",
+                      "drawer.js",
+                      "engine.js",
+                      "exporters.js",
+                      "help.js",
+                      "rules.js",
+                      "zip.js"
+                  ],
+    "note":  "v2.1 verified through GitHub REST API after pushing local feature+release trees. GitHub-recreated commit SHAs differ because API author timestamps differ; trees and contents match local commits. Final evidence-bookkeeping commit follows separately. Token stays outside repo."
 }
