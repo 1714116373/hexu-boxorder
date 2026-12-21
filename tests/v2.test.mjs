@@ -34,12 +34,12 @@ function evaluated(overrides = {}) {
   return { input, ...result };
 }
 
-test("v2 设计元素：新增盒型/纸种/印刷/表面/CMF 默认值与受控选项", () => {
-  assert.deepEqual(Object.keys(STRUCTURE_LIBRARY), ["rte", "drawer"]);
+test("v3.1 设计元素：八盒型、八种纸张、四档色数与十二套 CMF 的受控选项", () => {
+  assert.deepEqual(Object.keys(STRUCTURE_LIBRARY), ["rte", "drawer", "lift", "gate", "gable", "round", "hex", "oct"]);
   assert.equal(STRUCTURE_LIBRARY.drawer.componentHint === undefined, true);
   assert.equal(PRINT_COLOR_OPTIONS.length, 4);
   assert.deepEqual(SURFACE_OPTIONS.map((x) => x.id), ["none", "varnish", "matte"]);
-  assert.equal(Object.keys(ARTWORK_THEMES).length, 4);
+  assert.equal(Object.keys(ARTWORK_THEMES).length, 12);
   const defaults = normalizeInput({ ...candle, styleId: undefined, stockTone: undefined, printColors: undefined, printSides: undefined, surfaceFinish: undefined, artworkTheme: undefined });
   assert.equal(defaults.styleId, DEFAULT_DESIGN_OPTIONS.styleId);
   assert.equal(defaults.stockTone, "white");
@@ -236,7 +236,7 @@ test("v2 签核快照封存盒型/成本/外观；篡改核价字段会立即验
   const run = await runPipeline({ form: { ...candle, styleId: "drawer", artworkTheme: "qingci" } });
   const c = run.candidates.find((x) => x.recommended);
   const record = await sealApproval({ run, candidateId: c.id, approver: "桂盛馨", role: "设计主理人", acknowledgedWarnings: true });
-  assert.equal(record.app.version, "2.3.0");
+  assert.equal(record.app.version, "3.1.0");
   assert.equal(record.designSnapshot.candidate.styleId, "drawer");
   assert.equal(record.designSnapshot.cost.production.version, QUOTE_VERSION);
   assert.equal(record.designSnapshot.cost.production.totalCny, c.production.totalCny);

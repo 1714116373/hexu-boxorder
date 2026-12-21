@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EXAMPLES, parseBrief } from "../site/assets/js/brief.js";
 
-test("七张示例简报均可解析出完整字段；带工艺描述的案例连盒型/纸张/印刷/表面/CMF 一起识别", () => {
-  assert.equal(EXAMPLES.length, 7);
+test("十三张示例简报均可解析；带盒型与工艺描述的案例连纸张、印刷、表面、CMF 一起识别", () => {
+  assert.equal(EXAMPLES.length, 13);
   const designKeys = ["styleId", "stockTone", "printColors", "printSides", "surfaceFinish", "artworkTheme"];
   for (const [index, example] of EXAMPLES.entries()) {
     const parsed = parseBrief(example.brief);

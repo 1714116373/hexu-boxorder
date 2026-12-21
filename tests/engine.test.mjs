@@ -91,7 +91,7 @@ test("工具函数：面积/方向不变量", () => {
   assert.equal(signedArea(ensureCCW(square)), 4);
 });
 
-test("七张示例简报的三档候选均生成自检通过的几何（RTE 13 部件 / 抽屉 14 部件）", () => {
+test("十三张示例简报的三档候选均生成自检通过的几何", () => {
   for (const ex of EXAMPLES) {
     const input = normalizeInput(ex.fields);
     const { candidates } = evaluateAll(input);
@@ -100,7 +100,8 @@ test("七张示例简报的三档候选均生成自检通过的几何（RTE 13 �
       assert.equal(candidate.geometry.selfCheck.ok, true, `${ex.id}/${candidate.tierId}`);
       assert.ok(candidate.geometry.metrics.cutLengthMm > 0);
       assert.ok(candidate.geometry.metrics.blankAreaM2 > 0);
-      assert.equal(candidate.geometry.metrics.partCount, ex.fields.styleId === "drawer" ? 14 : 13);
+      assert.equal(candidate.geometry.metrics.partCount, candidate.geometry.parts.length);
+      assert.equal(candidate.geometry.selfCheck.issues.length, 0);
     }
   }
 });

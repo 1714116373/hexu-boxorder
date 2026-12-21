@@ -1,7 +1,9 @@
 import {makeContents} from "./contents.js";
+import {stockInsideTone} from "./artwork.js";
 import * as T from "../vendor/three.module.js";
 import {printMaterials} from "./print3d.js";
 import {viewDir,canvasSize,aim,fitDistance} from "./framing.js";
+import {createRadial3D} from "./radial3d.js";
 
 const rad=Math.PI/180;
 function smooth(x,a=0,b=1){const v=Math.max(0,Math.min(1,(x-a)/(b-a)));return v*v*(3-2*v)}
@@ -53,7 +55,9 @@ export function giftRig(g){
  return {group,origin,offset:new T.Vector3(),parts,apply};
 }
 export function createGift3D(container,candidate,input,mode){
- const g=candidate.geometry,rig=giftRig(g),scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.01,100);
+ const g=candidate.geometry;
+ if(g.round)return createRadial3D(container,candidate,input,mode);
+ const rig=giftRig(g),scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.01,100);
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
  const canvas=renderer.domElement,root=new T.Group(),fold=mode==="fold",live=mode==="live";
  const listeners=new AbortController(),on=(el,ev,fn)=>el.addEventListener(ev,fn,{signal:listeners.signal});
@@ -72,7 +76,7 @@ export function createGift3D(container,candidate,input,mode){
    geo.setAttribute("position",new T.Float32BufferAttribute(vs.flatMap(([u,v])=>[u-p.x,v-p.y,0]),3));
    geo.setAttribute("uv",new T.Float32BufferAttribute(vs.flatMap(([u,v])=>[(u-x)/w,(v-y)/h]),2));
    geo.setIndex(triangles(p).flat());geo.computeVertexNormals();
-   const front=print.face(p.id),inside=print.blank(input.stockTone==="kraft"?"#c9a478":"#f0e6d2");
+    const front=print.face(p.id),inside=print.blank(stockInsideTone(input.stockTone));
    inside.side=T.BackSide;
    p.node.add(new T.Mesh(geo,front),new T.Mesh(geo,inside));
    p.node.add(new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:0x583e2c,transparent:true,opacity:.33})));

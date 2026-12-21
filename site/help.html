@@ -60,7 +60,7 @@
           <article class="help-card">
             <span class="help-num">02</span>
             <h3>看刀模和 3D 一起变</h3>
-            <p>右侧展开刀模与 3D 草模共用同一份实时参数：拖 L / W / H / 重量滑块，或点「白卡 / 牛皮卡」，2D 与 3D 同步更新。数字框仍可精确输入；盒型、印刷与 CMF 在下方「精修参数」。</p>
+ <p>工作台的 3D 成品、展开图、印刷稿与报价都共用同一份实时参数：拖 L / W / H / 重量，切盒型、纸张或外观主题，结果同步更新。圆筒/六角/八角会以 L=W 作为正多边形直径起点，之后仍可手动改成椭圆或非等边。</p>
           </article>
           <article class="help-card">
             <span class="help-num">03</span>
@@ -119,9 +119,11 @@
           <article class="help-card">
             <h3>结构与材料</h3>
             <ul class="help-list">
-              <li><strong>RTE 反插盒</strong>：13 部件 / 36 切割 / 12 压痕；三档白卡或牛皮卡，同卡尺不同余量重新推导。</li>
+              <li><strong>八种盒型</strong>：反插盒、抽屉礼盒、天地盖、双开门、屋顶手提盒、圆筒礼盒、六角礼盒、八角礼盒。RTE 为 13 部件/12 压痕；圆筒为 20 边 × 罐身与罐盖；六角、八角分别为 6/8 边的两件套盖。</li>
+              <li><strong>径向盒型边界</strong>：圆筒以 20 边折面近似，不是解析圆；罐身、罐盖各为多边形底 + 侧瓣的真实可量展开，套合总间隙 1.2 mm。未建粘合接缝、回弹与自动糊盒运动学，量产前须做白样。</li>
               <li><strong>抽屉礼盒 DRW</strong>：外袖 5 部件 + 内托 9 部件（含四角粘舌）；14 部件 / 32 切割 / 12 压痕。外袖沿成品深度 W 两端开口；滑动总间隙 0.8–1.8 mm、竖向 0.8 mm、轴向留量 0.5×滑配间隙。</li>
-              <li><strong>材质</strong>：白卡/牛皮卡 × 300/350/400 g/m²；卡尺 0.38/0.44/0.50 mm 与 0.40/0.46/0.52 mm。承载上限是经验阈值（如白卡 300/600/1000 g），须实测。</li>
+              <li><strong>材质</strong>：白卡、牛皮卡、墨黑卡、珠光白卡、雾蓝卡、陶粉卡、苔绿卡、砂金卡 × 300/350/400 g/m²。每种纸有独立卡尺、参考价、承载与纸色；数值为课程示例，采购须按供应商实测。</li>
+              <li><strong>CMF 外观</strong>：十二套主题各有独立色板与图案——松烟朱砂、青瓷鎏金、麦穗本味、月白夜航、雨竹碧影、绯桃云锦、晴日金橘、深蓝星图、柠檬苏打、陶彩水磨、红白格调、无花果夜；不印刷时展示所选纸张本色。</li>
               <li><strong>校验</strong>：11 条（R01–R10+G00）分别针对 RTE 或 DRW 的适用尺寸、纸幅、克重、防护、余量、插舌/滑配、粘口/粘舌等给出 pass/warn/veto。</li>
             </ul>
           </article>
@@ -146,7 +148,7 @@
             <tbody>
               <tr><td>DXF R12</td><td>CUT 红 / CREASE 蓝分层；RTE 48、抽屉 44 个 LINE</td><td>打样讨论级结构展开，不是最终生产刀版；需工厂复核刀缝、纹向与纸厚。</td></tr>
               <tr><td>SVG 刀模</td><td>1:1 毫米矢量；部件标签、切割/压痕/粘口图层</td><td>可在矢量软件里继续标注；图纸坐标与 JSON 快照 metrics 对得上。</td></tr>
-              <tr><td>印刷外观稿.svg</td><td>四主题或素盒的 RGB 外观概念；artwork / dieline-overlay 两层</td><td>非 CMYK 分色、专色、出血/RIP 文件；印前必须确认色样、出血与叠印。</td></tr>
+              <tr><td>印刷外观稿.svg</td><td>十二主题或素盒的 RGB 外观概念；artwork / dieline-overlay 两层</td><td>非 CMYK 分色、专色、出血/RIP 文件；印前必须确认色样、出血与叠印。</td></tr>
               <tr><td>BOM / 核价 CSV</td><td>主材 BOM + 六项核价 + 数码/胶印比选 + 费率声明</td><td>UTF-8 BOM，可用 Excel 打开；是预算量级，不是供应商报价。</td></tr>
               <tr><td>规格书 PDF</td><td>A4 三页：刀模、CMF 图、11 条校验、完整核价表、签核指纹</td><td>由浏览器打印/存 PDF；保留背景图形。最终工程确认仍需人工。</td></tr>
               <tr><td>设计记录 JSON + ZIP</td><td>完整快照、工具轨迹、核价、外观、签核、SHA-256；ZIP 含全部 + README</td><td>改 1 mm 或 ¥1 核价即指纹失效；签核与记录只存本机 localStorage。</td></tr>
@@ -171,7 +173,7 @@
       </section>
 
       <div class="help-footer">
-        <p>盒序 HÉXÙ v2.3.0 · 《智能设计理论与应用》期末大作业 · 24121006 桂盛馨 / 24120985 赵淞</p>
+        <p>盒序 HÉXÙ v3.1.0 · 《智能设计理论与应用》期末大作业 · 24121006 桂盛馨 / 24120985 赵淞</p>
         <p style="margin-top:7px"><a href="./index.html#studio">返回工作台</a> · <a href="https://github.com/1714116373/hexu-boxorder" target="_blank" rel="noreferrer">GitHub 源码与证据</a></p>
       </div>
     </main>

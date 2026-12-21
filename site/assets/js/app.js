@@ -928,6 +928,7 @@ function previewCaptionMarkup() {
   if (state.previewMode === "fold") {
     const style = state.run?.candidates.find((c) => c.id === state.selectedId)?.geometry.style || state.run?.candidates?.[0]?.geometry.style;
     if(["LID","GAT","GBL"].includes(style))return '<span class="caption-note">沿压痕组装 · 可拖动进度条</span>';
+    if(["RND","HEX","OCT"].includes(style))return '<span class="caption-note">罐盖从上方落下并套合 · 可拖动进度条</span>';
     return style === "DRW"
       ? `<span class="legend-item"><i class="legend-dot three"></i>双件套合演示</span><span class="legend-item">外袖 + 内托 · 可暂停/拖进度</span><span class="legend-item">自动只播一次</span><span class="caption-note">抽屉礼盒演示内托推入外袖的装配关系；不是折盒机运动学。</span>`
       : `<span class="legend-item"><i class="legend-dot three"></i>从平面到 3D · 13部件</span><span class="legend-item">四壁+粘口 / 4片防尘翼 / 上下盖 / 上下插舌</span><span class="legend-item">可暂停/拖进度</span><span class="caption-note">四壁与粘口折成盒管 → 底防尘翼内折、底插舌相对底盖预折 → 底盖带着插舌合拢 → 顶防尘翼内折、顶插舌相对上盖预折 → 上盖带着插舌合拢 → 盒子落桌成型。插舌先折、盖板后合，按真实刀模部件铰接；非完整糊盒机运动学。</span>`;
@@ -2053,7 +2054,10 @@ function styleTiles(id){
  drawer:"M4 12 19 5 37 11 21 19Z M4 12V24L21 31V19 M37 11V20 M21 19 29 23 44 15 37 12 M29 23V34L44 26V15 M21 31 29 34 M34 26 39 23",
  lift:"M6 10 22 3 42 10 26 17Z M6 10V15L26 22 42 15V10 M26 17V22 M8 21 25 27 40 21V30L25 37 8 30Z M25 27V37",
  gate:"M10 18 25 11 39 17 24 25Z M10 18V29L24 36 39 28V17 M24 25V36 M10 18 5 9 20 2 25 11 M24 25 30 13 45 5 39 17",
- gable:"M7 17 17 9 35 4 42 14V30L24 36 7 30Z M7 17 24 23 42 14 M24 23 35 9 17 14 7 17 M17 14V9 M35 4V9 M24 23V36 M22 10 30 8"
+ gable:"M7 17 17 9 35 4 42 14V30L24 36 7 30Z M7 17 24 23 42 14 M24 23 35 9 17 14 7 17 M17 14V9 M35 4V9 M24 23V36 M22 10 30 8",
+ round:"M24 7C33 7 41 12 41 19C41 26 33 32 24 32C15 32 7 26 7 19C7 12 15 7 24 7Z M7 19H41 M24 7V32 M13 12C16 17 32 17 35 12",
+ hex:"M24 5 39 13V27L24 35 9 27V13Z M9 13 24 20 39 13 M24 20V35 M17 11 24 16 31 11",
+ oct:"M17 6H31L41 16V26L31 34H17L7 26V16Z M7 16 17 20 24 15 31 20 41 16 M17 20V34 M31 20V34"
  };
  return `<div class="shape-picker" role="group" aria-label="选择盒型">${Object.values(STRUCTURE_LIBRARY).map(s=>`<button type="button" title="${s.tagline}" data-shape="${s.id}" aria-label="${s.shortName}" aria-pressed="${id===s.id}"><svg aria-hidden="true" viewBox="0 0 48 40"><path d="${paths[s.id]}"/></svg>${({gate:"双开门",gable:"手提盒",drawer:"抽屉盒"})[s.id]||s.shortName}</button>`).join("")}</div>`;
 }
@@ -2165,6 +2169,7 @@ async function switchPreview(button){
  const mode=reverse?next:previous, sheet=reverse?previous:next;
  $$("[data-xmode]").forEach(t=>t.setAttribute("aria-pressed",t===button));
  studioMode=next;
+ if(liveRun&&currentPlan().geometry.round){drawDesk();return}
  if(!liveRun||!previous||flat(previous)===flat(next)||matchMedia("(prefers-reduced-motion: reduce)").matches){
    drawDesk();return;
  }
@@ -2208,6 +2213,10 @@ function bindDesk(){
  if(b.dataset.tier){chosenTier=b.dataset.tier;drawDesk()}
  if(b.dataset.shape){
    state.form.styleId=b.dataset.shape;state.lastEdited="form";state.runDirty=true;
+   if(["round","hex","oct"].includes(b.dataset.shape)&&Number(state.form.L)!==Number(state.form.W)){
+     state.form.W=state.form.L;
+     $$('#app-view [data-field="W"], #app-view [data-range-for="W"]').forEach(el=>{el.value=state.form.W});
+   }
    $("#samples").value="";$("#shapeHint").textContent=STRUCTURE_LIBRARY[b.dataset.shape].tagline;
    $$("[data-shape]").forEach(t=>t.setAttribute("aria-pressed",t===b));refreshDesk();
  }

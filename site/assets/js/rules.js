@@ -93,14 +93,44 @@ export const KRAFT_MATERIALS = Object.freeze({
   },
 });
 
+/** v3 扩展材质：每种纸都有自己的卡尺、参考价、承载与色彩。数值仍是公开的课程示例假设。 */
+function stockFamily(stock, tone, priceBase, caliperBase, maxBase) {
+  return Object.freeze(Object.fromEntries([
+    ["300", { gsm: 300, pricePerKg: priceBase, caliperMm: caliperBase, maxLoadG: maxBase }],
+    ["350", { gsm: 350, pricePerKg: r2(priceBase + 0.38), caliperMm: r2(caliperBase + 0.06), maxLoadG: Math.round(maxBase * 2.05) }],
+    ["400", { gsm: 400, pricePerKg: r2(priceBase + 0.82), caliperMm: r2(caliperBase + 0.12), maxLoadG: Math.round(maxBase * 3.2) }],
+  ].map(([key, m]) => [key, Object.freeze({
+    id: `${stock}-${key}`, gsm: m.gsm, name: `${m.gsm} g/m² ${tone.name}`, shortName: `${m.gsm}g ${tone.shortName}`,
+    caliperMm: m.caliperMm, pricePerKg: m.pricePerKg, maxLoadG: m.maxLoadG, stock, tone: tone.tone,
+  })])));
+}
+export const BLACK_MATERIALS = stockFamily("black", { name: "墨黑卡纸", shortName: "墨黑卡", tone: "#272a2d" }, 7.8, 0.41, 280);
+export const PEARL_MATERIALS = stockFamily("pearl", { name: "珠光白卡纸", shortName: "珠光卡", tone: "#ebe6d9" }, 7.2, 0.42, 310);
+export const MIST_MATERIALS = stockFamily("mist", { name: "雾蓝卡纸", shortName: "雾蓝卡", tone: "#a9c4c9" }, 6.5, 0.4, 300);
+export const CLAY_MATERIALS = stockFamily("clay", { name: "陶粉卡纸", shortName: "陶粉卡", tone: "#d7a79a" }, 6.8, 0.41, 300);
+export const MOSS_MATERIALS = stockFamily("moss", { name: "苔绿卡纸", shortName: "苔绿卡", tone: "#a8b696" }, 6.6, 0.4, 300);
+export const SAND_MATERIALS = stockFamily("sand", { name: "砂金卡纸", shortName: "砂金卡", tone: "#d2bb8d" }, 7.0, 0.41, 310);
+
 export const MATERIAL_LIBRARY = Object.freeze({
   ...MATERIALS,
   "kraft-300": KRAFT_MATERIALS["300"],
   "kraft-350": KRAFT_MATERIALS["350"],
   "kraft-400": KRAFT_MATERIALS["400"],
+  ...Object.values(BLACK_MATERIALS).reduce((o, m) => ({ ...o, [m.id]: m }), {}),
+  ...Object.values(PEARL_MATERIALS).reduce((o, m) => ({ ...o, [m.id]: m }), {}),
+  ...Object.values(MIST_MATERIALS).reduce((o, m) => ({ ...o, [m.id]: m }), {}),
+  ...Object.values(CLAY_MATERIALS).reduce((o, m) => ({ ...o, [m.id]: m }), {}),
+  ...Object.values(MOSS_MATERIALS).reduce((o, m) => ({ ...o, [m.id]: m }), {}),
+  ...Object.values(SAND_MATERIALS).reduce((o, m) => ({ ...o, [m.id]: m }), {}),
+});
+
+export const MATERIAL_FAMILIES = Object.freeze({
+  white: MATERIALS, kraft: KRAFT_MATERIALS, black: BLACK_MATERIALS, pearl: PEARL_MATERIALS,
+  mist: MIST_MATERIALS, clay: CLAY_MATERIALS, moss: MOSS_MATERIALS, sand: SAND_MATERIALS,
 });
 
 import {GIFTS,giftGeometry} from "./gift.js";
+import {RADIALS,radialGeometry} from "./radial.js";
 export const STRUCTURE_LIBRARY = Object.freeze({
   rte: {
     id: "rte",
@@ -121,11 +151,18 @@ export const STRUCTURE_LIBRARY = Object.freeze({
     bestFor: "礼赠 / 套装 / 高客单产品",
   },
   ...GIFTS,
+  ...RADIALS,
 });
 
 export const STOCK_LIBRARY = Object.freeze({
   white: { id: "white", name: "白卡纸", shortName: "白卡", description: "白度高、印刷还原好；适合彩印与品牌主视觉。" },
   kraft: { id: "kraft", name: "牛皮卡纸", shortName: "牛皮卡", description: "天然纸色、质感温暖；适合手作、香氛与自然品牌。" },
+  black: { id: "black", name: "墨黑卡纸", shortName: "墨黑卡", description: "深色纸基、金色或浅色油墨醒目；适合夜礼与高对比品牌。" },
+  pearl: { id: "pearl", name: "珠光白卡纸", shortName: "珠光卡", description: "细腻珠光与柔和反射；适合婚礼、香氛与轻奢礼盒。" },
+  mist: { id: "mist", name: "雾蓝卡纸", shortName: "雾蓝卡", description: "低饱和蓝灰底色；适合洁净护理、数码与冷调茶礼。" },
+  clay: { id: "clay", name: "陶粉卡纸", shortName: "陶粉卡", description: "温暖陶土粉；适合护肤、手作与节庆彩盒。" },
+  moss: { id: "moss", name: "苔绿卡纸", shortName: "苔绿卡", description: "安静的自然绿；适合茶叶、植物香氛与户外品牌。" },
+  sand: { id: "sand", name: "砂金卡纸", shortName: "砂金卡", description: "带砂感的暖金纸色；适合茶点、珠宝与礼品包装。" },
 });
 
 export const PRINT_COLOR_OPTIONS = Object.freeze([
@@ -199,7 +236,7 @@ export function normalizeInput(raw = {}) {
   const toNumber = (value) => (String(value ?? "").trim() === "" ? Number.NaN : Number(value));
   const colors = Number(raw.printColors ?? DEFAULT_DESIGN_OPTIONS.printColors);
   const styleId = Object.prototype.hasOwnProperty.call(STRUCTURE_LIBRARY, raw.styleId) ? raw.styleId : DEFAULT_DESIGN_OPTIONS.styleId;
-  const stockTone = raw.stockTone === "kraft" ? "kraft" : "white";
+  const stockTone = Object.prototype.hasOwnProperty.call(STOCK_LIBRARY, raw.stockTone) ? raw.stockTone : "white";
   const surfaceFinish = SURFACE_OPTIONS.some((x) => x.id === raw.surfaceFinish) ? raw.surfaceFinish : DEFAULT_DESIGN_OPTIONS.surfaceFinish;
   return {
     brand: String(raw.brand ?? "").trim().slice(0, 24),
@@ -259,13 +296,13 @@ export function validateInput(input) {
  */
 export function generateCandidates(input) {
   return TIERS.map((tier) => {
-    const material = input.stockTone === "kraft" ? KRAFT_MATERIALS[tier.materialId] : MATERIALS[tier.materialId];
+    const material = (MATERIAL_FAMILIES[input.stockTone] || MATERIALS)[tier.materialId];
     const inside = {
       L: r2(input.L + tier.allowanceMm),
       W: r2(input.W + tier.allowanceMm),
       H: r2(input.H + tier.allowanceMm),
     };
-    const geometry = GIFTS[input.styleId] ? giftGeometry(input.styleId,inside,material.caliperMm) : input.styleId === "drawer"
+    const geometry = RADIALS[input.styleId] ? radialGeometry(input.styleId,inside,material.caliperMm) : GIFTS[input.styleId] ? giftGeometry(input.styleId,inside,material.caliperMm) : input.styleId === "drawer"
       ? buildDrawerGeometry({ inner: inside, caliper: material.caliperMm })
       : buildGeometry({ inner: inside, caliper: material.caliperMm });
     const structure = STRUCTURE_LIBRARY[input.styleId] || STRUCTURE_LIBRARY.rte;
@@ -517,7 +554,14 @@ export function validateCandidate(input, candidate, cost) {
     )
   );
 
-  if(g.gift){
+  if(g.round){
+    const sides=g.derived.sides;
+    const walls=g.parts.filter(p=>p.role==="wrap"||p.role==="wrapAlt");
+    checks.push(makeCheck("R06","径向套盖","warn",g.derived.note,"实物试装确认","罐盖套在罐身外侧；打样确认盖紧度、纸纹方向与回弹。"));
+    checks.push(makeCheck("R07","侧瓣折边",walls.length===sides*2?"pass":"veto",`${sides} 边 × 2 件 = ${walls.length} 片侧瓣`,"罐身、罐盖各有完整一圈侧瓣","每片侧瓣沿多边形底边折起；圆筒用20边折面近似。"));
+    checks.push(makeCheck("R08","盖身套合间隙",g.derived.gap>=0.8&&g.derived.gap<=1.8?"pass":"veto",`直径方向每侧约 ${r2(g.derived.gap/2)} mm（总间隙 ${g.derived.gap} mm）`,"套合间隙按纸厚重算","盖比罐身外廓放大，套合面/棱线随纸种卡尺重算。"));
+    checks.push(makeCheck("R09","折叠结构",g.creases.length===g.parts.length-g.metrics.componentCount?"pass":"veto",`${g.creases.length} 道压痕 / ${g.parts.length} 片`,"每片侧瓣对应一道压痕","多边形花瓣展开后分瓣折起，无额外粘舌；量产需评估接缝与设备。"));
+  } else if(g.gift){
     const lid=g.style==="LID",roof=g.style==="GBL";
     const tabs=g.parts.filter(p=>p.group==="glue");
     const free=r2(d.L-2*d.tab);

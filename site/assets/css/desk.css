@@ -106,7 +106,7 @@ body #studio.studio-section{padding:15px 1.4%;margin:0}#studio .section-inner{ma
 }
 @media(prefers-reduced-motion:reduce){.xtabs button{transition:none}}
 
-.shape-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0 6px}
+.shape-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0 6px}
 .desk .shape-picker button{display:grid;justify-items:center;gap:3px;padding:6px 0;font-size:11px;line-height:1.4;color:#496057;border:1px solid #dcdfd7;border-radius:9px;background:#fffcf6;min-width:0}
 .desk .shape-picker button:hover{border-color:#84aa92}
 .desk .shape-picker button[aria-pressed=true]{color:#194a38;background:#e3efe5;border-color:#2e604c;font-weight:700}

@@ -10,6 +10,7 @@ import { ENGINE_VERSION } from "./engine.js";
 import { parseBrief } from "./brief.js";
 import {
   RULESET_VERSION,
+  STOCK_LIBRARY,
   estimateCost,
   generateCandidates,
   markRecommendation,
@@ -19,7 +20,7 @@ import {
 } from "./rules.js";
 import { estimateProduction, QUOTE_VERSION } from "./costing.js";
 
-export const APP_VERSION = "2.3.0";
+export const APP_VERSION = "3.1.0";
 
 export const AGENTS = Object.freeze([
   {
@@ -167,7 +168,7 @@ export async function runPipeline({ text = "", form = {}, onEvent = () => {}, de
   const quoteRange = quoteUnits.length ? `综合约 ¥${Math.min(...quoteUnits).toFixed(2)}–${Math.max(...quoteUnits).toFixed(2)}/只` : "核价不可用";
   await finishStage(
     "cost",
-    `按 ${input.stockTone === "kraft" ? "牛皮卡" : "白卡"}与 ${input.printColors} 色/${input.printSides} 面/${input.surfaceFinish === "matte" ? "覆哑膜" : input.surfaceFinish === "varnish" ? "过哑油" : "无表面处理"}核价：${candidates.filter((c) => c.cost.feasible).length}/3 可排版；三档${quoteRange}（含主材、印工、表面、模切、糊盒、打样，推荐${quoteFeasible[0]?.production?.recommendedPrintLabel || "—"}）。`,
+    `按 ${STOCK_LIBRARY[input.stockTone]?.name || "白卡纸"}与 ${input.printColors} 色/${input.printSides} 面/${input.surfaceFinish === "matte" ? "覆哑膜" : input.surfaceFinish === "varnish" ? "过哑油" : "无表面处理"}核价：${candidates.filter((c) => c.cost.feasible).length}/3 可排版；三档${quoteRange}（含主材、印工、表面、模切、糊盒、打样，推荐${quoteFeasible[0]?.production?.recommendedPrintLabel || "—"}）。`,
     { plans: candidates.map((c) => ({ id: c.id, feasible: c.cost.feasible, plan: c.cost.plan, production: c.production })) }
   );
 

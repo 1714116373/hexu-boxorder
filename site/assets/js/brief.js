@@ -133,7 +133,7 @@ export const EXAMPLES = Object.freeze([
     "id": "gift-gate",
     "label": "双开门礼盒 · 月夜茶礼",
     "kicker": "双开门礼盒 / 月白夜航",
-    "brief": "为品牌「山见」设计一款「月夜茶礼」双开门礼盒。产品尺寸 112×82×48 mm，单件毛重 150 g，首批 300 盒，不易碎。白卡纸，四色印刷、单面印刷，覆哑膜，月白夜航主题。",
+    "brief": "为品牌「山见」设计一款「月夜茶礼」双开门礼盒。产品尺寸 112×82×48 mm，单件毛重 150 g，首批 300 盒，不易碎，无需内衬。白卡纸，四色印刷、单面印刷，覆哑膜，月白夜航主题。",
     "fields": {
       "brand": "山见",
       "productName": "月夜茶礼",
@@ -156,7 +156,7 @@ export const EXAMPLES = Object.freeze([
     "id": "gift-gable",
     "label": "屋顶手提盒 · 麦香曲奇",
     "kicker": "屋顶手提盒 / 麦穗本味",
-    "brief": "为品牌「山见」设计一款「麦香曲奇」屋顶手提盒。产品尺寸 96×56×68 mm，单件毛重 180 g，首批 300 盒，不易碎。白卡纸，四色印刷、单面印刷，覆哑膜，麦穗本味主题。",
+    "brief": "为品牌「山见」设计一款「麦香曲奇」屋顶手提盒。产品尺寸 96×56×68 mm，单件毛重 180 g，首批 300 盒，不易碎，无需内衬。白卡纸，四色印刷、单面印刷，覆哑膜，麦穗本味主题。",
     "fields": {
       "brand": "山见",
       "productName": "麦香曲奇",
@@ -174,6 +174,21 @@ export const EXAMPLES = Object.freeze([
       "surfaceFinish": "matte",
       "artworkTheme": "maisui"
     }
+  },
+  {
+    id: "round-candle", label: "栖木 · 圆罐香薰蜡烛", kicker: "圆筒礼盒 / 墨黑卡 / 雨竹碧影",
+    brief: "为品牌「栖木」设计一款「圆罐香薰蜡烛」圆筒礼盒。产品尺寸 78×78×58 mm，单件毛重 210 g，首批 300 盒；不易碎，无需内衬。墨黑卡纸，四色印刷、单面印刷，覆哑膜，雨竹碧影主题。",
+    fields: { brand: "栖木", productName: "圆罐香薰蜡烛", L: 78, W: 78, H: 58, weightG: 210, quantity: 300, fragile: false, hasLiner: false, styleId: "round", stockTone: "black", printColors: 4, printSides: 1, surfaceFinish: "matte", artworkTheme: "bamboo" },
+  },
+  {
+    id: "hex-tea", label: "野丛 · 六角茶罐", kicker: "六角礼盒 / 苔绿卡 / 雨竹碧影",
+    brief: "为品牌「野丛」设计一款「六角茶罐」六角礼盒。产品尺寸 86×86×92 mm，单件毛重 260 g，首批 200 盒；不易碎，无需内衬。苔绿卡纸，双色印刷、单面印刷，过哑油，雨竹碧影主题。",
+    fields: { brand: "野丛", productName: "六角茶罐", L: 86, W: 86, H: 92, weightG: 260, quantity: 200, fragile: false, hasLiner: false, styleId: "hex", stockTone: "moss", printColors: 2, printSides: 1, surfaceFinish: "varnish", artworkTheme: "bamboo" },
+  },
+  {
+    id: "oct-fig", label: "拾光 · 无花果礼盒", kicker: "八角礼盒 / 陶粉卡 / 无花果夜",
+    brief: "为品牌「拾光」设计一款「无花果香氛礼盒」八角礼盒。产品尺寸 104×104×46 mm，单件毛重 280 g，首批 180 盒；不易碎，无需内衬。陶粉卡纸，四色印刷、单面印刷，覆哑膜，无花果夜主题。",
+    fields: { brand: "拾光", productName: "无花果香氛礼盒", L: 104, W: 104, H: 46, weightG: 280, quantity: 180, fragile: false, hasLiner: false, styleId: "oct", stockTone: "clay", printColors: 4, printSides: 1, surfaceFinish: "matte", artworkTheme: "fig" },
   }
 ]);
 
@@ -282,12 +297,21 @@ export function parseBrief(rawText) {
   if (/天地盖|上下盖/.test(text)) put("styleId","盒型模板","lift","天地盖礼盒");
   else if (/双开门|双扉|对开盒/.test(text)) put("styleId","盒型模板","gate","双开门礼盒");
   else if (/屋顶|手提盒|手提礼盒/.test(text)) put("styleId","盒型模板","gable","屋顶手提盒");
+  else if (/圆筒(?:礼盒)?|圆形(?:礼盒|套盖)|圆罐|圆盒/.test(text)) put("styleId","盒型模板","round","圆筒礼盒");
+  else if (/六角(?:礼盒|罐|盒)?/.test(text)) put("styleId","盒型模板","hex","六角礼盒");
+  else if (/八角(?:礼盒|罐|盒)?/.test(text)) put("styleId","盒型模板","oct","八角礼盒");
   else if (/抽屉(礼盒|盒)?|抽拉(礼盒|盒)/.test(text)) {
     put("styleId", "盒型模板", "drawer", "折叠抽屉礼盒 DRW");
   } else if (/反插(盒|管式)?|反向插舌|管式插舌|RTE/i.test(text)) {
     put("styleId", "盒型模板", "rte", "反插管式折叠盒 RTE");
   }
-  if (/牛皮卡|牛皮纸|牛卡纸?/.test(text)) put("stockTone", "纸张", "kraft", "牛皮卡纸");
+  if (/墨黑卡|黑卡纸?/.test(text)) put("stockTone", "纸张", "black", "墨黑卡纸");
+  else if (/珠光(?:白)?卡|珠光纸/.test(text)) put("stockTone", "纸张", "pearl", "珠光白卡纸");
+  else if (/雾蓝卡|雾蓝纸/.test(text)) put("stockTone", "纸张", "mist", "雾蓝卡纸");
+  else if (/陶粉卡|陶粉纸/.test(text)) put("stockTone", "纸张", "clay", "陶粉卡纸");
+  else if (/苔绿卡|苔绿纸/.test(text)) put("stockTone", "纸张", "moss", "苔绿卡纸");
+  else if (/砂金卡|砂金纸/.test(text)) put("stockTone", "纸张", "sand", "砂金卡纸");
+  else if (/牛皮卡|牛皮纸|牛卡纸?/.test(text)) put("stockTone", "纸张", "kraft", "牛皮卡纸");
   else if (/白卡纸?/.test(text)) put("stockTone", "纸张", "white", "白卡纸");
 
   if (/不印刷|无印刷|素盒|不上色/.test(text)) put("printColors", "印刷色数", 0, "不印刷（素盒）");
@@ -306,6 +330,14 @@ export function parseBrief(rawText) {
   else if (/青瓷|鎏金/.test(text)) put("artworkTheme", "CMF 主题", "qingci", "青瓷鎏金");
   else if (/麦穗|本味/.test(text)) put("artworkTheme", "CMF 主题", "maisui", "麦穗本味");
   else if (/月白|夜航/.test(text)) put("artworkTheme", "CMF 主题", "yuebai", "月白夜航");
+  else if (/雨竹|碧影/.test(text)) put("artworkTheme", "CMF 主题", "bamboo", "雨竹碧影");
+  else if (/绯桃|云锦/.test(text)) put("artworkTheme", "CMF 主题", "blossom", "绯桃云锦");
+  else if (/晴日|金橘/.test(text)) put("artworkTheme", "CMF 主题", "sunrise", "晴日金橘");
+  else if (/深蓝星图|星图/.test(text)) put("artworkTheme", "CMF 主题", "constellation", "深蓝星图");
+  else if (/柠檬|苏打/.test(text)) put("artworkTheme", "CMF 主题", "citrus", "柠檬苏打");
+  else if (/陶彩|水磨/.test(text)) put("artworkTheme", "CMF 主题", "terrazzo", "陶彩水磨");
+  else if (/红白格|棋盘/.test(text)) put("artworkTheme", "CMF 主题", "checker", "红白格调");
+  else if (/无花果|夜紫/.test(text)) put("artworkTheme", "CMF 主题", "fig", "无花果夜");
 
   const recognizedKeys = new Set(recognized.map((r) => r.key));
   const expected = ["brand", "productName", "L", "W", "H", "weightG", "quantity", "fragile", "hasLiner"];
