@@ -1,0 +1,128 @@
+{
+  "startedAt": "2026-12-21T13:13:01.045Z",
+  "baseUrl": "https://hexu-boxorder-v31-24121006-24120985.deed.page/",
+  "checks": [
+    {
+      "name": "页面加载并呈现 v3.1.0 设计工作台",
+      "status": "pass",
+      "detail": "shape buttons"
+    },
+    {
+      "name": "首页三组选择器：8盒型",
+      "status": "pass",
+      "detail": "[[\"rte\",\"反插盒\"],[\"drawer\",\"抽屉盒\"],[\"lift\",\"天地盖\"],[\"gate\",\"双开门\"],[\"gable\",\"手提盒\"],[\"round\",\"圆筒礼盒\"],[\"hex\",\"六角礼盒\"],[\"oct\",\"八角礼盒\"]]"
+    },
+    {
+      "name": "首页三组选择器：12套配色图案",
+      "status": "pass",
+      "detail": "[[\"songyan\",\"松烟朱砂\"],[\"qingci\",\"青瓷鎏金\"],[\"maisui\",\"麦穗本味\"],[\"yuebai\",\"月白夜航\"],[\"bamboo\",\"雨竹碧影\"],[\"blossom\",\"绯桃云锦\"],[\"sunrise\",\"晴日金橘\"],[\"constellation\",\"深蓝星图\"],[\"citrus\",\"柠檬苏打\"],[\"terrazzo\",\"陶彩水磨\"],[\"checker\",\"红白格调\"],[\"fig\",\"无花果夜\"]]"
+    },
+    {
+      "name": "首页三组选择器：8种纸材",
+      "status": "pass",
+      "detail": "[[\"white\",\"白卡\"],[\"kraft\",\"牛皮卡\"],[\"black\",\"墨黑卡\"],[\"pearl\",\"珠光卡\"],[\"mist\",\"雾蓝卡\"],[\"clay\",\"陶粉卡\"],[\"moss\",\"苔绿卡\"],[\"sand\",\"砂金卡\"]]"
+    },
+    {
+      "name": "案例库：13个案例 + 占位项",
+      "status": "pass",
+      "detail": "14 options / v3.1.0"
+    },
+    {
+      "name": "首屏已有实时3D成品，不是静态占位",
+      "status": "pass",
+      "detail": "<div class=\"brief-live3d-mount\" id=\"brief-live-3d\" data-live3d=\"ready\""
+    },
+    {
+      "name": "点选圆筒：模型画布与罐盖印刷贴图就绪",
+      "status": "pass",
+      "detail": "round canvas/texture"
+    },
+    {
+      "name": "圆筒自动设为直径 L=W，显示真实内尺寸",
+      "status": "pass",
+      "detail": "盒内尺寸　81 × 81 × 85 mm"
+    },
+    {
+      "name": "圆筒输出三档材质/余量选择与对应核价",
+      "status": "pass",
+      "detail": "预计单价 / 盒\n¥4.394\n合计估算　¥1318.23\n选择方案\n轻量版\n300 g/m² · 余量 +1 mm\n受限\n均衡版\n350 g/m² · 余量 +2 mm\n¥4.349\n稳固版 推荐\n400 g/m² · 余量 +3 mm\n¥4.394\n需确认风险\n\n罐盖套在罐身外侧；打样确认盖紧度、纸纹方向与回弹。"
+    },
+    {
+      "name": "新主题深蓝星图 + 新纸材墨黑卡可选中且3D继续加载",
+      "status": "pass",
+      "detail": "new theme and stock"
+    },
+    {
+      "name": "新案例「栖木·圆罐香薰蜡烛」可一键带入",
+      "status": "pass",
+      "detail": "round-candle example"
+    },
+    {
+      "name": "圆筒「开盒」有独立模型和控制条",
+      "status": "pass",
+      "detail": "open controls"
+    },
+    {
+      "name": "圆筒开盒可播放并停在100%「已打开」",
+      "status": "pass",
+      "detail": "open progress"
+    },
+    {
+      "name": "开盒终点状态与按钮文案一致",
+      "status": "pass",
+      "detail": "{\"value\":\"100\",\"label\":\"已打开\",\"button\":\"重播\"}"
+    },
+    {
+      "name": "圆筒「折叠演示」是罐盖落下套合而非空白",
+      "status": "pass",
+      "detail": "fold controls"
+    },
+    {
+      "name": "套合演示可播放到100%「套合完成」",
+      "status": "pass",
+      "detail": "fold progress"
+    },
+    {
+      "name": "折叠终点状态正确",
+      "status": "pass",
+      "detail": "{\"value\":\"100\",\"label\":\"套合完成\"}"
+    },
+    {
+      "name": "圆筒展开图：42片真实部件（罐底 + 20身瓣 + 盖顶 + 20盖瓣）",
+      "status": "pass",
+      "detail": "42 parts"
+    },
+    {
+      "name": "圆筒印刷稿：罐身/盖顶全部42片都有外观图层",
+      "status": "pass",
+      "detail": "{\"parts\":42,\"marks\":true,\"len\":71819}"
+    },
+    {
+      "name": "新盒型「六角礼盒」：实时模型与说明就绪",
+      "status": "pass",
+      "detail": "六角礼盒"
+    },
+    {
+      "name": "新盒型「八角礼盒」：实时模型与说明就绪",
+      "status": "pass",
+      "detail": "八角礼盒"
+    },
+    {
+      "name": "12套色板/图案逐一切换后仅一套选中、画布保持可用",
+      "status": "pass",
+      "detail": "{\"pressed\":1,\"themes\":[\"songyan\",\"qingci\",\"maisui\",\"yuebai\",\"bamboo\",\"blossom\",\"sunrise\",\"constellation\",\"citrus\",\"terrazzo\",\"checker\",\"fig\"],\"canvas\":true}"
+    },
+    {
+      "name": "8种纸材逐一切换后状态保留，报价仍为三档",
+      "status": "pass",
+      "detail": "sand"
+    },
+    {
+      "name": "整个交互过程运行时异常 / 错误日志为0",
+      "status": "pass",
+      "detail": ""
+    }
+  ],
+  "errors": 0,
+  "finishedAt": "2026-12-21T13:13:19.690Z"
+}

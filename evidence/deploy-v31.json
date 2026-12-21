@@ -1,0 +1,17 @@
+{
+  "deployedAt": "2026-12-21T13:13:32.067016+00:00",
+  "url": "https://hexu-boxorder-v31-24121006-24120985.deed.page/",
+  "version": "v1",
+  "files": 35,
+  "bytes": 2723446,
+  "manifestUrl": "https://deed.page/v1/sites/hexu-boxorder-v31-24121006-24120985/versions/v1/manifest",
+  "versionUrl": "https://v1--hexu-boxorder-v31-24121006-24120985.deed.page/",
+  "onlineChecks": {
+    "total": 24,
+    "passed": 24,
+    "runtimeErrors": 0,
+    "report": "evidence/v31-e2e-report.json"
+  },
+  "headline": "v3.1.0 / APP v3.1.0 / ENGINE 2.0.0；8盒型 × 8纸材 × 12套外观；径向盒型含开盒与套合演示",
+  "scope": "独立新地址，不覆盖 GSFFFFFF 部署的 v3 地址；GitHub main 已由 v3.1.0 两个提交快进。"
+}
